@@ -7,7 +7,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/wms130`** (`packages/wms130`): types for capabilities and service exceptions. Generated, types only.
 - **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions, and resolves what a layer inherits. Generated core, hand-written API.
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
-- **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML and MapServer feature info into features. Hand-written, on `@gml-ts/parser`.
+- **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
 [PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
 
@@ -84,7 +84,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
 - **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.
-- **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one.
+- **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML.
 - **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-fast-xml-parser`.
 - **Fixtures:** Add a document of a real server or of another project, unmodified, only when its license allows redistribution, with that license beside it. Otherwise write one.
 

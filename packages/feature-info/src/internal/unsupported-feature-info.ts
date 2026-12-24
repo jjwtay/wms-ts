@@ -1,11 +1,11 @@
 /**
- * Is thrown for XML that is not a collection of features, such as the formats that
- * ArcGIS and QGIS Server have of their own for `text/xml`. Ask the server for GML, if
+ * Is thrown for XML that is not a collection of features, such as the format that
+ * QGIS Server has of its own for `text/xml`. Ask the server for GML, if
  * its capabilities list a format of it.
  */
 export class UnsupportedFeatureInfoError extends Error {
   override readonly name = "UnsupportedFeatureInfoError";
-  /** The name of the root element, as written: `FeatureInfoResponse`. */
+  /** The name of the root element, as written: `GetFeatureInfoResponse`. */
   readonly root: string;
 
   /** @param root - The name of the root element. */

@@ -52,7 +52,7 @@ One repo with the same layout as `gpx-ts`, and four packages for the first relea
 | `@wms-ts/wms130`       | Types for capabilities and service exceptions                                                             | Generated                        |
 | `@wms-ts/parser`       | `parseCapabilities`, `buildCapabilities`, `parseException`, and a layer helper that applies inheritance   | Generated core, hand-written API |
 | `@wms-ts/request`      | URLs for GetCapabilities, GetMap and GetFeatureInfo, plus GetLegendGraphic and DescribeLayer. No fetching | Hand-written                     |
-| `@wms-ts/feature-info` | Reads GML and MapServer feature info into features                                                        | Hand-written, on `gml-ts`        |
+| `@wms-ts/feature-info` | Reads GML, MapServer and ArcGIS feature info into features                                                | Hand-written, on `gml-ts`        |
 
 ### Prototype results
 

@@ -2,7 +2,25 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { featureInfoFormat } from "../src/index.js";
 
+/** What ArcGIS Server lists. */
+const ARCGIS = [
+  "application/vnd.esri.wms_raw_xml",
+  "application/vnd.esri.wms_featureinfo_xml",
+  "application/vnd.ogc.wms_xml",
+  "application/geo+json",
+  "text/xml",
+  "text/html",
+  "text/plain",
+];
+
 describe("featureInfoFormat", () => {
+  it("takes the format of ArcGIS that has the names of the layers, when there is no GML", () => {
+    expect(featureInfoFormat(ARCGIS)).toBe("application/vnd.esri.wms_featureinfo_xml");
+    expect(featureInfoFormat([...ARCGIS, "application/vnd.ogc.gml"])).toBe(
+      "application/vnd.ogc.gml",
+    );
+  });
+
   it.each([
     [
       "GeoServer",

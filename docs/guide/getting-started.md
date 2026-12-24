@@ -68,7 +68,7 @@ requests.
 
 `getFeatureInfoUrl` takes the options of the map with the pixel, and
 [`parseFeatureInfo`](/packages/feature-info) reads the answer into features, when it is
-GML.
+GML or the XML of ArcGIS Server.
 
 See [`@wms-ts/parser`](/packages/parser) for exceptions, older versions, and what
 happens with content that cannot be read.

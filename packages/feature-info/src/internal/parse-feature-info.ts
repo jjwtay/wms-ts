@@ -6,8 +6,9 @@ import { readFeatureInfo } from "./read-feature-info.js";
 
 /**
  * Parses the answer to a GetFeatureInfo request: a GML feature collection, as
- * GeoServer and QGIS Server give, or the `<msGMLOutput>` of MapServer. That one is
- * read as a collection of layers, each a collection of features.
+ * GeoServer and QGIS Server give, the `<msGMLOutput>` of MapServer, or the
+ * `<FeatureInfoResponse>` of ArcGIS Server. That of MapServer is read as a collection of
+ * layers, each a collection of features.
  *
  * @param xml - The answer.
  * @param adapter - Parses the XML, such as `domParserAdapter` from `@xmlez/adapter-domparser`.
