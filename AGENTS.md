@@ -78,7 +78,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## WMS Conventions
 
-- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. A document of one of them gets a clear unsupported-version error, not a generic parse failure.
+- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. Capabilities of one of them get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
 - **Never Guess the Axis Order:** WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the common codes, and require an explicit `axisOrder` for any other CRS.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
@@ -122,6 +122,9 @@ Run these commands from the repository root:
 ```bash
 # Run all tests across packages/*
 npm test
+
+# Run the tests that need a real browser (*.browser.ts); CI runs them beside `npm run check`
+npm run test:browser
 
 # Run tests in watch mode during TDD
 npm run test:watch
@@ -168,7 +171,7 @@ Before considering any task complete, verify that all of the following pass clea
 2. `npx oxfmt --check` passes with no unformatted files.
 3. `npx oxlint` passes with 0 errors and 0 warnings.
 4. Type-checking (`tsc --noEmit` / `npm run typecheck`) passes with 0 type errors across all packages.
-5. `npm test` passes with 100% of new and existing tests green.
+5. `npm test` passes with 100% of new and existing tests green, and so does `npm run test:browser` for a change to how XML is read or written.
 6. `npm run build` succeeds cleanly for every package under `packages/*`.
 7. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
 8. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.

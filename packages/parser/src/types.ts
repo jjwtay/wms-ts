@@ -1,0 +1,36 @@
+/** Shared public types of @wms-ts/parser. */
+import type { XmlReadReport } from "@xmlez/adapter";
+
+/** The options of {@link parseCapabilities} and {@link parseException}. */
+export interface ParseOptions {
+  /**
+   * What happens with content that does not fit the types. `"report"` leaves it
+   * out, tells `onReport` and reads on. `"throw"` throws an `XmlDataError` at the
+   * first error, and the whole document is lost.
+   *
+   * With `"report"`:
+   *
+   * - A value that cannot be read is left out, and so is an object without
+   *   something that it needs. A `<Layer>` without a `<Title>` is left out with
+   *   all the layers in it.
+   * - Where WMS allows one element and there are more, the first that can be
+   *   read is kept.
+   * - A number or boolean without a value, such as `<MaxWidth/>`, is read as if
+   *   it were not there.
+   *
+   * With either, an element that WMS does not have is left out, and a document
+   * that is not XML, or lacks something that its root element needs, throws.
+   *
+   * @defaultValue `"report"`
+   */
+  readonly errors?: "report" | "throw";
+  /**
+   * Is called for all that the document has and the result does not, such as the
+   * elements that INSPIRE, MapServer and others add, or a value that cannot be
+   * read. It does not change what is read, and an error that it throws stops the
+   * parsing. The reports are not in the order of the document.
+   *
+   * @defaultValue None: such content is left out without a sign.
+   */
+  readonly onReport?: (report: XmlReadReport) => void;
+}

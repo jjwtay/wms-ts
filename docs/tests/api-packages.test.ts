@@ -20,7 +20,7 @@ describe("API_PACKAGES", () => {
     expect(API_PACKAGES.map((entry) => entry.dir).toSorted()).toEqual(
       directories.map((name) => `packages/${name}`).toSorted(),
     );
-    expect(API_PACKAGES.map((entry) => entry.name)).toEqual(["@wms-ts/wms130"]);
+    expect(API_PACKAGES.map((entry) => entry.name)).toEqual(["@wms-ts/parser", "@wms-ts/wms130"]);
     expectTypeOf(API_PACKAGES).toEqualTypeOf<
       readonly {
         readonly name: string;

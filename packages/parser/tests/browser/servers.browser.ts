@@ -1,0 +1,46 @@
+/// <reference types="vite/client" />
+/**
+ * Runs in a real browser, with `npm run test:browser`: the DOMParser that the
+ * other tests use is not the one of a browser.
+ */
+import { domParserAdapter } from "@xmlez/adapter-domparser";
+import { describe, expect, it } from "vitest";
+
+import {
+  buildCapabilities,
+  parseCapabilities,
+  parseException,
+  UnsupportedVersionError,
+} from "../../src/index.js";
+import { xmldomAdapter } from "../helpers/xmldom-adapter.js";
+
+const FIXTURES = import.meta.glob<string>("../fixtures/**/*.xml", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+describe("in a browser", () => {
+  it("has the capabilities of four servers to read", () => {
+    expect(Object.keys(FIXTURES)).toHaveLength(4);
+  });
+
+  it.each(Object.entries(FIXTURES))(
+    "%s is read as with the DOMParser of the other tests, and written",
+    (_file, xml) => {
+      const capabilities = parseCapabilities(xml, domParserAdapter, { errors: "throw" });
+      expect(capabilities).toEqual(parseCapabilities(xml, xmldomAdapter));
+      const built = buildCapabilities(capabilities, domParserAdapter);
+      expect(parseCapabilities(built, domParserAdapter, { errors: "throw" })).toEqual(capabilities);
+    },
+  );
+
+  it("an exception is read, and an older version refused", () => {
+    const xml = `<ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc"><ServiceException code="a">b</ServiceException></ServiceExceptionReport>`;
+    expect(parseException(xml, domParserAdapter).ServiceException).toEqual([
+      { code: "a", value: "b" },
+    ]);
+    const old = `<!DOCTYPE WMT_MS_Capabilities SYSTEM "http://example.com/a.dtd"><WMT_MS_Capabilities version="1.1.1"/>`;
+    expect(() => parseCapabilities(old, domParserAdapter)).toThrow(UnsupportedVersionError);
+  });
+});
