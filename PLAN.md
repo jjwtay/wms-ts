@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and `wms-ts` 0.2.0 is on npm. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and `wms-ts` 0.3.0 is on npm. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -112,7 +112,7 @@ Treat validation as a separate decision. A correct validator needs content-model
 
 ## Milestones
 
-Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0.
+Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading the feature info of ArcGIS Server made 0.3.0.
 
 1. **Set up the repo.** (Done.) Copy the `gpx-ts` layout, start on xmlez 0.14, vendor the OGC schemas, and wire up generation, CI and docs.
    - Done when `npm run check` passes and `generate:check` is clean with no unexplained warnings.
