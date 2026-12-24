@@ -12,7 +12,8 @@ npm install @wms-ts/parser @xmlez/adapter-domparser
 import { parseCapabilities, resolveLayer } from "@wms-ts/parser";
 import { domParserAdapter } from "@xmlez/adapter-domparser";
 
-const { Service, Capability } = parseCapabilities(xml, domParserAdapter);
+const capabilities = parseCapabilities(xml, domParserAdapter);
+const { Service, Capability } = capabilities;
 const root = Capability.Layer && resolveLayer(Capability.Layer);
 ```
 
@@ -26,6 +27,17 @@ const root = Capability.Layer && resolveLayer(Capability.Layer);
   not load in a browser without [an override](https://github.com/jjwtay/xmlez/issues/29).
 
 They give the same documents.
+
+## Where to send a request
+
+`findOperation` gives the URL and the formats of a request, or `undefined` when the
+server does not have it:
+
+```ts
+const map = findOperation(capabilities, "GetMap");
+map?.url; // for getMapUrl of @wms-ts/request
+map?.formats; // ["image/png", "image/jpeg"]
+```
 
 ## What layers inherit
 
@@ -46,7 +58,8 @@ elements that INSPIRE, MapServer and others add. Pass `onReport` to be told:
 
 ```ts
 parseCapabilities(xml, domParserAdapter, {
-  onReport: ({ path, message }) => console.warn(path, message),
+  onReport: ({ message, name, path }) => console.warn(message, name, path),
+  // unknown element {http://mapserver.gis.umn.edu/mapserver}GetStyles /WMS_Capabilities/...
 });
 ```
 
@@ -56,9 +69,10 @@ are still only reported.
 
 ## Exceptions
 
-A server can answer any request with a service exception, often with the HTTP
-status 200. `parseCapabilities` then throws an `XmlDataError`, and `parseException`
-reads it:
+A server that cannot answer sends a `<ServiceExceptionReport>`, often with the HTTP
+status 200. In place of capabilities, it makes `parseCapabilities` throw a
+`ServerExceptionError`: its `reason` has what the server says, and its `report` the whole
+answer. For the answer to another request, use `parseException`:
 
 ```ts
 import { parseException } from "@wms-ts/parser";

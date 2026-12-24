@@ -48,9 +48,21 @@ Two things to know:
 
 ## Which format to ask for
 
-The WMS standard leaves the format open. Look for one of GML in the `Format` of
-`Capability.Request.GetFeatureInfo`, such as `application/vnd.ogc.gml`, and give it to
-`getFeatureInfoUrl` of [`@wms-ts/request`](../request) as `infoFormat`.
+The WMS standard leaves the format open. `featureInfoFormat` picks the newest GML of
+those that the server has. MapServer, for one, gives geometries in GML 3 and leaves them
+out of `application/vnd.ogc.gml`.
+
+```ts
+import { featureInfoFormat } from "@wms-ts/feature-info";
+import { findOperation } from "@wms-ts/parser";
+import { getFeatureInfoUrl } from "@wms-ts/request";
+
+const info = findOperation(capabilities, "GetFeatureInfo");
+const infoFormat = info && featureInfoFormat(info.formats); // undefined without GML
+if (info && infoFormat) {
+  const url = getFeatureInfoUrl(info.url, { ...map, infoFormat, i, j });
+}
+```
 
 | Answer                                               | What happens                                           |
 | ---------------------------------------------------- | ------------------------------------------------------ |
@@ -59,6 +71,24 @@ The WMS standard leaves the format open. Look for one of GML in the `Format` of
 | `<ServiceExceptionReport>`                           | Throws the `ServiceExceptionError` of `@gml-ts/parser` |
 | Other XML, such as the `text/xml` of ArcGIS and QGIS | Throws an `UnsupportedFeatureInfoError`                |
 | Plain text, HTML or JSON                             | Is not for this package; what is not XML throws        |
+
+## A smaller bundle
+
+The code for all three versions of GML is most of this package. When the application
+asks for one version only, take the entry point for it, which leaves out the others:
+
+| Entry point                  | Reads     | For a format such as          |
+| ---------------------------- | --------- | ----------------------------- |
+| `@wms-ts/feature-info/gml2`  | GML 2.1.2 | `application/vnd.ogc.gml`     |
+| `@wms-ts/feature-info/gml31` | GML 3.1.1 | `text/xml; subtype=gml/3.1.1` |
+| `@wms-ts/feature-info/gml32` | GML 3.2.1 | `text/xml; subtype=gml/3.2.1` |
+
+Each has the exports of the main one. Import `featuresOf` from the same entry point of
+`@gml-ts/parser`, such as `@gml-ts/parser/gml32`.
+
+Ask for a format of that version. An answer in another one is read all the same, and a
+geometry that the version does not have then throws an `XmlDataError`, or is kept as XML,
+which `onReport` is not told of. Features without a geometry are the same in all three.
 
 ## MapServer
 

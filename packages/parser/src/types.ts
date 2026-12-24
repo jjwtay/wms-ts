@@ -34,3 +34,19 @@ export interface ParseOptions {
    */
   readonly onReport?: (report: XmlReadReport) => void;
 }
+
+/** A request that a WMS can have. The last two are of SLD. */
+export type OperationName =
+  | "GetCapabilities"
+  | "GetMap"
+  | "GetFeatureInfo"
+  | "GetLegendGraphic"
+  | "DescribeLayer";
+
+/** Where a server takes a request; see {@link findOperation}. */
+export interface Operation {
+  /** The URL for `GET`, to which the parameters are added. */
+  readonly url: string;
+  /** The formats that the server answers with, in its order. */
+  readonly formats: readonly string[];
+}

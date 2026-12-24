@@ -30,8 +30,8 @@ const url = getMapUrl("https://example.com/wms", {
 
 ## The base URL
 
-Take the URL of the operation from the capabilities, such as
-`Capability.Request.GetMap.DCPType[0].HTTP.Get.OnlineResource.href`. What is in its
+Take the URL of the operation from the capabilities, with `findOperation` of
+[`@wms-ts/parser`](../parser). What is in its
 query is kept, unless the request has the same parameter.
 
 Parameters that WMS does not have go in `params`. One with the name of a parameter
@@ -77,6 +77,10 @@ one. Without a value, the server takes its default.
 ```ts
 getFeatureInfoUrl(base, { ...map, infoFormat: "application/vnd.ogc.gml", i: 120, j: 80 });
 ```
+
+The position can be that of a pointer event, which can be between two pixels: it is
+rounded down. `featureInfoFormat` of [`@wms-ts/feature-info`](../feature-info) picks an
+`infoFormat` from those of the server.
 
 ## Only WMS 1.3.0
 

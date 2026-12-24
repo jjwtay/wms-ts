@@ -32,8 +32,8 @@ export function getFeatureInfoUrl(base: BaseUrl, options: GetFeatureInfoOptions)
     ...mapQuery(options),
     QUERY_LAYERS: list(notEmpty("queryLayers", queryLayers)),
     INFO_FORMAT: encoded(infoFormat),
-    I: encoded(whole("i", i, 0, options.width - 1)),
-    J: encoded(whole("j", j, 0, options.height - 1)),
+    I: encoded(whole("i", Math.floor(i), 0, options.width - 1)),
+    J: encoded(whole("j", Math.floor(j), 0, options.height - 1)),
     FEATURE_COUNT:
       featureCount === undefined ? undefined : encoded(whole("featureCount", featureCount, 1)),
   };

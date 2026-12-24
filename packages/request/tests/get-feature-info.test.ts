@@ -46,10 +46,16 @@ describe("getFeatureInfoUrl", () => {
     });
   });
 
+  it("takes the pixel that a position is in, since pointer events can be between two", () => {
+    expect(query({ i: 40.203125, j: 399.9 })).toMatchObject({ I: "40", J: "399" });
+  });
+
   it.each<[string, Partial<GetFeatureInfoOptions>, RegExp]>([
     ["a pixel right of the map", { i: 600 }, /\bi\b/],
     ["a pixel above the map", { j: -1 }, /\bj\b/],
-    ["a part of a pixel", { i: 0.5 }, /\bi\b/],
+    ["a position left of the map", { i: -0.5 }, /\bi\b/],
+    ["a position on the edge of the map", { i: 600 }, /\bi\b/],
+    ["a pixel that is not a number", { j: Number.NaN }, /\bj\b/],
     ["no layers to ask about", { queryLayers: [] }, /queryLayers/],
     ["no features", { featureCount: 0 }, /featureCount/],
   ])("refuses %s", (_name, options, message) => {

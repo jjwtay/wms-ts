@@ -20,7 +20,8 @@ import { getCapabilitiesUrl } from "@wms-ts/request";
 import { domParserAdapter } from "@xmlez/adapter-domparser";
 
 const response = await fetch(getCapabilitiesUrl("https://example.com/wms"));
-const { Service, Capability } = parseCapabilities(await response.text(), domParserAdapter);
+const capabilities = parseCapabilities(await response.text(), domParserAdapter);
+const { Service, Capability } = capabilities;
 
 console.log(Service.Title, Capability.Request.GetMap.Format);
 ```
@@ -45,16 +46,17 @@ Only a layer with a `Name` can be asked for in a map.
 ## Show a map
 
 ```ts
+import { findOperation } from "@wms-ts/parser";
 import { getMapUrl } from "@wms-ts/request";
 
-const { DCPType, Format } = Capability.Request.GetMap;
-const url = getMapUrl(DCPType[0]?.HTTP.Get.OnlineResource.href ?? "https://example.com/wms", {
+const map = findOperation(capabilities, "GetMap");
+const url = getMapUrl(map?.url ?? "https://example.com/wms", {
   layers: ["roads"],
   crs: "EPSG:4326",
   bbox: [-10, 40, 5, 50],
   width: 600,
   height: 400,
-  format: Format[0] ?? "image/png",
+  format: map?.formats[0] ?? "image/png",
 });
 ```
 
