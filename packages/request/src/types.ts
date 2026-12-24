@@ -131,9 +131,12 @@ export interface GetFeatureInfoOptions extends GetMapOptions {
   readonly queryLayers?: readonly string[];
   /** The format of the answer, such as `application/vnd.ogc.gml`. */
   readonly infoFormat: string;
-  /** The column of the pixel to ask about, from 0 at the left. */
+  /**
+   * The column of the pixel to ask about, from 0 at the left. A position between
+   * two, as pointer events have, is rounded down.
+   */
   readonly i: number;
-  /** The row of the pixel to ask about, from 0 at the top. */
+  /** The row of the pixel to ask about, from 0 at the top. It is rounded down as well. */
   readonly j: number;
   /**
    * How many features to give at most, for each layer.

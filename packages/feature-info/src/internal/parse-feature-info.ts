@@ -1,9 +1,8 @@
 import { type GmlDocument, parseGml } from "@gml-ts/parser";
-import { getTagName, type XmlAdapter } from "@xmlez/adapter";
+import type { XmlAdapter } from "@xmlez/adapter";
 
 import type { ParseFeatureInfoOptions } from "../types.js";
-import { withFeatureMembers } from "./mapserver.js";
-import { UnsupportedFeatureInfoError } from "./unsupported-feature-info.js";
+import { readFeatureInfo } from "./read-feature-info.js";
 
 /**
  * Parses the answer to a GetFeatureInfo request: a GML feature collection, as
@@ -36,18 +35,6 @@ export function parseFeatureInfo(
   adapter: XmlAdapter,
   options: ParseFeatureInfoOptions = {},
 ): GmlDocument {
-  const { mapServerRoot = "msGMLOutput", ...gmlOptions } = options;
-  const document = adapter.parse(xml);
-  const root = getTagName(document[0]);
-  const collection = root === mapServerRoot ? withFeatureMembers(document) : document;
-  // parseGml parses the XML itself; with this adapter it gets what is parsed already.
-  const parsed: XmlAdapter = {
-    parse: () => collection,
-    serialize: (serialized) => adapter.serialize(serialized),
-  };
-  const result = parseGml(xml, parsed, { ...gmlOptions, serviceExceptions: "throw" });
-  if (result.content.kind !== "FeatureCollection") {
-    throw new UnsupportedFeatureInfoError(root);
-  }
-  return result;
+  const { mapServerRoot, ...gmlOptions } = options;
+  return readFeatureInfo(parseGml, xml, adapter, gmlOptions, mapServerRoot);
 }

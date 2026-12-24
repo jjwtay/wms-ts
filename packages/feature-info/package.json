@@ -30,6 +30,21 @@
       "@wms-ts/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./gml2": {
+      "@wms-ts/source": "./src/gml2.ts",
+      "types": "./dist/gml2.d.ts",
+      "import": "./dist/gml2.js"
+    },
+    "./gml31": {
+      "@wms-ts/source": "./src/gml31.ts",
+      "types": "./dist/gml31.d.ts",
+      "import": "./dist/gml31.js"
+    },
+    "./gml32": {
+      "@wms-ts/source": "./src/gml32.ts",
+      "types": "./dist/gml32.d.ts",
+      "import": "./dist/gml32.js"
     }
   },
   "publishConfig": {
