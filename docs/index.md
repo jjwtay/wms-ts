@@ -18,6 +18,10 @@ features:
     details: parseCapabilities reads what a server offers, and reports what it drops. resolveLayer fills in what layers inherit.
     link: /packages/parser
     linkText: "@wms-ts/parser"
+  - title: Build requests
+    details: getMapUrl and the like write the URLs, with each box in the axis order that its coordinate reference system wants.
+    link: /packages/request
+    linkText: "@wms-ts/request"
   - title: WMS 1.3.0
     details: Types for every element of capabilities and service exceptions, with the operations that SLD adds.
     link: /packages/wms130

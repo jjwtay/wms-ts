@@ -1,8 +1,83 @@
 # @wms-ts/request
 
-Will build the URLs of WMS 1.3.0 requests: GetCapabilities, GetMap,
-GetFeatureInfo, GetLegendGraphic and DescribeLayer, with the axis order that the
-coordinate reference system wants. It does not fetch.
+Builds the URLs of WMS 1.3.0 requests. It does not fetch, and has no dependencies.
 
-**Not implemented yet.** The package exports nothing. See milestone 3 of the
-[plan](../../PLAN.md).
+```sh
+npm install @wms-ts/request
+```
+
+```ts
+import { getMapUrl } from "@wms-ts/request";
+
+const url = getMapUrl("https://example.com/wms", {
+  layers: ["roads"],
+  crs: "EPSG:4326",
+  bbox: [-10, 40, 5, 50], // west, south, east, north
+  width: 600,
+  height: 400,
+  format: "image/png",
+  transparent: true,
+});
+```
+
+| Function              | Asks for                                              |
+| --------------------- | ----------------------------------------------------- |
+| `getCapabilitiesUrl`  | What the server offers                                |
+| `getMapUrl`           | A map                                                 |
+| `getFeatureInfoUrl`   | What is at a pixel of a map                           |
+| `getLegendGraphicUrl` | The legend of a layer, where the server has SLD       |
+| `describeLayerUrl`    | The feature types of layers, where the server has SLD |
+
+## The base URL
+
+Take the URL of the operation from the capabilities, such as
+`Capability.Request.GetMap.DCPType[0].HTTP.Get.OnlineResource.href`. What is in its
+query is kept, unless the request has the same parameter.
+
+Parameters that WMS does not have go in `params`. One with the name of a parameter
+of the request replaces it.
+
+## Axis order
+
+WMS 1.3.0 wants a box in the axis order of the coordinate reference system:
+latitude first for `EPSG:4326`, longitude first for `CRS:84`. Always give the box as
+`[west, south, east, north]`: it is written in the right order.
+
+`axisOrderOf(crs)` knows the systems of the WMS standard and the EPSG codes that
+are common on maps. For another, `getMapUrl` throws an `UnknownAxisOrderError`, since
+a server that gets the wrong order draws another place. Say which it is:
+
+```ts
+getMapUrl(base, { ...map, crs: "EPSG:2443", axisOrder: "north-east" });
+```
+
+`axisOrder` also helps with a server that has the order wrong for a system that is
+known. Polar systems, such as `EPSG:3031`, have x first: give the box as
+`[minx, miny, maxx, maxy]`.
+
+A box over the antimeridian, whose west is not less than its east, throws a
+`RangeError`. Ask for two maps.
+
+## Time, elevation and other dimensions
+
+```ts
+getMapUrl(base, { ...map, time: new Date() });
+getMapUrl(base, { ...map, time: { start: "2024-01-01", end: "2024-02-01" } });
+getMapUrl(base, { ...map, elevation: [0, 100], dimensions: { wavelength: 4000 } });
+```
+
+A `Date` is written in UTC, to the second or the millisecond. Many servers want a
+value just as the `Dimension` of the layer has it, so pass that text when there is
+one. Without a value, the server takes its default.
+
+## What is at a pixel
+
+`getFeatureInfoUrl` takes the options of the map that is shown, with the pixel:
+
+```ts
+getFeatureInfoUrl(base, { ...map, infoFormat: "application/vnd.ogc.gml", i: 120, j: 80 });
+```
+
+## Only WMS 1.3.0
+
+Older versions have `SRS` for `CRS` and another axis order, and are not supported.

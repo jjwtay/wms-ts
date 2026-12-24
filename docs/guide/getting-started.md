@@ -4,24 +4,23 @@ The packages are not on npm yet. Once they are, install the parser and an XML
 adapter, which reads and writes the XML itself:
 
 ```sh
-npm install @wms-ts/parser @xmlez/adapter-domparser       # for a web page
-npm install @wms-ts/parser @xmlez/adapter-fast-xml-parser # for Node.js
+npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-domparser       # for a web page
+npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-fast-xml-parser # for Node.js
 ```
 
 The packages are ES modules only: load them with `import` or `import()`.
 
 ## Read what a server offers
 
-wms-ts does not fetch. Ask the server for version 1.3.0, and give the text of the
-response to `parseCapabilities`:
+wms-ts does not fetch. `getCapabilitiesUrl` gives the URL, and `parseCapabilities`
+takes the text of the response:
 
 ```ts
 import { parseCapabilities, resolveLayer } from "@wms-ts/parser";
+import { getCapabilitiesUrl } from "@wms-ts/request";
 import { domParserAdapter } from "@xmlez/adapter-domparser";
 
-const response = await fetch(
-  "https://example.com/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities",
-);
+const response = await fetch(getCapabilitiesUrl("https://example.com/wms"));
 const { Service, Capability } = parseCapabilities(await response.text(), domParserAdapter);
 
 console.log(Service.Title, Capability.Request.GetMap.Format);
@@ -43,6 +42,26 @@ const layers = Capability.Layer === undefined ? [] : named(resolveLayer(Capabili
 ```
 
 Only a layer with a `Name` can be asked for in a map.
+
+## Show a map
+
+```ts
+import { getMapUrl } from "@wms-ts/request";
+
+const { DCPType, Format } = Capability.Request.GetMap;
+const url = getMapUrl(DCPType[0]?.HTTP.Get.OnlineResource.href ?? "https://example.com/wms", {
+  layers: ["roads"],
+  crs: "EPSG:4326",
+  bbox: [-10, 40, 5, 50],
+  width: 600,
+  height: 400,
+  format: Format[0] ?? "image/png",
+});
+```
+
+The box is `[west, south, east, north]` for every coordinate reference system. See
+[`@wms-ts/request`](/packages/request) for the axis order, times and the other
+requests.
 
 See [`@wms-ts/parser`](/packages/parser) for exceptions, older versions, and what
 happens with content that cannot be read.
