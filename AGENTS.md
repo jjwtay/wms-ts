@@ -88,9 +88,18 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 - **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-fast-xml-parser`.
 - **Fixtures:** Add a document of a real server or of another project, unmodified, only when its license allows redistribution, with that license beside it. Otherwise write one.
 
-## Working with xmlez
+## Reviewing xmlez Issues and Pull Requests
 
-[xmlez](https://github.com/jjwtay/xmlez) provides the XML adapters and code generators that this repository uses. This project is not one of those whose sign-off xmlez needs on its issues; whether it joins them is an open decision in [PLAN.md](PLAN.md), to be made after 0.1.0. Do not post reviews or sign-offs there. When a problem here is caused by xmlez, reproduce it with the smallest schema or document that shows it, and propose an issue to the user before posting it.
+[xmlez](https://github.com/jjwtay/xmlez) provides the XML adapters and code generators that this repository uses. It needs our sign-off twice: on each issue before it is implemented, and on the pull request with the result before it is merged. The skill `xmlez-review` (`.claude/skills/xmlez-review/`) has the steps. Answer for this project and its users only, never for another project.
+
+1. **Decide Whether It Affects Us:** Check whether it touches what we use: the `@xmlez/*` packages in our `package.json` files, the generated modules, or the behavior of our public API.
+2. **If It Affects Us, Test It:** Try the change against a copy of this repository. Regenerate, and run the checks of the Definition of Done. Report whether it works for us, and suggest improvements from the point of view of our packages.
+3. **If It Does Not Affect Us, Review It Critically:** Judge whether the plan is sound, safe and helpful, and say what is wrong or missing.
+4. **Compare the Result With the Agreement:** Sign off on a pull request only for the commit that was tested, and only when it does what was agreed in the issue.
+
+Post only after the user agrees. The one exception is an automatic review, by the rules of the skill: it leaves a sign-off that changes something for our users to the user. Never claim a test that was not run.
+
+When a problem here is caused by xmlez, reproduce it with the smallest schema or document that shows it, and propose an issue to the user before posting it.
 
 In everything posted there:
 

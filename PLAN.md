@@ -135,7 +135,7 @@ Milestones 1 to 4 make the first release. Milestones 2 and 3 do not depend on ea
 
 ### Open decisions
 
-- [ ] Does `wms-ts` join the xmlez sign-off group? Suggested: not until 0.1.0 ships.
+- [x] Does `wms-ts` join the xmlez sign-off group? Yes, since 0.1.0: for issues and for pull requests.
 - [ ] Is shared tooling extracted before a fifth copy is made? Suggested: yes, starting with the 24 identical files.
 - [ ] Which app proves the library in milestone 5?
 - [ ] Is the npm scope `@wms-ts` free? No `@wms-ts/parser` or `wms-ts` package exists, but only npm can confirm the scope.
