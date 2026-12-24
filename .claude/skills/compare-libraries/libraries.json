@@ -1,0 +1,43 @@
+{
+  "compared": {
+    "@camptocamp/ogc-client": "The strongest rival: a client for WMS and other services, with types. Fetches itself, so it gets a fetch that gives the document",
+    "ol": "OpenLayers, the most used one. Needs a DOM, so it runs with jsdom",
+    "@loaders.gl/ogc": "The loaders of deck.gl, version 5 and later. Needs @loaders.gl/core of the same version",
+    "@alxcube/wms-client": "The closest in scope, with types for one model of all versions. Few users",
+    "wms-capabilities": "The capabilities reader of OpenLayers as a package of its own",
+    "ogc-schemas": "Mappings for Jsonix, with the whole model of WMS 1.3.0. The only other one that writes. Needs jsonix and w3c-schemas"
+  },
+  "leftOut": {
+    "@loaders.gl/wms": "The name of @loaders.gl/ogc before version 5. Most of its downloads are of deck.gl",
+    "@terrestris/ogc-schemas": "A fork of ogc-schemas with the same mappings of WMS",
+    "@ogc-schemas/ogc-schemas": "Another release of ogc-schemas",
+    "@mangosystem/ogc-schemas": "A fork of ogc-schemas",
+    "ogc-parser": "Gives a summary of one layer. Last released in 2020",
+    "@promethee-earth/ogc-client": "A fork of @camptocamp/ogc-client",
+    "@mapbox/whoots-js": "Only the GetMap URL of a tile in EPSG:3857",
+    "@cgcs2000/whoots-js": "A fork of @mapbox/whoots-js",
+    "@dlr-eoc/services-ogc": "Services for Angular",
+    "@dlr-eoc/utils-ogc": "Utilities for the Angular libraries of the same project",
+    "@deltares/fews-wms-requests": "Only for the server of Delft-FEWS",
+    "@nextgis/qms-core": "Only for the QMS catalog",
+    "@mappilot/geoserver": "Only for GeoServer",
+    "wms": "A WMS and WMTS server for Node.js",
+    "urdimbre": "Layers for OpenLayers, on other clients",
+    "leaflet.wms": "A plugin of Leaflet",
+    "leaflet.nontiledlayer": "A plugin of Leaflet",
+    "leaflet-wms-header": "A plugin of Leaflet",
+    "leaflet-geoserver-request": "A plugin of Leaflet",
+    "leaflet-infowms": "A plugin of Leaflet",
+    "@honua/sdk": "The client of the Honua server",
+    "@honua/sdk-js": "The client of the Honua server",
+    "@googlemaps/ogc": "Layers for Google Maps",
+    "maplibre-gl-fema-wms": "A plugin for one service",
+    "map0-viewer": "A map application",
+    "map0-check": "A command of map0",
+    "mapserver-wasm": "MapServer itself",
+    "wms2mbtiles": "A command that downloads maps",
+    "leaflet-layer-tree": "A plugin of Leaflet",
+    "react-leaflet-infowms": "A plugin of Leaflet",
+    "leaflet-wms": "A plugin of Leaflet"
+  }
+}

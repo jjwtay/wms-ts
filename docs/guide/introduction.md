@@ -4,7 +4,7 @@ wms-ts is a set of TypeScript packages for the OGC Web Map Service (WMS) 1.3.0.
 It is the typed layer that a WMS client is built on, and does not fetch anything
 itself.
 
-It is under construction, and nothing is on npm yet:
+The packages are on npm:
 
 | Package                                          | What it is                                                | Status |
 | ------------------------------------------------ | --------------------------------------------------------- | ------ |
@@ -13,7 +13,7 @@ It is under construction, and nothing is on npm yet:
 | [`@wms-ts/request`](/packages/request)           | Builds the URLs of requests                               | Ready  |
 | [`@wms-ts/feature-info`](/packages/feature-info) | Reads the responses to GetFeatureInfo                     | Ready  |
 
-The milestones are in the
+The milestones, and what may come next, are in the
 [plan](https://github.com/jjwtay/wms-ts/blob/main/PLAN.md).
 
 The types are not written by hand. They are generated from the published XML

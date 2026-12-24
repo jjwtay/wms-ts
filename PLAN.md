@@ -2,6 +2,10 @@
 
 Dec 24, 2026 · @JJ
 
+## Status
+
+Milestones 1 to 5 are done, and `wms-ts` 0.2.0 is on npm. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+
 ## Recommendation
 
 Build `wms-ts`. Do not start a separate XSD library, because `@xmlez/xsd` and `@xmlez/xsd-codegen` already are one.
@@ -108,18 +112,20 @@ Treat validation as a separate decision. A correct validator needs content-model
 
 ## Milestones
 
-Milestones 1 to 4 make the first release. Milestones 2 and 3 do not depend on each other.
+Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0.
 
-1. **Set up the repo.** Copy the `gpx-ts` layout, start on xmlez 0.14, vendor the OGC schemas, and wire up generation, CI and docs.
+1. **Set up the repo.** (Done.) Copy the `gpx-ts` layout, start on xmlez 0.14, vendor the OGC schemas, and wire up generation, CI and docs.
    - Done when `npm run check` passes and `generate:check` is clean with no unexplained warnings.
-2. **Parser.** Capabilities, exceptions, layer inheritance and the unsupported-version error.
+2. **Parser.** (Done.) Capabilities, exceptions, layer inheritance and the unsupported-version error.
    - Done when capabilities from GeoServer, MapServer, QGIS Server and ArcGIS Server parse, round-trip, and report everything they drop, in Node.js and in a real browser.
-3. **Requests.** All five request builders, including axis order, time and elevation.
+   - The QGIS Server document in the tests is written for this repository. No live QGIS Server has been tried.
+3. **Requests.** (Done.) All five request builders, including axis order, time and elevation.
    - Done when tests cover `EPSG:4326`, `CRS:84`, `EPSG:3857` and an unknown CRS, and a GetMap URL works against a live server.
-4. **Feature info, then release 0.1.0.** MapServer GML, GML feature collections, and features that `@gml-ts/geojson` can convert. This needs a `gml-ts` release on xmlez 0.14.
+4. **Feature info, then release 0.1.0.** (Done.) MapServer GML, GML feature collections, and features that `@gml-ts/geojson` can convert. It uses `gml-ts` 0.4.0, which is on xmlez 0.14.
    - Done when the three-feature MapServer sample gives three features, and all four packages are on npm with docs.
-5. **Prove it in an app.** Use it for one real map before adding more formats.
+5. **Prove it in an app.** (Done.) Use it for one real map before adding more formats.
    - Done when the API problems found are fixed in 0.2.0.
+   - The app is the WMS demo of [MapEZ](https://github.com/jjwtay/MapEZ), used with the MapServer demo, swisstopo and a GeoServer of NOAA. It led to `findOperation`, `featureInfoFormat`, `ServerExceptionError`, positions of pointer events in `getFeatureInfoUrl`, and entry points of `@wms-ts/feature-info` for one version of GML.
 6. **Styling, if still wanted.** Add `@wms-ts/sld110`, `@wms-ts/sld100` and `@wms-ts/sld`. Nothing blocks this now, and it only depends on milestone 1.
    - Done when every OGC example for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 is written back with its elements in the original order, including `Categorize`.
 
@@ -127,15 +133,15 @@ Milestones 1 to 4 make the first release. Milestones 2 and 3 do not depend on ea
 
 ### Risks
 
-- **Release order.** The published `gml-ts` 0.3.0 still depends on `@xmlez/adapter` `^0.13.0`, so using it with xmlez 0.14 installs two adapter versions. The upgrade is on its `main` branch but not released.
-- **Browsers.** `adapter-fast-xml-parser` needs an override to load in browsers ([#29](https://github.com/jjwtay/xmlez/issues/29)). WMS code mostly runs there, so document `adapter-domparser` as the default and test with it.
-- **Dependency drift.** `@aixm-ts/geojson` still asks for `gml-ts` `^0.1.0`, which cannot match the current 0.3.0. `@wms-ts/feature-info` should take `@gml-ts/parser` as a peer dependency, and `aixm-ts` needs an update.
-- **Servers without 1.3.0.** The XSD-only rule excludes any service that offers only 1.1.1. That is a deliberate limit, and the README should state it.
-- **Maintenance load.** This would be the fifth library on xmlez. Its contributor rules require sign-off from all four current ones on each issue, and each 0.x minor release needs a follow-up in every library.
+- **Browsers.** `adapter-fast-xml-parser` needs an override to load in browsers ([#29](https://github.com/jjwtay/xmlez/issues/29)). WMS code mostly runs there, so `adapter-domparser` is the documented default, and the tests run with it in a real browser.
+- **Dependency drift.** `@aixm-ts/geojson` still asks for `gml-ts` `^0.1.0`, which cannot match the current 0.4.0, so `aixm-ts` needs an update. `@wms-ts/feature-info` takes `@gml-ts/parser` as a peer dependency, so that an application has one copy.
+- **Servers without 1.3.0.** The XSD-only rule excludes any service that offers only 1.1.1. That is a deliberate limit, which the README states.
+- **Maintenance load.** This is the fifth library on xmlez. Its contributor rules require sign-off from all five on each issue, and each 0.x minor release needs a follow-up in every library.
 
 ### Open decisions
 
 - [x] Does `wms-ts` join the xmlez sign-off group? Yes, since 0.1.0: for issues and for pull requests.
-- [ ] Is shared tooling extracted before a fifth copy is made? Suggested: yes, starting with the 24 identical files.
-- [ ] Which app proves the library in milestone 5?
-- [ ] Is the npm scope `@wms-ts` free? No `@wms-ts/parser` or `wms-ts` package exists, but only npm can confirm the scope.
+- [ ] Is shared tooling extracted, now that there are five copies? Suggested: yes, starting with the files that are identical.
+- [ ] Is styling, milestone 6, still wanted?
+- [x] Which app proves the library in milestone 5? The WMS demo of MapEZ.
+- [x] Is the npm scope `@wms-ts` free? Yes, and the packages are published in it.

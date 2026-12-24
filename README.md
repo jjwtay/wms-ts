@@ -4,8 +4,8 @@ Typed WMS 1.3.0 for TypeScript: types generated from the OGC schemas, and a
 parser, request builders and feature-info readers on top of them. It is the
 layer that a WMS client is built on, and does not fetch anything itself.
 
-**Under construction.** Nothing is on npm yet. [PLAN.md](PLAN.md) has the
-milestones.
+The packages are on npm. [PLAN.md](PLAN.md) has the milestones, and what may come
+next.
 
 ## Packages
 
