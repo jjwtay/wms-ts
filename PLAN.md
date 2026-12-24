@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and `wms-ts` 0.3.0 is on npm. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
