@@ -13,7 +13,7 @@ milestones.
 | ----------------------------------------------- | --------------------------------------------------------- | ----------- |
 | [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions             | Ready       |
 | [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses service exceptions | Ready       |
-| [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                               | Milestone 3 |
+| [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                               | Ready       |
 | [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                     | Milestone 4 |
 
 ```ts
@@ -22,6 +22,19 @@ import { domParserAdapter } from "@xmlez/adapter-domparser";
 
 const { Service, Capability } = parseCapabilities(xml, domParserAdapter);
 const root = Capability.Layer && resolveLayer(Capability.Layer); // with what each layer inherits
+```
+
+```ts
+import { getMapUrl } from "@wms-ts/request";
+
+const url = getMapUrl("https://example.com/wms", {
+  layers: ["roads"],
+  crs: "EPSG:4326",
+  bbox: [-10, 40, 5, 50], // west, south, east, north, for every CRS
+  width: 600,
+  height: 400,
+  format: "image/png",
+});
 ```
 
 ## Only WMS 1.3.0
