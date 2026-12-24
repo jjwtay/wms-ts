@@ -1,0 +1,66 @@
+import { flatten, legendsOf, isTime, timeOf, rowOf } from "./shared.mjs";
+
+const edges = ({ minx, miny, maxx, maxy }) => [minx, miny, maxx, maxy];
+
+export async function loadOurs() {
+  const { featuresOf } = await import("@gml-ts/parser");
+  const { toGeoJson } = await import("@gml-ts/geojson");
+  const { buildCapabilities, findOperation, parseCapabilities, parseException, resolveLayer } =
+    await import("@wms-ts/parser");
+  const { parseFeatureInfo } = await import("@wms-ts/feature-info");
+  const request = await import("@wms-ts/request");
+  const { fastXmlParserAdapter: adapter } = await import("@xmlez/adapter-fast-xml-parser");
+  const map = ({ base, version, ...options }) =>
+    version === undefined ? request.getMapUrl(base, options) : undefined;
+  return {
+    capabilities(xml) {
+      const document = parseCapabilities(xml, adapter);
+      const { Layer } = document.Capability;
+      const url = (name) => findOperation(document, name)?.url;
+      return {
+        layers: flatten(Layer && [resolveLayer(Layer)], (layer) => layer.Layer).map((layer) => {
+          const box = layer.EX_GeographicBoundingBox;
+          return {
+            name: layer.Name,
+            title: layer.Title,
+            crs: layer.CRS,
+            styles: layer.Style?.map(({ Name }) => Name),
+            legends: legendsOf(
+              layer.Style?.map(({ Name, LegendURL }) => [
+                Name,
+                LegendURL?.[0]?.OnlineResource.href,
+              ]),
+            ),
+            geographic: box && [
+              box.westBoundLongitude,
+              box.southBoundLatitude,
+              box.eastBoundLongitude,
+              box.northBoundLatitude,
+            ],
+            boxes: Object.fromEntries(
+              (layer.BoundingBox ?? []).map((one) => [one.CRS, edges(one)]),
+            ),
+            time: timeOf(layer.Dimension?.find(isTime)?.default),
+            queryable: layer.queryable,
+            maxScale: layer.MaxScaleDenominator,
+          };
+        }),
+        urls: { GetMap: url("GetMap"), GetLegendGraphic: url("GetLegendGraphic") },
+        infoFormats: findOperation(document, "GetFeatureInfo")?.formats,
+      };
+    },
+    getCapabilities: ({ base }) => request.getCapabilitiesUrl(base),
+    getMap: map,
+    getFeatureInfo: ({ base, ...options }) => request.getFeatureInfoUrl(base, options),
+    getLegend: ({ base, ...options }) => request.getLegendGraphicUrl(base, options),
+    describeLayer: ({ base, ...options }) => request.describeLayerUrl(base, options),
+    featureInfo(xml) {
+      const document = parseFeatureInfo(xml, adapter);
+      const { features } = toGeoJson(document, { reproject: false });
+      const found = [...featuresOf(document)].length;
+      return features.length === found ? features.map(rowOf) : `${features.length} of ${found}`;
+    },
+    exception: (xml) => JSON.stringify(parseException(xml, adapter)),
+    rewrite: (xml) => buildCapabilities(parseCapabilities(xml, adapter), adapter),
+  };
+}
