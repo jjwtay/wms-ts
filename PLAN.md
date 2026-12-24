@@ -1,0 +1,141 @@
+# XSD and WMS library plan
+
+Dec 24, 2026 · @JJ
+
+## Recommendation
+
+Build `wms-ts`. Do not start a separate XSD library, because `@xmlez/xsd` and `@xmlez/xsd-codegen` already are one.
+
+- **WMS: yes.** WMS 1.3.0 went through the xmlez generators with no warnings, and the generated parser read all seven sample documents tried. The value beyond the parser is in building requests and reading feature info, where existing libraries are thin.
+- **XSD: extend xmlez instead.** The one large missing piece is validating documents against a schema. That is a much bigger job than any library so far, and it already has competition.
+- **Scope rule: XSD-defined versions only.** That means WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out.
+
+## What the existing libraries show
+
+The pattern is proven: generated types, a generated parser, and a thin hand-written layer for what a schema cannot say. WMS fits it, with a small schema and a larger hand-written share.
+
+| Repo | Hand-written lines | Generated lines | Test lines |
+| --- | --- | --- | --- |
+| [xmlez](https://github.com/jjwtay/xmlez) | 15,703 | 4,161 | 16,697 |
+| [kml-ts](https://github.com/jjwtay/kml-ts) | 6,323 | 38,808 | 6,109 |
+| [gml-ts](https://github.com/jjwtay/gml-ts) | 4,985 | 169,677 | 2,172 |
+| [gpx-ts](https://github.com/jjwtay/gpx-ts) | 3,756 | 10,328 | 2,272 |
+| [aixm-ts](https://github.com/jjwtay/aixm-ts) | 1,273 | 445,878 | 1,144 |
+
+The closest model is `gpx-ts`: a small schema, plus useful packages around it. It went from first commit to 0.2.0 in two days.
+
+The cost of another repo is copied tooling. The four format repos share 24 byte-identical files, and 39 more exist in all four but have drifted apart.
+
+## What already exists
+
+The strongest WMS competitor is `ogc-client`, which is actively maintained. `wms-ts` should not try to be another service client. It should be the typed document and request layer that a client can use.
+
+| Package | Does well | Gap that `wms-ts` can fill |
+| --- | --- | --- |
+| [@camptocamp/ogc-client](https://www.npmjs.com/package/@camptocamp/ogc-client) 2.0.2 | WMS 1.1.0 to 1.3.0, layer tree, time and elevation, GetMap URLs, DescribeLayer | No GetFeatureInfo request or reader, no writing of capabilities |
+| [@loaders.gl/wms](https://www.npmjs.com/package/@loaders.gl/wms) 4.5.5 | Fits deck.gl, handles inherited layer properties | Its types mark layer styles as unsupported, and its feature-info reader has a “not correct” TODO |
+| [OpenLayers](https://github.com/openlayers/openlayers) | Capabilities and MapServer/GML feature-info formats | Tied to OpenLayers features |
+| [wms-capabilities](https://www.npmjs.com/package/wms-capabilities) 0.6.0 | Small capabilities-to-JSON reader | Last published in 2022, reads only |
+
+XSD validation in JavaScript is covered from two sides. [libxml2-wasm](https://www.npmjs.com/package/libxml2-wasm) and [xmllint-wasm](https://www.npmjs.com/package/xmllint-wasm) wrap libxml2. [xml-xsd-engine](https://www.npmjs.com/package/xml-xsd-engine) is a pure TypeScript validator, first published in March 2026. Its claims were not tested for this plan.
+
+## WMS library: `wms-ts`
+
+One repo with the same layout as `gpx-ts`, and four packages for the first release.
+
+| Package | Job | Source |
+| --- | --- | --- |
+| `@wms-ts/wms130` | Types for capabilities and service exceptions | Generated |
+| `@wms-ts/parser` | `parseCapabilities`, `buildCapabilities`, `parseException`, and a layer helper that applies inheritance | Generated core, hand-written API |
+| `@wms-ts/request` | URLs for GetCapabilities, GetMap and GetFeatureInfo, plus GetLegendGraphic and DescribeLayer. No fetching | Hand-written |
+| `@wms-ts/feature-info` | Reads GML and MapServer feature info into features | Hand-written, on `gml-ts` |
+
+### Prototype results
+
+- **Coverage:** Seven sample 1.3.0 documents, up to 233 KB, parsed in strict mode and came back unchanged after a build and second parse.
+- **Extensions:** Generate from `capabilities_1_3_0.xsd` together with `sld_capabilities.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`; with both, only INSPIRE and MapServer vendor elements were left out, and `onReport` named them.
+- **Size:** The capabilities parser is 25 KB minified and 5.7 KB gzipped, before the XML adapter.
+
+### What needs design, not generation
+
+- **Axis order:** WMS 1.3.0 uses the CRS’s own axis order, so `EPSG:4326` wants latitude first in `BBOX`. Take boxes as east/north, know the common codes, and require an explicit `axisOrder` for a CRS the package does not know. Never guess silently.
+- **Layer inheritance:** Child layers inherit CRS, styles, bounding boxes and dimensions by different rules. Keep the parsed document faithful and resolve inheritance in a separate helper.
+- **Feature info:** The WMS standard leaves the response format open, so OGC publishes no response schema to generate from. `gml-ts` currently reads a MapServer `msGMLOutput` with three features as a single feature, so that wrapper needs its own reader.
+- **Older servers:** A 1.0.0, 1.1.0 or 1.1.1 response gets a clear unsupported-version error, not a generic parse failure.
+
+### Styling packages
+
+Styling comes after the first release, as three packages that cover every remaining OGC schema tied to WMS 1.3.0.
+
+| Package | Job | Schemas |
+| --- | --- | --- |
+| `@wms-ts/sld110` | Types for SLD 1.1.0 | `StyledLayerDescriptor`, `GetMap`, `DescribeLayer`, and SE 1.1.0 (`FeatureStyle`, `Symbolizer`) |
+| `@wms-ts/sld100` | Types for SLD 1.0.0 | `StyledLayerDescriptor` |
+| `@wms-ts/sld` | Parses and builds styles, GetMap sent as XML, and DescribeLayer responses | All of the above |
+
+- **Separate from the core:** the SLD 1.1.0 parser is about 3.7 MB of source, because it pulls in GML and Filter. The capabilities parser is about 112 KB. Apps that only need capabilities should not install both.
+- **Not split further:** the SLD 1.1.0 files include one another, and styles contain SE elements directly. One package per XSD would repeat the same types.
+- **DescribeLayer:** its response is small, but its schema brings in all of SLD. Add a small hand-written reader to the core only if someone needs it.
+- **Reading works:** with the published xmlez 0.14.0, all 14 OGC example files for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 parse with nothing dropped.
+- **Writing `Categorize` needs hand-written code:** the schema alternates `Threshold` and `Value`, but the generated types hold two separate lists. The builder writes all values and then all thresholds, which is invalid SE. `@wms-ts/sld` must interleave them again. The other 13 examples keep their element order.
+- **Vendor options:** GeoServer’s `VendorOption` is not in the OGC schemas, so it is dropped with a report. Decide whether to keep it.
+- **Naming:** the generated reader for the SLD GetMap is `parseGetMapElement`, so export a clearer name.
+- **Generator setting:** SLD 1.1.0 needs `kindPrefixes` set for `http://www.opengis.net/wfs`, because GML and WFS both define `FeatureCollection`.
+
+### Later candidates
+
+WMTS is also XSD-defined, so it fits the scope rule.
+
+- **WMTS 1.0:** generates today, with two warnings, at about 3 MB of source. It is a separate standard, so it should be its own repo if wanted.
+
+## XSD: extend xmlez
+
+Most of what an `xsd-ts` would do has already shipped in xmlez 0.13.0.
+
+| Capability | Status |
+| --- | --- |
+| Parse and build XSD 1.0 and 1.1 | In `@xmlez/xsd` |
+| Load schema sets with include, import, redefine and override | In `@xmlez/xsd` |
+| XSD to TypeScript, and TypeScript to XSD | In `@xmlez/xsd-codegen` and `@xmlez/xsd` |
+| Validate a document against a schema | Missing, and documented as out of scope |
+| Compare two schema versions | Missing |
+
+A new repo would either wrap these packages or duplicate them. It would also sit awkwardly beneath xmlez, which needs XSD support to generate everything else.
+
+If you want an XSD project, the better one is a schema comparison tool, as a new xmlez package. It would report what changed between two schema sets, such as AIXM 5.1.1 and 5.2. It builds directly on `loadSchemaSet`, and you would be its first user.
+
+Treat validation as a separate decision. A correct validator needs content-model matching, every facet, identity constraints and, for XSD 1.1, XPath assertions.
+
+## Milestones
+
+Milestones 1 to 4 make the first release. Milestones 2 and 3 do not depend on each other.
+
+1. **Set up the repo.** Copy the `gpx-ts` layout, start on xmlez 0.14, vendor the OGC schemas, and wire up generation, CI and docs.
+   - Done when `npm run check` passes and `generate:check` is clean with no unexplained warnings.
+2. **Parser.** Capabilities, exceptions, layer inheritance and the unsupported-version error.
+   - Done when capabilities from GeoServer, MapServer, QGIS Server and ArcGIS Server parse, round-trip, and report everything they drop, in Node.js and in a real browser.
+3. **Requests.** All five request builders, including axis order, time and elevation.
+   - Done when tests cover `EPSG:4326`, `CRS:84`, `EPSG:3857` and an unknown CRS, and a GetMap URL works against a live server.
+4. **Feature info, then release 0.1.0.** MapServer GML, GML feature collections, and features that `@gml-ts/geojson` can convert. This needs a `gml-ts` release on xmlez 0.14.
+   - Done when the three-feature MapServer sample gives three features, and all four packages are on npm with docs.
+5. **Prove it in an app.** Use it for one real map before adding more formats.
+   - Done when the API problems found are fixed in 0.2.0.
+6. **Styling, if still wanted.** Add `@wms-ts/sld110`, `@wms-ts/sld100` and `@wms-ts/sld`. Nothing blocks this now, and it only depends on milestone 1.
+   - Done when every OGC example for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 is written back with its elements in the original order, including `Categorize`.
+
+## Risks and open decisions
+
+### Risks
+
+- **Release order.** The published `gml-ts` 0.3.0 still depends on `@xmlez/adapter` `^0.13.0`, so using it with xmlez 0.14 installs two adapter versions. The upgrade is on its `main` branch but not released.
+- **Browsers.** `adapter-fast-xml-parser` needs an override to load in browsers ([#29](https://github.com/jjwtay/xmlez/issues/29)). WMS code mostly runs there, so document `adapter-domparser` as the default and test with it.
+- **Dependency drift.** `@aixm-ts/geojson` still asks for `gml-ts` `^0.1.0`, which cannot match the current 0.3.0. `@wms-ts/feature-info` should take `@gml-ts/parser` as a peer dependency, and `aixm-ts` needs an update.
+- **Servers without 1.3.0.** The XSD-only rule excludes any service that offers only 1.1.1. That is a deliberate limit, and the README should state it.
+- **Maintenance load.** This would be the fifth library on xmlez. Its contributor rules require sign-off from all four current ones on each issue, and each 0.x minor release needs a follow-up in every library.
+
+### Open decisions
+
+- [ ] Does `wms-ts` join the xmlez sign-off group? Suggested: not until 0.1.0 ships.
+- [ ] Is shared tooling extracted before a fifth copy is made? Suggested: yes, starting with the 24 identical files.
+- [ ] Which app proves the library in milestone 5?
+- [ ] Is the npm scope `@wms-ts` free? No `@wms-ts/parser` or `wms-ts` package exists, but only npm can confirm the scope.
