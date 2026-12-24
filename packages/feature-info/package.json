@@ -1,7 +1,6 @@
 {
   "name": "@wms-ts/feature-info",
   "version": "0.0.0",
-  "private": true,
   "description": "Reads WMS GetFeatureInfo responses, in GML and of MapServer, into features.",
   "keywords": [
     "getfeatureinfo",
@@ -41,6 +40,12 @@
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@xmlez/adapter": "^0.14.0"
+  },
+  "peerDependencies": {
+    "@gml-ts/parser": "^0.4.0"
   },
   "engines": {
     "node": ">=20"

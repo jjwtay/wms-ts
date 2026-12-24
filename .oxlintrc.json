@@ -13,14 +13,6 @@
       }
     ]
   },
-  "overrides": [
-    {
-      "files": ["packages/feature-info/src/index.ts"],
-      "rules": {
-        "unicorn/require-module-specifiers": "off"
-      }
-    }
-  ],
   "ignorePatterns": [
     "**/dist/**",
     "**/node_modules/**",

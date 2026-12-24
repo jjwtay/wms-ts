@@ -22,6 +22,10 @@ features:
     details: getMapUrl and the like write the URLs, with each box in the axis order that its coordinate reference system wants.
     link: /packages/request
     linkText: "@wms-ts/request"
+  - title: Read feature info
+    details: parseFeatureInfo reads GML and the output of MapServer into features, ready for GeoJSON.
+    link: /packages/feature-info
+    linkText: "@wms-ts/feature-info"
   - title: WMS 1.3.0
     details: Types for every element of capabilities and service exceptions, with the operations that SLD adds.
     link: /packages/wms130

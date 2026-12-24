@@ -48,17 +48,17 @@ file is another one.
 A warning of a schema stops the generation, unless it is in the `knownWarnings`
 of its target. There are none so far.
 
-## Packages that are not implemented yet
+## Adding a package
 
-They export nothing and have `"private": true` in their `package.json`, so that
-they cannot be published. When a milestone implements one, remove `private`, take
-it out of the `overrides` in `.oxlintrc.json`, add it to
+Until it does something, a package has `"private": true` in its `package.json`, so that
+it cannot be published. When it is implemented, remove `private`, add it to
 `docs/scripts/api/packages.ts`, and give it a page in `docs/packages/`.
 
 ## Test fixtures
 
-`packages/parser/tests/fixtures/` has the capabilities of four servers. Its README
-says where they come from. Add a file of others only when its license allows
+`packages/parser/tests/fixtures/` has the capabilities of four servers, and
+`packages/feature-info/tests/fixtures/` an answer of MapServer. Their READMEs say where
+they come from. Add a file of others only when its license allows
 redistribution, with that license beside it.
 
 ## Releasing
