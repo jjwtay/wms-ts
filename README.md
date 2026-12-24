@@ -1,0 +1,55 @@
+# wms-ts
+
+Typed WMS 1.3.0 for TypeScript: types generated from the OGC schemas, and a
+parser, request builders and feature-info readers on top of them. It is the
+layer that a WMS client is built on, and does not fetch anything itself.
+
+**Under construction.** Nothing is on npm yet. [PLAN.md](PLAN.md) has the
+milestones.
+
+## Packages
+
+| Package                                         | What it is                                                | Status      |
+| ----------------------------------------------- | --------------------------------------------------------- | ----------- |
+| [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions             | Generated   |
+| [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses service exceptions | Milestone 2 |
+| [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                               | Milestone 3 |
+| [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                     | Milestone 4 |
+
+## Only WMS 1.3.0
+
+Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs, not by XML Schemas, and are
+not supported. A server that offers only those cannot be used with these packages.
+
+## How it is put together
+
+- `schemas/` holds unmodified copies of the OGC schemas, laid out by their URL.
+  Those of the W3C do not say under which terms they can be copied, so
+  `npm run generate` downloads them.
+- `npm run generate` writes the types with
+  [`@xmlez/xsd-codegen`](https://github.com/jjwtay/xmlez), into
+  `packages/wms130/src/generated/`, and the parsers from those types with
+  `@xmlez/xml-docs`, into `packages/parser/src/generated/`.
+
+## Development
+
+```sh
+npm install
+npm run generate    # types from the schemas, then parsers from the types
+npm test            # vitest: runtime and type-level tests
+npm run typecheck   # tsc --noEmit for every package and the scripts
+npm run lint        # oxlint, zero warnings
+npm run format      # oxfmt
+npm run build       # tsc -> packages/*/dist
+npm run docs:build  # the documentation site, into docs/.vitepress/dist
+npm run check       # all of the above, as CI runs them
+```
+
+The conventions are in [AGENTS.md](AGENTS.md). Releases are versioned with
+[changesets](https://github.com/changesets/changesets); see
+[Contributing](docs/guide/contributing.md#releasing).
+
+## License
+
+[MIT](LICENSE). It covers the code of this repository, and not the XML Schemas in
+`schemas/`, which are of the [OGC](https://www.ogc.org/).

@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/wms130/tsconfig.build.json"
+    },
+    {
+      "path": "packages/parser/tsconfig.build.json"
+    },
+    {
+      "path": "packages/request/tsconfig.build.json"
+    },
+    {
+      "path": "packages/feature-info/tsconfig.build.json"
+    }
+  ]
+}

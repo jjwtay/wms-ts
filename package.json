@@ -1,0 +1,47 @@
+{
+  "name": "wms-ts-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json && tsc -p docs/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "generate": "node scripts/generate.ts",
+    "generate:check": "node scripts/generate.ts --check",
+    "check": "npm run generate:check && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run docs:build",
+    "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo",
+    "docs:api": "node docs/scripts/api.ts",
+    "docs:dev": "npm run docs:api && vitepress dev docs",
+    "docs:build": "npm run docs:api && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "changeset": "changeset",
+    "version": "changeset version && npm install --package-lock-only",
+    "release": "npm run clean && npm run check && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^26.6.12",
+    "@xmldom/xmldom": "^0.9.12",
+    "@xmlez/adapter-domparser": "^0.14.0",
+    "@xmlez/adapter-fast-xml-parser": "^0.14.0",
+    "@xmlez/xml-docs": "^0.14.0",
+    "@xmlez/xsd-codegen": "^0.14.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitepress": "2.0.0-alpha.21",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

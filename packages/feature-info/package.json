@@ -1,0 +1,48 @@
+{
+  "name": "@wms-ts/feature-info",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads WMS GetFeatureInfo responses, in GML and of MapServer, into features.",
+  "keywords": [
+    "getfeatureinfo",
+    "gml",
+    "mapserver",
+    "ogc",
+    "typescript",
+    "wms"
+  ],
+  "homepage": "https://jjwtay.github.io/wms-ts/packages/feature-info",
+  "bugs": "https://github.com/jjwtay/wms-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/wms-ts.git",
+    "directory": "packages/feature-info"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@wms-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

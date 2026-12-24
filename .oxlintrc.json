@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "eslint/no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["_ExtendedCapabilities", "_ExtendedOperation"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/parser/src/index.ts",
+        "packages/request/src/index.ts",
+        "packages/feature-info/src/index.ts"
+      ],
+      "rules": {
+        "unicorn/require-module-specifiers": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/src/generated/**",
+    "docs/api/**",
+    "docs/.vitepress/cache/**",
+    "docs/.vitepress/dist/**"
+  ]
+}
