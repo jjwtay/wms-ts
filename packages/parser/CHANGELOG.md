@@ -1,5 +1,16 @@
 # @wms-ts/parser
 
+## 0.2.0
+
+### Minor Changes
+
+- a236e91: Add `findOperation`, which gives the URL and the formats of a request from the capabilities.
+- a236e91: `parseCapabilities` throws a `ServerExceptionError` when the server answers with a service exception, with what the server says. It is an `XmlDataError`, which was thrown before.
+
+### Patch Changes
+
+- @wms-ts/wms130@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

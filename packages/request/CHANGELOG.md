@@ -1,5 +1,11 @@
 # @wms-ts/request
 
+## 0.2.0
+
+### Minor Changes
+
+- a236e91: `getFeatureInfoUrl` rounds `i` and `j` down, so that it takes the position of a pointer event. It threw a `RangeError` for one between two pixels.
+
 ## 0.1.0
 
 ### Minor Changes
