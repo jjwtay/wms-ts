@@ -21,6 +21,7 @@ describe("API_PACKAGES", () => {
       directories.map((name) => `packages/${name}`).toSorted(),
     );
     expect(API_PACKAGES.map((entry) => entry.name)).toEqual([
+      "@wms-ts/feature-info",
       "@wms-ts/parser",
       "@wms-ts/request",
       "@wms-ts/wms130",

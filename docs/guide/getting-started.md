@@ -63,5 +63,11 @@ The box is `[west, south, east, north]` for every coordinate reference system. S
 [`@wms-ts/request`](/packages/request) for the axis order, times and the other
 requests.
 
+## Ask what is at a pixel
+
+`getFeatureInfoUrl` takes the options of the map with the pixel, and
+[`parseFeatureInfo`](/packages/feature-info) reads the answer into features, when it is
+GML.
+
 See [`@wms-ts/parser`](/packages/parser) for exceptions, older versions, and what
 happens with content that cannot be read.
