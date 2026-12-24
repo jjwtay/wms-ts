@@ -15,11 +15,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "packages/parser/src/index.ts",
-        "packages/request/src/index.ts",
-        "packages/feature-info/src/index.ts"
-      ],
+      "files": ["packages/request/src/index.ts", "packages/feature-info/src/index.ts"],
       "rules": {
         "unicorn/require-module-specifiers": "off"
       }

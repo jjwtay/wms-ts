@@ -12,16 +12,19 @@ with oxfmt.
 npm install
 npm run generate    # types from the schemas, then parsers from the types
 npm test            # vitest: runtime and type-level tests
+npm run test:browser # the tests that need a real browser
 npm run typecheck   # tsc --noEmit for every package and the scripts
 npm run lint        # oxlint, zero warnings
 npm run format      # oxfmt
 npm run build       # tsc -> packages/*/dist
 npm run docs:build  # this site, into docs/.vitepress/dist
-npm run check       # all of the above, as CI runs them
+npm run check       # all of the above but test:browser
 ```
 
 `.github/workflows/ci.yml` runs `npm run check` on every pull request and on
-every push to `main`.
+every push to `main`, and `npm run test:browser` beside it. That one needs a
+browser once: `npx playwright install --with-deps --only-shell chromium`. Its
+tests are the files `*.browser.ts`, which `npm test` does not run.
 
 ## Generated code
 
@@ -51,6 +54,12 @@ They export nothing and have `"private": true` in their `package.json`, so that
 they cannot be published. When a milestone implements one, remove `private`, take
 it out of the `overrides` in `.oxlintrc.json`, add it to
 `docs/scripts/api/packages.ts`, and give it a page in `docs/packages/`.
+
+## Test fixtures
+
+`packages/parser/tests/fixtures/` has the capabilities of four servers. Its README
+says where they come from. Add a file of others only when its license allows
+redistribution, with that license beside it.
 
 ## Releasing
 

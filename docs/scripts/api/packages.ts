@@ -3,6 +3,7 @@ import type { ApiPackageEntry } from "./model.ts";
 
 /** The packages the site documents, in sidebar order: every package that is published. */
 export const API_PACKAGES: readonly ApiPackageEntry[] = [
+  { name: "@wms-ts/parser", slug: "parser", dir: "packages/parser" },
   { name: "@wms-ts/wms130", slug: "wms130", dir: "packages/wms130" },
 ];
 

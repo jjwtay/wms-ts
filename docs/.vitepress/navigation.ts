@@ -5,6 +5,7 @@ import { API_PACKAGES } from "../scripts/api.ts";
 
 const guideItems: DefaultTheme.SidebarItem[] = [
   { text: "Introduction", link: "/guide/introduction" },
+  { text: "Getting started", link: "/guide/getting-started" },
   { text: "Contributing", link: "/guide/contributing" },
 ];
 

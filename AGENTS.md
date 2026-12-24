@@ -123,6 +123,9 @@ Run these commands from the repository root:
 # Run all tests across packages/*
 npm test
 
+# Run the tests that need a real browser (*.browser.ts); CI runs them beside `npm run check`
+npm run test:browser
+
 # Run tests in watch mode during TDD
 npm run test:watch
 
@@ -168,7 +171,7 @@ Before considering any task complete, verify that all of the following pass clea
 2. `npx oxfmt --check` passes with no unformatted files.
 3. `npx oxlint` passes with 0 errors and 0 warnings.
 4. Type-checking (`tsc --noEmit` / `npm run typecheck`) passes with 0 type errors across all packages.
-5. `npm test` passes with 100% of new and existing tests green.
+5. `npm test` passes with 100% of new and existing tests green, and so does `npm run test:browser` for a change to how XML is read or written.
 6. `npm run build` succeeds cleanly for every package under `packages/*`.
 7. All `README.md` files (the root `README.md` and each `packages/*/README.md`) are updated to reflect any changes to packages, public APIs, CLI options, behavior, or examples.
 8. The documentation is rebuilt: `npm run docs:build` succeeds (every public export has a doc comment, and there are no dead links), and the guides in `docs/guide/` reflect any changes.

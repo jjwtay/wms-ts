@@ -8,8 +8,8 @@ It is under construction, and nothing is on npm yet:
 
 | Package                              | What it is                                                | Status      |
 | ------------------------------------ | --------------------------------------------------------- | ----------- |
-| [`@wms-ts/wms130`](/packages/wms130) | Types for capabilities and service exceptions             | Generated   |
-| `@wms-ts/parser`                     | Parses and builds capabilities, parses service exceptions | Milestone 2 |
+| [`@wms-ts/wms130`](/packages/wms130) | Types for capabilities and service exceptions             | Ready       |
+| [`@wms-ts/parser`](/packages/parser) | Parses and builds capabilities, parses service exceptions | Ready       |
 | `@wms-ts/request`                    | Builds the URLs of requests                               | Milestone 3 |
 | `@wms-ts/feature-info`               | Reads the responses to GetFeatureInfo                     | Milestone 4 |
 
@@ -26,3 +26,5 @@ the parsers from the types with
 
 Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs, not by XML Schemas, and are
 not supported. A server that offers only those cannot be used with these packages.
+
+Next: [Getting started](/guide/getting-started).

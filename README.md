@@ -11,10 +11,18 @@ milestones.
 
 | Package                                         | What it is                                                | Status      |
 | ----------------------------------------------- | --------------------------------------------------------- | ----------- |
-| [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions             | Generated   |
-| [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses service exceptions | Milestone 2 |
+| [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions             | Ready       |
+| [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses service exceptions | Ready       |
 | [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                               | Milestone 3 |
 | [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                     | Milestone 4 |
+
+```ts
+import { parseCapabilities, resolveLayer } from "@wms-ts/parser";
+import { domParserAdapter } from "@xmlez/adapter-domparser";
+
+const { Service, Capability } = parseCapabilities(xml, domParserAdapter);
+const root = Capability.Layer && resolveLayer(Capability.Layer); // with what each layer inherits
+```
 
 ## Only WMS 1.3.0
 
@@ -37,12 +45,13 @@ not supported. A server that offers only those cannot be used with these package
 npm install
 npm run generate    # types from the schemas, then parsers from the types
 npm test            # vitest: runtime and type-level tests
+npm run test:browser # the tests that need a real browser
 npm run typecheck   # tsc --noEmit for every package and the scripts
 npm run lint        # oxlint, zero warnings
 npm run format      # oxfmt
 npm run build       # tsc -> packages/*/dist
 npm run docs:build  # the documentation site, into docs/.vitepress/dist
-npm run check       # all of the above, as CI runs them
+npm run check       # all of the above but test:browser
 ```
 
 The conventions are in [AGENTS.md](AGENTS.md). Releases are versioned with
