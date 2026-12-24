@@ -37,14 +37,19 @@
     "@xmldom/xmldom": "^0.9.12",
     "@xmlez/adapter-domparser": "^0.14.0",
     "@xmlez/adapter-fast-xml-parser": "^0.14.0",
-    "@xmlez/xml-docs": "^0.14.0",
-    "@xmlez/xsd-codegen": "^0.14.0",
+    "@xmlez/xml-docs": "^0.15.0",
+    "@xmlez/xsd-codegen": "^0.15.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vitepress": "2.0.0-alpha.21",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@xmlez/xml-docs": {
+      "@xmlez/adapter": "^0.14.0"
+    }
   },
   "engines": {
     "node": ">=24"

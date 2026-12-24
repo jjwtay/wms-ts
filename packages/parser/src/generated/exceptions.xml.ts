@@ -16,6 +16,7 @@ type Read<T> = (
 interface Child {
   readonly element: XmlElement;
   readonly scope: Scope;
+  readonly tag: string;
   readonly name: string;
 }
 
@@ -30,6 +31,26 @@ function ownValue<T>(record: Readonly<Record<string, T>>, name: string): T | und
 }
 
 const scalarString: Scalar<string> = (text) => text;
+
+type Defined<T> = {
+  [K in keyof T as undefined extends T[K] ? never : K]: T[K];
+} & { [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined> };
+
+function defined<const T extends object>(members: T): Defined<T>;
+function defined(members: Readonly<Record<string, unknown>>): object {
+  const result: Record<string, unknown> = {};
+  for (const name in members) {
+    const value = members[name];
+    if (value !== undefined && Object.prototype.hasOwnProperty.call(members, name)) {
+      result[name] = value;
+    }
+  }
+  return result;
+}
+
+function filled<T extends { readonly length: number }>(values: T): T | undefined {
+  return values.length === 0 ? undefined : values;
+}
 
 function scopeOf(element: XmlElement, parent: Scope): Scope {
   let scope = parent;
@@ -49,6 +70,16 @@ function namespaceOf(scope: Scope, prefix: string, options: XmlReadOptions): str
   return typeof alias === "string" ? alias : uri;
 }
 
+function clarkName(tag: string, scope: Scope, options: XmlReadOptions): string {
+  const colon = tag.indexOf(":");
+  const prefix = colon === -1 ? "" : tag.slice(0, colon);
+  return "{" + namespaceOf(scope, prefix, options) + "}" + tag.slice(colon + 1);
+}
+
+function is(child: Child, name: string): boolean {
+  return child.name === name || child.tag === name;
+}
+
 function matches(
   element: XmlElement,
   scope: Scope,
@@ -56,12 +87,7 @@ function matches(
   options: XmlReadOptions,
 ): boolean {
   const tag = getTagName(element);
-  if (!name.startsWith("{")) {
-    return tag === name;
-  }
-  const colon = tag.indexOf(":");
-  const prefix = colon === -1 ? "" : tag.slice(0, colon);
-  return "{" + namespaceOf(scope, prefix, options) + "}" + tag.slice(colon + 1) === name;
+  return tag === name || clarkName(tag, scope, options) === name;
 }
 
 function localName(name: string): string {
@@ -74,20 +100,21 @@ function textOf(element: XmlElement): string {
     .join("");
 }
 
-function childElements(
-  element: XmlElement,
-  scope: Scope,
-  names: readonly string[],
-  options: XmlReadOptions,
-): Child[] {
-  return getChildren(element).flatMap((node): Child[] => {
-    if (isXmlText(node)) {
-      return [];
+function childElements(element: XmlElement, scope: Scope, options: XmlReadOptions): Child[] {
+  const children: Child[] = [];
+  for (const node of getChildren(element)) {
+    if (!isXmlText(node)) {
+      const childScope = scopeOf(node, scope);
+      const tag = getTagName(node);
+      children.push({
+        element: node,
+        scope: childScope,
+        tag,
+        name: clarkName(tag, childScope, options),
+      });
     }
-    const childScope = scopeOf(node, scope);
-    const name = names.find((candidate) => matches(node, childScope, candidate, options));
-    return name === undefined ? [] : [{ element: node, scope: childScope, name }];
-  });
+  }
+  return children;
 }
 
 function attributeValue<T>(
@@ -130,17 +157,23 @@ function attributeName(name: string, scope: Scope, options: XmlReadOptions): str
 }
 
 function many<T>(
-  element: XmlElement,
+  children: readonly Child[],
   path: string,
-  scope: Scope,
   name: string,
   read: Read<T>,
   options: XmlReadOptions,
 ): T[] {
-  return childElements(element, scope, [name], options).flatMap((child, index) => {
-    const at = path + "/" + localName(name) + "[" + index + "]";
-    return kept((inner) => read(child.element, at, child.scope, inner), at, name, options);
-  });
+  const values: T[] = [];
+  let index = 0;
+  for (const child of children) {
+    if (is(child, name)) {
+      const at = path + "/" + localName(name) + "[" + index++ + "]";
+      values.push(
+        ...kept((inner) => read(child.element, at, child.scope, inner), at, name, options),
+      );
+    }
+  }
+  return values;
 }
 
 function freePrefixes(node: XmlNode, declared: ReadonlySet<string>, free: Set<string>): void {
@@ -223,7 +256,7 @@ function reportEmpty(path: string, name: string, options: XmlReadOptions): void 
 
 function reportElements(
   reason: XmlReadReportReason,
-  found: readonly Omit<Child, "element">[],
+  found: readonly Pick<Child, "name" | "scope">[],
   path: string,
   message: string,
   options: XmlReadOptions,
@@ -280,6 +313,7 @@ function reportAttributes(
 
 function reportUnread(
   element: XmlElement,
+  children: readonly Child[],
   path: string,
   scope: Scope,
   elements: readonly string[] | "any",
@@ -296,15 +330,12 @@ function reportUnread(
   if (elements === "any") {
     return;
   }
-  const unknown = getChildren(element).flatMap((node) => {
-    if (isXmlText(node)) {
-      return [];
-    }
-    const childScope = scopeOf(node, scope);
-    return elements.some((name) => matches(node, childScope, name, options))
-      ? []
-      : [{ name: elementName(node, childScope, options), scope: childScope }];
-  });
+  const unknown = children
+    .filter((child) => !elements.some((name) => is(child, name)))
+    .map((child) => ({
+      name: elementName(child.element, child.scope, options),
+      scope: child.scope,
+    }));
   reportElements("unknownElement", unknown, path, "unknown element", options);
 }
 
@@ -721,22 +752,26 @@ function settle(element: XmlElement, outer: Outer): XmlElement {
 
 const NAMESPACES: Scope = {"ogc":"http://www.opengis.net/ogc"};
 
+const N0 = "{http://www.opengis.net/ogc}ServiceException";
+const N1 = "{http://www.opengis.net/ogc}ServiceExceptionReport";
+
 function readServiceExceptionReport(
   element: XmlElement,
   path: string,
   scope: Scope,
   options: XmlReadOptions,
 ): $exceptions.ServiceExceptionReport {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/ogc}ServiceException"], ["version"], false, options);
+    reportUnread(element, children, path, scope, [N0], ["version"], false, options);
   }
   const v1 = attribute(element, "version", path, scalarString, options);
-  const v2 = many(element, path, scope, "{http://www.opengis.net/ogc}ServiceException", readServiceExceptionType, options);
-  return {
+  const v2 = many(children, path, N0, readServiceExceptionType, options);
+  return defined({
     kind: "ServiceExceptionReport",
-    ...(v1 === undefined ? {} : { version: v1 }),
-    ...(v2.length === 0 ? {} : { ServiceException: v2 }),
-  };
+    version: v1,
+    ServiceException: filled(v2),
+  });
 }
 
 function writeServiceExceptionReport(value: $exceptions.ServiceExceptionReport, name: string): XmlElement {
@@ -760,16 +795,16 @@ function readServiceExceptionType(
   options: XmlReadOptions,
 ): $exceptions.ServiceExceptionType {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["code","locator"], true, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["code", "locator"], true, options);
   }
   const v0 = attribute(element, "code", path, scalarString, options);
   const v1 = attribute(element, "locator", path, scalarString, options);
   const v2 = scalarString(textOf(element), path, options);
-  return {
-    ...(v0 === undefined ? {} : { code: v0 }),
-    ...(v1 === undefined ? {} : { locator: v1 }),
+  return defined({
+    code: v0,
+    locator: v1,
     value: v2,
-  };
+  });
 }
 
 function writeServiceExceptionType(value: $exceptions.ServiceExceptionType, name: string): XmlElement {
@@ -791,7 +826,7 @@ export function parseServiceExceptionReport(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $exceptions.ServiceExceptionReport {
-  return rootOf(xml, adapter, "{http://www.opengis.net/ogc}ServiceExceptionReport", readServiceExceptionReport, options);
+  return rootOf(xml, adapter, N1, readServiceExceptionReport, options);
 }
 
 /** Builds a `<ogc:ServiceExceptionReport>` document. */

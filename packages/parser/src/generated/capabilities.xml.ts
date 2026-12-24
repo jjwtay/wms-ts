@@ -16,6 +16,7 @@ type Read<T> = (
 interface Child {
   readonly element: XmlElement;
   readonly scope: Scope;
+  readonly tag: string;
   readonly name: string;
 }
 
@@ -121,6 +122,26 @@ function orAbsent<T>(read: Scalar<T>): Scalar<T | undefined> {
       : read(text, path, options);
 }
 
+type Defined<T> = {
+  [K in keyof T as undefined extends T[K] ? never : K]: T[K];
+} & { [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined> };
+
+function defined<const T extends object>(members: T): Defined<T>;
+function defined(members: Readonly<Record<string, unknown>>): object {
+  const result: Record<string, unknown> = {};
+  for (const name in members) {
+    const value = members[name];
+    if (value !== undefined && Object.prototype.hasOwnProperty.call(members, name)) {
+      result[name] = value;
+    }
+  }
+  return result;
+}
+
+function filled<T extends { readonly length: number }>(values: T): T | undefined {
+  return values.length === 0 ? undefined : values;
+}
+
 function scopeOf(element: XmlElement, parent: Scope): Scope {
   let scope = parent;
   for (const [name, value] of Object.entries(getAttributes(element))) {
@@ -139,6 +160,34 @@ function namespaceOf(scope: Scope, prefix: string, options: XmlReadOptions): str
   return typeof alias === "string" ? alias : uri;
 }
 
+function clarkName(tag: string, scope: Scope, options: XmlReadOptions): string {
+  const colon = tag.indexOf(":");
+  const prefix = colon === -1 ? "" : tag.slice(0, colon);
+  return "{" + namespaceOf(scope, prefix, options) + "}" + tag.slice(colon + 1);
+}
+
+function is(child: Child, name: string): boolean {
+  return child.name === name || child.tag === name;
+}
+
+function nameIn(child: Child, readers: Readonly<Record<string, unknown>>): string | undefined {
+  const isTag = ownValue(readers, child.tag) !== undefined;
+  if (ownValue(readers, child.name) === undefined) {
+    return isTag ? child.tag : undefined;
+  }
+  return isTag ? Object.keys(readers).find((name) => is(child, name)) : child.name;
+}
+
+function named(
+  children: readonly Child[],
+  readers: Readonly<Record<string, unknown>>,
+): Child[] {
+  return children.flatMap((child) => {
+    const name = nameIn(child, readers);
+    return name === undefined ? [] : [name === child.name ? child : { ...child, name }];
+  });
+}
+
 function matches(
   element: XmlElement,
   scope: Scope,
@@ -146,12 +195,7 @@ function matches(
   options: XmlReadOptions,
 ): boolean {
   const tag = getTagName(element);
-  if (!name.startsWith("{")) {
-    return tag === name;
-  }
-  const colon = tag.indexOf(":");
-  const prefix = colon === -1 ? "" : tag.slice(0, colon);
-  return "{" + namespaceOf(scope, prefix, options) + "}" + tag.slice(colon + 1) === name;
+  return tag === name || clarkName(tag, scope, options) === name;
 }
 
 function localName(name: string): string {
@@ -164,20 +208,21 @@ function textOf(element: XmlElement): string {
     .join("");
 }
 
-function childElements(
-  element: XmlElement,
-  scope: Scope,
-  names: readonly string[],
-  options: XmlReadOptions,
-): Child[] {
-  return getChildren(element).flatMap((node): Child[] => {
-    if (isXmlText(node)) {
-      return [];
+function childElements(element: XmlElement, scope: Scope, options: XmlReadOptions): Child[] {
+  const children: Child[] = [];
+  for (const node of getChildren(element)) {
+    if (!isXmlText(node)) {
+      const childScope = scopeOf(node, scope);
+      const tag = getTagName(node);
+      children.push({
+        element: node,
+        scope: childScope,
+        tag,
+        name: clarkName(tag, childScope, options),
+      });
     }
-    const childScope = scopeOf(node, scope);
-    const name = names.find((candidate) => matches(node, childScope, candidate, options));
-    return name === undefined ? [] : [{ element: node, scope: childScope, name }];
-  });
+  }
+  return children;
 }
 
 function attributeValue<T>(
@@ -243,27 +288,36 @@ function scalarElement<T>(read: Scalar<T>): Read<T> {
       if (value === undefined) {
         reportEmpty(path, elementName(element, scope, options), options);
       }
-      reportUnread(element, path, scope, [], [], true, options);
+      reportUnread(element, childElements(element, scope, options), path, scope, [], [], true, options);
     }
     return value;
   };
 }
 
 function one<T>(
-  element: XmlElement,
+  children: readonly Child[],
   path: string,
-  scope: Scope,
   name: string,
   read: Read<T>,
   options: XmlReadOptions,
   needed = false,
 ): T | undefined {
-  const found = childElements(element, scope, [name], options);
+  let first: Child | undefined;
+  let count = 0;
+  for (const child of children) {
+    if (is(child, name)) {
+      first ??= child;
+      count++;
+    }
+  }
+  if (first === undefined) {
+    return undefined;
+  }
   const tooMany = (): XmlDataError =>
-    new XmlDataError(path, "expected at most one <" + localName(name) + ">, found " + found.length);
+    new XmlDataError(path, "expected at most one <" + localName(name) + ">, found " + count);
   if (options.errors === "report") {
     return firstReadable(
-      found,
+      children.filter((child) => is(child, name)).map((child) => ({ ...child, name })),
       path,
       (child, at, inner) => read(child.element, at, child.scope, inner),
       tooMany,
@@ -271,37 +325,39 @@ function one<T>(
       options,
     );
   }
-  if (found.length > 1) {
+  if (count > 1) {
     throw tooMany();
   }
-  const [first] = found;
-  return first === undefined
-    ? undefined
-    : read(first.element, path + "/" + localName(name), first.scope, options);
+  return read(first.element, path + "/" + localName(name), first.scope, options);
 }
 
 function many<T>(
-  element: XmlElement,
+  children: readonly Child[],
   path: string,
-  scope: Scope,
   name: string,
   read: Read<T>,
   options: XmlReadOptions,
 ): T[] {
-  return childElements(element, scope, [name], options).flatMap((child, index) => {
-    const at = path + "/" + localName(name) + "[" + index + "]";
-    return kept((inner) => read(child.element, at, child.scope, inner), at, name, options);
-  });
+  const values: T[] = [];
+  let index = 0;
+  for (const child of children) {
+    if (is(child, name)) {
+      const at = path + "/" + localName(name) + "[" + index++ + "]";
+      values.push(
+        ...kept((inner) => read(child.element, at, child.scope, inner), at, name, options),
+      );
+    }
+  }
+  return values;
 }
 
 function choice<T>(
-  element: XmlElement,
+  children: readonly Child[],
   path: string,
-  scope: Scope,
   readers: Readonly<Record<string, Read<T>>>,
   options: XmlReadOptions,
 ): T[] {
-  return childElements(element, scope, Object.keys(readers), options).flatMap((child, index) => {
+  return named(children, readers).flatMap((child, index) => {
     const read = readers[child.name] ?? fail(path, "no reader for " + child.name);
     const at = path + "/" + localName(child.name) + "[" + index + "]";
     return kept((inner) => read(child.element, at, child.scope, inner), at, child.name, options);
@@ -388,7 +444,7 @@ function reportEmpty(path: string, name: string, options: XmlReadOptions): void 
 
 function reportElements(
   reason: XmlReadReportReason,
-  found: readonly Omit<Child, "element">[],
+  found: readonly Pick<Child, "name" | "scope">[],
   path: string,
   message: string,
   options: XmlReadOptions,
@@ -445,6 +501,7 @@ function reportAttributes(
 
 function reportUnread(
   element: XmlElement,
+  children: readonly Child[],
   path: string,
   scope: Scope,
   elements: readonly string[] | "any",
@@ -461,15 +518,12 @@ function reportUnread(
   if (elements === "any") {
     return;
   }
-  const unknown = getChildren(element).flatMap((node) => {
-    if (isXmlText(node)) {
-      return [];
-    }
-    const childScope = scopeOf(node, scope);
-    return elements.some((name) => matches(node, childScope, name, options))
-      ? []
-      : [{ name: elementName(node, childScope, options), scope: childScope }];
-  });
+  const unknown = children
+    .filter((child) => !elements.some((name) => is(child, name)))
+    .map((child) => ({
+      name: elementName(child.element, child.scope, options),
+      scope: child.scope,
+    }));
   reportElements("unknownElement", unknown, path, "unknown element", options);
 }
 
@@ -927,24 +981,97 @@ function settle(element: XmlElement, outer: Outer): XmlElement {
 
 const NAMESPACES: Scope = {"wms":"http://www.opengis.net/wms","sld":"http://www.opengis.net/sld","xlink":"http://www.w3.org/1999/xlink"};
 
+const N0 = "{http://www.opengis.net/wms}Title";
+const N1 = "{http://www.opengis.net/wms}OnlineResource";
+const N2 = "{http://www.opengis.net/wms}LogoURL";
+const N3 = "{http://www.opengis.net/wms}Request";
+const N4 = "{http://www.opengis.net/wms}Exception";
+const N5 = "{http://www.opengis.net/sld}UserDefinedSymbolization";
+const N6 = "{http://www.opengis.net/wms}Layer";
+const N7 = "{http://www.opengis.net/wms}AddressType";
+const N8 = "{http://www.opengis.net/wms}Address";
+const N9 = "{http://www.opengis.net/wms}City";
+const N10 = "{http://www.opengis.net/wms}StateOrProvince";
+const N11 = "{http://www.opengis.net/wms}PostCode";
+const N12 = "{http://www.opengis.net/wms}Country";
+const N13 = "{http://www.opengis.net/wms}ContactPersonPrimary";
+const N14 = "{http://www.opengis.net/wms}ContactPosition";
+const N15 = "{http://www.opengis.net/wms}ContactAddress";
+const N16 = "{http://www.opengis.net/wms}ContactVoiceTelephone";
+const N17 = "{http://www.opengis.net/wms}ContactFacsimileTelephone";
+const N18 = "{http://www.opengis.net/wms}ContactElectronicMailAddress";
+const N19 = "{http://www.opengis.net/wms}ContactPerson";
+const N20 = "{http://www.opengis.net/wms}ContactOrganization";
+const N21 = "{http://www.opengis.net/wms}Format";
+const N22 = "{http://www.opengis.net/wms}HTTP";
+const N23 = "{http://www.opengis.net/wms}DCPType";
+const N24 = "{http://www.opengis.net/wms}westBoundLongitude";
+const N25 = "{http://www.opengis.net/wms}eastBoundLongitude";
+const N26 = "{http://www.opengis.net/wms}southBoundLatitude";
+const N27 = "{http://www.opengis.net/wms}northBoundLatitude";
+const N28 = "{http://www.opengis.net/wms}Get";
+const N29 = "{http://www.opengis.net/wms}Post";
+const N30 = "{http://www.opengis.net/wms}Keyword";
+const N31 = "{http://www.opengis.net/wms}Name";
+const N32 = "{http://www.opengis.net/wms}Abstract";
+const N33 = "{http://www.opengis.net/wms}KeywordList";
+const N34 = "{http://www.opengis.net/wms}CRS";
+const N35 = "{http://www.opengis.net/wms}EX_GeographicBoundingBox";
+const N36 = "{http://www.opengis.net/wms}BoundingBox";
+const N37 = "{http://www.opengis.net/wms}Dimension";
+const N38 = "{http://www.opengis.net/wms}Attribution";
+const N39 = "{http://www.opengis.net/wms}AuthorityURL";
+const N40 = "{http://www.opengis.net/wms}Identifier";
+const N41 = "{http://www.opengis.net/wms}MetadataURL";
+const N42 = "{http://www.opengis.net/wms}DataURL";
+const N43 = "{http://www.opengis.net/wms}FeatureListURL";
+const N44 = "{http://www.opengis.net/wms}Style";
+const N45 = "{http://www.opengis.net/wms}MinScaleDenominator";
+const N46 = "{http://www.opengis.net/wms}MaxScaleDenominator";
+const N47 = "{http://www.w3.org/1999/xlink}type";
+const N48 = "{http://www.w3.org/1999/xlink}href";
+const N49 = "{http://www.w3.org/1999/xlink}role";
+const N50 = "{http://www.w3.org/1999/xlink}arcrole";
+const N51 = "{http://www.w3.org/1999/xlink}title";
+const N52 = "{http://www.w3.org/1999/xlink}show";
+const N53 = "{http://www.w3.org/1999/xlink}actuate";
+const N54 = "{http://www.opengis.net/wms}GetCapabilities";
+const N55 = "{http://www.opengis.net/wms}GetMap";
+const N56 = "{http://www.opengis.net/wms}GetFeatureInfo";
+const N57 = "{http://www.opengis.net/sld}DescribeLayer";
+const N58 = "{http://www.opengis.net/sld}GetLegendGraphic";
+const N59 = "{http://www.opengis.net/wms}ContactInformation";
+const N60 = "{http://www.opengis.net/wms}Fees";
+const N61 = "{http://www.opengis.net/wms}AccessConstraints";
+const N62 = "{http://www.opengis.net/wms}LayerLimit";
+const N63 = "{http://www.opengis.net/wms}MaxWidth";
+const N64 = "{http://www.opengis.net/wms}MaxHeight";
+const N65 = "{http://www.opengis.net/wms}LegendURL";
+const N66 = "{http://www.opengis.net/wms}StyleSheetURL";
+const N67 = "{http://www.opengis.net/wms}StyleURL";
+const N68 = "{http://www.opengis.net/wms}Service";
+const N69 = "{http://www.opengis.net/wms}Capability";
+const N70 = "{http://www.opengis.net/wms}WMS_Capabilities";
+
 function readAttribution(
   element: XmlElement,
   path: string,
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Attribution {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Title","{http://www.opengis.net/wms}OnlineResource","{http://www.opengis.net/wms}LogoURL"], [], false, options);
+    reportUnread(element, children, path, scope, [N0, N1, N2], [], false, options);
   }
-  const v1 = one(element, path, scope, "{http://www.opengis.net/wms}Title", scalarElement(scalarString), options);
-  const v2 = one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options);
-  const v3 = one(element, path, scope, "{http://www.opengis.net/wms}LogoURL", readLogoURL, options);
-  return {
+  const v1 = one(children, path, N0, scalarElement(scalarString), options);
+  const v2 = one(children, path, N1, readOnlineResource, options);
+  const v3 = one(children, path, N2, readLogoURL, options);
+  return defined({
     kind: "Attribution",
-    ...(v1 === undefined ? {} : { Title: v1 }),
-    ...(v2 === undefined ? {} : { OnlineResource: v2 }),
-    ...(v3 === undefined ? {} : { LogoURL: v3 }),
-  };
+    Title: v1,
+    OnlineResource: v2,
+    LogoURL: v3,
+  });
 }
 
 function writeAttribution(value: $capabilities.Attribution, name: string): XmlElement {
@@ -968,11 +1095,12 @@ function readAuthorityURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.AuthorityURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}OnlineResource"], ["name"], false, options);
+    reportUnread(element, children, path, scope, [N1], ["name"], false, options);
   }
   const v1 = required(attribute(element, "name", path, scalarString, options, true), path + "/@name");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v2 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "AuthorityURL",
     name: v1,
@@ -995,7 +1123,7 @@ function readBoundingBox(
   options: XmlReadOptions,
 ): $capabilities.BoundingBox {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["CRS","minx","miny","maxx","maxy","resx","resy"], false, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["CRS", "minx", "miny", "maxx", "maxy", "resx", "resy"], false, options);
   }
   const v1 = required(attribute(element, "CRS", path, scalarString, options, true), path + "/@CRS");
   const v2 = required(attribute(element, "minx", path, orAbsent(scalarNumber), options, true), path + "/@minx");
@@ -1004,16 +1132,16 @@ function readBoundingBox(
   const v5 = required(attribute(element, "maxy", path, orAbsent(scalarNumber), options, true), path + "/@maxy");
   const v6 = attribute(element, "resx", path, orAbsent(scalarNumber), options);
   const v7 = attribute(element, "resy", path, orAbsent(scalarNumber), options);
-  return {
+  return defined({
     kind: "BoundingBox",
     CRS: v1,
     minx: v2,
     miny: v3,
     maxx: v4,
     maxy: v5,
-    ...(v6 === undefined ? {} : { resx: v6 }),
-    ...(v7 === undefined ? {} : { resy: v7 }),
-  };
+    resx: v6,
+    resy: v7,
+  });
 }
 
 function writeBoundingBox(value: $capabilities.BoundingBox, name: string): XmlElement {
@@ -1039,20 +1167,21 @@ function readCapability(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Capability {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Request","{http://www.opengis.net/wms}Exception","{http://www.opengis.net/sld}UserDefinedSymbolization","{http://www.opengis.net/wms}Layer"], [], false, options);
+    reportUnread(element, children, path, scope, [N3, N4, N5, N6], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Request", readRequest, options, true), path + "/Request");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}Exception", readException, options, true), path + "/Exception");
-  const v3 = many(element, path, scope, "{http://www.opengis.net/sld}UserDefinedSymbolization", readUserDefinedSymbolization, options);
-  const v4 = one(element, path, scope, "{http://www.opengis.net/wms}Layer", readLayer, options);
-  return {
+  const v1 = required(one(children, path, N3, readRequest, options, true), path + "/Request");
+  const v2 = required(one(children, path, N4, readException, options, true), path + "/Exception");
+  const v3 = many(children, path, N5, readUserDefinedSymbolization, options);
+  const v4 = one(children, path, N6, readLayer, options);
+  return defined({
     kind: "Capability",
     Request: v1,
     Exception: v2,
-    ...(v3.length === 0 ? {} : { UserDefinedSymbolization: v3 }),
-    ...(v4 === undefined ? {} : { Layer: v4 }),
-  };
+    UserDefinedSymbolization: filled(v3),
+    Layer: v4,
+  });
 }
 
 function writeCapability(value: $capabilities.Capability, name: string): XmlElement {
@@ -1077,15 +1206,16 @@ function readContactAddress(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.ContactAddress {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}AddressType","{http://www.opengis.net/wms}Address","{http://www.opengis.net/wms}City","{http://www.opengis.net/wms}StateOrProvince","{http://www.opengis.net/wms}PostCode","{http://www.opengis.net/wms}Country"], [], false, options);
+    reportUnread(element, children, path, scope, [N7, N8, N9, N10, N11, N12], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}AddressType", scalarElement(scalarString), options, true), path + "/AddressType");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}Address", scalarElement(scalarString), options, true), path + "/Address");
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}City", scalarElement(scalarString), options, true), path + "/City");
-  const v4 = required(one(element, path, scope, "{http://www.opengis.net/wms}StateOrProvince", scalarElement(scalarString), options, true), path + "/StateOrProvince");
-  const v5 = required(one(element, path, scope, "{http://www.opengis.net/wms}PostCode", scalarElement(scalarString), options, true), path + "/PostCode");
-  const v6 = required(one(element, path, scope, "{http://www.opengis.net/wms}Country", scalarElement(scalarString), options, true), path + "/Country");
+  const v1 = required(one(children, path, N7, scalarElement(scalarString), options, true), path + "/AddressType");
+  const v2 = required(one(children, path, N8, scalarElement(scalarString), options, true), path + "/Address");
+  const v3 = required(one(children, path, N9, scalarElement(scalarString), options, true), path + "/City");
+  const v4 = required(one(children, path, N10, scalarElement(scalarString), options, true), path + "/StateOrProvince");
+  const v5 = required(one(children, path, N11, scalarElement(scalarString), options, true), path + "/PostCode");
+  const v6 = required(one(children, path, N12, scalarElement(scalarString), options, true), path + "/Country");
   return {
     kind: "ContactAddress",
     AddressType: v1,
@@ -1115,24 +1245,25 @@ function readContactInformation(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.ContactInformation {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}ContactPersonPrimary","{http://www.opengis.net/wms}ContactPosition","{http://www.opengis.net/wms}ContactAddress","{http://www.opengis.net/wms}ContactVoiceTelephone","{http://www.opengis.net/wms}ContactFacsimileTelephone","{http://www.opengis.net/wms}ContactElectronicMailAddress"], [], false, options);
+    reportUnread(element, children, path, scope, [N13, N14, N15, N16, N17, N18], [], false, options);
   }
-  const v1 = one(element, path, scope, "{http://www.opengis.net/wms}ContactPersonPrimary", readContactPersonPrimary, options);
-  const v2 = one(element, path, scope, "{http://www.opengis.net/wms}ContactPosition", scalarElement(scalarString), options);
-  const v3 = one(element, path, scope, "{http://www.opengis.net/wms}ContactAddress", readContactAddress, options);
-  const v4 = one(element, path, scope, "{http://www.opengis.net/wms}ContactVoiceTelephone", scalarElement(scalarString), options);
-  const v5 = one(element, path, scope, "{http://www.opengis.net/wms}ContactFacsimileTelephone", scalarElement(scalarString), options);
-  const v6 = one(element, path, scope, "{http://www.opengis.net/wms}ContactElectronicMailAddress", scalarElement(scalarString), options);
-  return {
+  const v1 = one(children, path, N13, readContactPersonPrimary, options);
+  const v2 = one(children, path, N14, scalarElement(scalarString), options);
+  const v3 = one(children, path, N15, readContactAddress, options);
+  const v4 = one(children, path, N16, scalarElement(scalarString), options);
+  const v5 = one(children, path, N17, scalarElement(scalarString), options);
+  const v6 = one(children, path, N18, scalarElement(scalarString), options);
+  return defined({
     kind: "ContactInformation",
-    ...(v1 === undefined ? {} : { ContactPersonPrimary: v1 }),
-    ...(v2 === undefined ? {} : { ContactPosition: v2 }),
-    ...(v3 === undefined ? {} : { ContactAddress: v3 }),
-    ...(v4 === undefined ? {} : { ContactVoiceTelephone: v4 }),
-    ...(v5 === undefined ? {} : { ContactFacsimileTelephone: v5 }),
-    ...(v6 === undefined ? {} : { ContactElectronicMailAddress: v6 }),
-  };
+    ContactPersonPrimary: v1,
+    ContactPosition: v2,
+    ContactAddress: v3,
+    ContactVoiceTelephone: v4,
+    ContactFacsimileTelephone: v5,
+    ContactElectronicMailAddress: v6,
+  });
 }
 
 function writeContactInformation(value: $capabilities.ContactInformation, name: string): XmlElement {
@@ -1165,11 +1296,12 @@ function readContactPersonPrimary(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.ContactPersonPrimary {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}ContactPerson","{http://www.opengis.net/wms}ContactOrganization"], [], false, options);
+    reportUnread(element, children, path, scope, [N19, N20], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}ContactPerson", scalarElement(scalarString), options, true), path + "/ContactPerson");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}ContactOrganization", scalarElement(scalarString), options, true), path + "/ContactOrganization");
+  const v1 = required(one(children, path, N19, scalarElement(scalarString), options, true), path + "/ContactPerson");
+  const v2 = required(one(children, path, N20, scalarElement(scalarString), options, true), path + "/ContactOrganization");
   return {
     kind: "ContactPersonPrimary",
     ContactPerson: v1,
@@ -1191,11 +1323,12 @@ function readDataURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.DataURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v2 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "DataURL",
     Format: v1,
@@ -1217,10 +1350,11 @@ function readDCPType(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.DCPType {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}HTTP"], [], false, options);
+    reportUnread(element, children, path, scope, [N22], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}HTTP", readHTTP, options, true), path + "/HTTP");
+  const v1 = required(one(children, path, N22, readHTTP, options, true), path + "/HTTP");
   return {
     kind: "DCPType",
     HTTP: v1,
@@ -1240,11 +1374,12 @@ function readDescribeLayer(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.DescribeLayer {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -1271,7 +1406,7 @@ function readDimension(
   options: XmlReadOptions,
 ): $capabilities.Dimension {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["name","units","unitSymbol","default","multipleValues","nearestValue","current"], true, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["name", "units", "unitSymbol", "default", "multipleValues", "nearestValue", "current"], true, options);
   }
   const v1 = required(attribute(element, "name", path, scalarString, options, true), path + "/@name");
   const v2 = required(attribute(element, "units", path, scalarString, options, true), path + "/@units");
@@ -1281,17 +1416,17 @@ function readDimension(
   const v6 = attribute(element, "nearestValue", path, orAbsent(scalarBoolean), options);
   const v7 = attribute(element, "current", path, orAbsent(scalarBoolean), options);
   const v8 = scalarString(textOf(element), path, options);
-  return {
+  return defined({
     kind: "Dimension",
     name: v1,
     units: v2,
-    ...(v3 === undefined ? {} : { unitSymbol: v3 }),
-    ...(v4 === undefined ? {} : { default: v4 }),
-    ...(v5 === undefined ? {} : { multipleValues: v5 }),
-    ...(v6 === undefined ? {} : { nearestValue: v6 }),
-    ...(v7 === undefined ? {} : { current: v7 }),
+    unitSymbol: v3,
+    default: v4,
+    multipleValues: v5,
+    nearestValue: v6,
+    current: v7,
     value: v8,
-  };
+  });
 }
 
 function writeDimension(value: $capabilities.Dimension, name: string): XmlElement {
@@ -1324,10 +1459,11 @@ function readException(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Exception {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format"], [], false, options);
+    reportUnread(element, children, path, scope, [N21], [], false, options);
   }
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
+  const v1 = many(children, path, N21, scalarElement(scalarString), options);
   return {
     kind: "Exception",
     Format: v1,
@@ -1349,13 +1485,14 @@ function readEXGeographicBoundingBox(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.EXGeographicBoundingBox {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}westBoundLongitude","{http://www.opengis.net/wms}eastBoundLongitude","{http://www.opengis.net/wms}southBoundLatitude","{http://www.opengis.net/wms}northBoundLatitude"], [], false, options);
+    reportUnread(element, children, path, scope, [N24, N25, N26, N27], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}westBoundLongitude", scalarElement(orAbsent(scalarNumber)), options, true), path + "/westBoundLongitude");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}eastBoundLongitude", scalarElement(orAbsent(scalarNumber)), options, true), path + "/eastBoundLongitude");
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}southBoundLatitude", scalarElement(orAbsent(scalarNumber)), options, true), path + "/southBoundLatitude");
-  const v4 = required(one(element, path, scope, "{http://www.opengis.net/wms}northBoundLatitude", scalarElement(orAbsent(scalarNumber)), options, true), path + "/northBoundLatitude");
+  const v1 = required(one(children, path, N24, scalarElement(orAbsent(scalarNumber)), options, true), path + "/westBoundLongitude");
+  const v2 = required(one(children, path, N25, scalarElement(orAbsent(scalarNumber)), options, true), path + "/eastBoundLongitude");
+  const v3 = required(one(children, path, N26, scalarElement(orAbsent(scalarNumber)), options, true), path + "/southBoundLatitude");
+  const v4 = required(one(children, path, N27, scalarElement(orAbsent(scalarNumber)), options, true), path + "/northBoundLatitude");
   return {
     kind: "EX_GeographicBoundingBox",
     westBoundLongitude: v1,
@@ -1381,11 +1518,12 @@ function readFeatureListURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.FeatureListURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v2 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "FeatureListURL",
     Format: v1,
@@ -1407,10 +1545,11 @@ function readGet(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Get {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "Get",
     OnlineResource: v1,
@@ -1430,11 +1569,12 @@ function readGetCapabilities(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.GetCapabilities {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -1460,11 +1600,12 @@ function readGetFeatureInfo(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.GetFeatureInfo {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -1490,11 +1631,12 @@ function readGetLegendGraphic(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.GetLegendGraphic {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -1520,11 +1662,12 @@ function readGetMap(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.GetMap {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -1550,16 +1693,17 @@ function readHTTP(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.HTTP {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Get","{http://www.opengis.net/wms}Post"], [], false, options);
+    reportUnread(element, children, path, scope, [N28, N29], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Get", readGet, options, true), path + "/Get");
-  const v2 = one(element, path, scope, "{http://www.opengis.net/wms}Post", readPost, options);
-  return {
+  const v1 = required(one(children, path, N28, readGet, options, true), path + "/Get");
+  const v2 = one(children, path, N29, readPost, options);
+  return defined({
     kind: "HTTP",
     Get: v1,
-    ...(v2 === undefined ? {} : { Post: v2 }),
-  };
+    Post: v2,
+  });
 }
 
 function writeHTTP(value: $capabilities.HTTP, name: string): XmlElement {
@@ -1579,7 +1723,7 @@ function readIdentifier(
   options: XmlReadOptions,
 ): $capabilities.Identifier {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["authority"], true, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["authority"], true, options);
   }
   const v1 = required(attribute(element, "authority", path, scalarString, options, true), path + "/@authority");
   const v2 = scalarString(textOf(element), path, options);
@@ -1605,15 +1749,15 @@ function readKeyword(
   options: XmlReadOptions,
 ): $capabilities.Keyword {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["vocabulary"], true, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["vocabulary"], true, options);
   }
   const v1 = attribute(element, "vocabulary", path, scalarString, options);
   const v2 = scalarString(textOf(element), path, options);
-  return {
+  return defined({
     kind: "Keyword",
-    ...(v1 === undefined ? {} : { vocabulary: v1 }),
+    vocabulary: v1,
     value: v2,
-  };
+  });
 }
 
 function writeKeyword(value: $capabilities.Keyword, name: string): XmlElement {
@@ -1632,14 +1776,15 @@ function readKeywordList(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.KeywordList {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Keyword"], [], false, options);
+    reportUnread(element, children, path, scope, [N30], [], false, options);
   }
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}Keyword", readKeyword, options);
-  return {
+  const v1 = many(children, path, N30, readKeyword, options);
+  return defined({
     kind: "KeywordList",
-    ...(v1.length === 0 ? {} : { Keyword: v1 }),
-  };
+    Keyword: filled(v1),
+  });
 }
 
 function writeKeywordList(value: $capabilities.KeywordList, name: string): XmlElement {
@@ -1659,8 +1804,9 @@ function readLayer(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Layer {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Name","{http://www.opengis.net/wms}Title","{http://www.opengis.net/wms}Abstract","{http://www.opengis.net/wms}KeywordList","{http://www.opengis.net/wms}CRS","{http://www.opengis.net/wms}EX_GeographicBoundingBox","{http://www.opengis.net/wms}BoundingBox","{http://www.opengis.net/wms}Dimension","{http://www.opengis.net/wms}Attribution","{http://www.opengis.net/wms}AuthorityURL","{http://www.opengis.net/wms}Identifier","{http://www.opengis.net/wms}MetadataURL","{http://www.opengis.net/wms}DataURL","{http://www.opengis.net/wms}FeatureListURL","{http://www.opengis.net/wms}Style","{http://www.opengis.net/wms}MinScaleDenominator","{http://www.opengis.net/wms}MaxScaleDenominator","{http://www.opengis.net/wms}Layer"], ["queryable","cascaded","opaque","noSubsets","fixedWidth","fixedHeight"], false, options);
+    reportUnread(element, children, path, scope, [N31, N0, N32, N33, N34, N35, N36, N37, N38, N39, N40, N41, N42, N43, N44, N45, N46, N6], ["queryable", "cascaded", "opaque", "noSubsets", "fixedWidth", "fixedHeight"], false, options);
   }
   const v1 = attribute(element, "queryable", path, orAbsent(scalarBoolean), options);
   const v2 = attribute(element, "cascaded", path, orAbsent(exactly(scalarNumber)), options);
@@ -1668,51 +1814,51 @@ function readLayer(
   const v4 = attribute(element, "noSubsets", path, orAbsent(scalarBoolean), options);
   const v5 = attribute(element, "fixedWidth", path, orAbsent(exactly(scalarNumber)), options);
   const v6 = attribute(element, "fixedHeight", path, orAbsent(exactly(scalarNumber)), options);
-  const v7 = one(element, path, scope, "{http://www.opengis.net/wms}Name", scalarElement(scalarString), options);
-  const v8 = required(one(element, path, scope, "{http://www.opengis.net/wms}Title", scalarElement(scalarString), options, true), path + "/Title");
-  const v9 = one(element, path, scope, "{http://www.opengis.net/wms}Abstract", scalarElement(scalarString), options);
-  const v10 = one(element, path, scope, "{http://www.opengis.net/wms}KeywordList", readKeywordList, options);
-  const v11 = many(element, path, scope, "{http://www.opengis.net/wms}CRS", scalarElement(scalarString), options);
-  const v12 = one(element, path, scope, "{http://www.opengis.net/wms}EX_GeographicBoundingBox", readEXGeographicBoundingBox, options);
-  const v13 = many(element, path, scope, "{http://www.opengis.net/wms}BoundingBox", readBoundingBox, options);
-  const v14 = many(element, path, scope, "{http://www.opengis.net/wms}Dimension", readDimension, options);
-  const v15 = one(element, path, scope, "{http://www.opengis.net/wms}Attribution", readAttribution, options);
-  const v16 = many(element, path, scope, "{http://www.opengis.net/wms}AuthorityURL", readAuthorityURL, options);
-  const v17 = many(element, path, scope, "{http://www.opengis.net/wms}Identifier", readIdentifier, options);
-  const v18 = many(element, path, scope, "{http://www.opengis.net/wms}MetadataURL", readMetadataURL, options);
-  const v19 = many(element, path, scope, "{http://www.opengis.net/wms}DataURL", readDataURL, options);
-  const v20 = many(element, path, scope, "{http://www.opengis.net/wms}FeatureListURL", readFeatureListURL, options);
-  const v21 = many(element, path, scope, "{http://www.opengis.net/wms}Style", readStyle, options);
-  const v22 = one(element, path, scope, "{http://www.opengis.net/wms}MinScaleDenominator", scalarElement(orAbsent(scalarNumber)), options);
-  const v23 = one(element, path, scope, "{http://www.opengis.net/wms}MaxScaleDenominator", scalarElement(orAbsent(scalarNumber)), options);
-  const v24 = many(element, path, scope, "{http://www.opengis.net/wms}Layer", readLayer, options);
-  return {
+  const v7 = one(children, path, N31, scalarElement(scalarString), options);
+  const v8 = required(one(children, path, N0, scalarElement(scalarString), options, true), path + "/Title");
+  const v9 = one(children, path, N32, scalarElement(scalarString), options);
+  const v10 = one(children, path, N33, readKeywordList, options);
+  const v11 = many(children, path, N34, scalarElement(scalarString), options);
+  const v12 = one(children, path, N35, readEXGeographicBoundingBox, options);
+  const v13 = many(children, path, N36, readBoundingBox, options);
+  const v14 = many(children, path, N37, readDimension, options);
+  const v15 = one(children, path, N38, readAttribution, options);
+  const v16 = many(children, path, N39, readAuthorityURL, options);
+  const v17 = many(children, path, N40, readIdentifier, options);
+  const v18 = many(children, path, N41, readMetadataURL, options);
+  const v19 = many(children, path, N42, readDataURL, options);
+  const v20 = many(children, path, N43, readFeatureListURL, options);
+  const v21 = many(children, path, N44, readStyle, options);
+  const v22 = one(children, path, N45, scalarElement(orAbsent(scalarNumber)), options);
+  const v23 = one(children, path, N46, scalarElement(orAbsent(scalarNumber)), options);
+  const v24 = many(children, path, N6, readLayer, options);
+  return defined({
     kind: "Layer",
-    ...(v1 === undefined ? {} : { queryable: v1 }),
-    ...(v2 === undefined ? {} : { cascaded: v2 }),
-    ...(v3 === undefined ? {} : { opaque: v3 }),
-    ...(v4 === undefined ? {} : { noSubsets: v4 }),
-    ...(v5 === undefined ? {} : { fixedWidth: v5 }),
-    ...(v6 === undefined ? {} : { fixedHeight: v6 }),
-    ...(v7 === undefined ? {} : { Name: v7 }),
+    queryable: v1,
+    cascaded: v2,
+    opaque: v3,
+    noSubsets: v4,
+    fixedWidth: v5,
+    fixedHeight: v6,
+    Name: v7,
     Title: v8,
-    ...(v9 === undefined ? {} : { Abstract: v9 }),
-    ...(v10 === undefined ? {} : { KeywordList: v10 }),
-    ...(v11.length === 0 ? {} : { CRS: v11 }),
-    ...(v12 === undefined ? {} : { EX_GeographicBoundingBox: v12 }),
-    ...(v13.length === 0 ? {} : { BoundingBox: v13 }),
-    ...(v14.length === 0 ? {} : { Dimension: v14 }),
-    ...(v15 === undefined ? {} : { Attribution: v15 }),
-    ...(v16.length === 0 ? {} : { AuthorityURL: v16 }),
-    ...(v17.length === 0 ? {} : { Identifier: v17 }),
-    ...(v18.length === 0 ? {} : { MetadataURL: v18 }),
-    ...(v19.length === 0 ? {} : { DataURL: v19 }),
-    ...(v20.length === 0 ? {} : { FeatureListURL: v20 }),
-    ...(v21.length === 0 ? {} : { Style: v21 }),
-    ...(v22 === undefined ? {} : { MinScaleDenominator: v22 }),
-    ...(v23 === undefined ? {} : { MaxScaleDenominator: v23 }),
-    ...(v24.length === 0 ? {} : { Layer: v24 }),
-  };
+    Abstract: v9,
+    KeywordList: v10,
+    CRS: filled(v11),
+    EX_GeographicBoundingBox: v12,
+    BoundingBox: filled(v13),
+    Dimension: filled(v14),
+    Attribution: v15,
+    AuthorityURL: filled(v16),
+    Identifier: filled(v17),
+    MetadataURL: filled(v18),
+    DataURL: filled(v19),
+    FeatureListURL: filled(v20),
+    Style: filled(v21),
+    MinScaleDenominator: v22,
+    MaxScaleDenominator: v23,
+    Layer: filled(v24),
+  });
 }
 
 function writeLayer(value: $capabilities.Layer, name: string): XmlElement {
@@ -1817,20 +1963,21 @@ function readLegendURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.LegendURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], ["width","height"], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], ["width", "height"], false, options);
   }
   const v1 = attribute(element, "width", path, orAbsent(exactly(scalarNumber)), options);
   const v2 = attribute(element, "height", path, orAbsent(exactly(scalarNumber)), options);
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v4 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
-  return {
+  const v3 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v4 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
+  return defined({
     kind: "LegendURL",
-    ...(v1 === undefined ? {} : { width: v1 }),
-    ...(v2 === undefined ? {} : { height: v2 }),
+    width: v1,
+    height: v2,
     Format: v3,
     OnlineResource: v4,
-  };
+  });
 }
 
 function writeLegendURL(value: $capabilities.LegendURL, name: string): XmlElement {
@@ -1853,20 +2000,21 @@ function readLogoURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.LogoURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], ["width","height"], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], ["width", "height"], false, options);
   }
   const v1 = attribute(element, "width", path, orAbsent(exactly(scalarNumber)), options);
   const v2 = attribute(element, "height", path, orAbsent(exactly(scalarNumber)), options);
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v4 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
-  return {
+  const v3 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v4 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
+  return defined({
     kind: "LogoURL",
-    ...(v1 === undefined ? {} : { width: v1 }),
-    ...(v2 === undefined ? {} : { height: v2 }),
+    width: v1,
+    height: v2,
     Format: v3,
     OnlineResource: v4,
-  };
+  });
 }
 
 function writeLogoURL(value: $capabilities.LogoURL, name: string): XmlElement {
@@ -1889,12 +2037,13 @@ function readMetadataURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.MetadataURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], ["type"], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], ["type"], false, options);
   }
   const v1 = required(attribute(element, "type", path, scalarString, options, true), path + "/@type");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v2 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v3 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "MetadataURL",
     type: v1,
@@ -1919,25 +2068,25 @@ function readOnlineResource(
   options: XmlReadOptions,
 ): $capabilities.OnlineResource {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["{http://www.w3.org/1999/xlink}type","{http://www.w3.org/1999/xlink}href","{http://www.w3.org/1999/xlink}role","{http://www.w3.org/1999/xlink}arcrole","{http://www.w3.org/1999/xlink}title","{http://www.w3.org/1999/xlink}show","{http://www.w3.org/1999/xlink}actuate"], false, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], [N47, N48, N49, N50, N51, N52, N53], false, options);
   }
-  const v1 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}type", path + "/@xlink:type", orAbsent(scalarEnum(["simple","extended","title","resource","locator","arc"])), options);
-  const v2 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}href", path + "/@xlink:href", scalarString, options);
-  const v3 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}role", path + "/@xlink:role", scalarString, options);
-  const v4 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}arcrole", path + "/@xlink:arcrole", scalarString, options);
-  const v5 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}title", path + "/@xlink:title", scalarString, options);
-  const v6 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}show", path + "/@xlink:show", orAbsent(scalarEnum(["new","replace","embed","other","none"])), options);
-  const v7 = qualifiedAttribute(element, scope, "{http://www.w3.org/1999/xlink}actuate", path + "/@xlink:actuate", orAbsent(scalarEnum(["onLoad","onRequest","other","none"])), options);
-  return {
+  const v1 = qualifiedAttribute(element, scope, N47, path + "/@xlink:type", orAbsent(scalarEnum(["simple","extended","title","resource","locator","arc"])), options);
+  const v2 = qualifiedAttribute(element, scope, N48, path + "/@xlink:href", scalarString, options);
+  const v3 = qualifiedAttribute(element, scope, N49, path + "/@xlink:role", scalarString, options);
+  const v4 = qualifiedAttribute(element, scope, N50, path + "/@xlink:arcrole", scalarString, options);
+  const v5 = qualifiedAttribute(element, scope, N51, path + "/@xlink:title", scalarString, options);
+  const v6 = qualifiedAttribute(element, scope, N52, path + "/@xlink:show", orAbsent(scalarEnum(["new","replace","embed","other","none"])), options);
+  const v7 = qualifiedAttribute(element, scope, N53, path + "/@xlink:actuate", orAbsent(scalarEnum(["onLoad","onRequest","other","none"])), options);
+  return defined({
     kind: "OnlineResource",
-    ...(v1 === undefined ? {} : { type: v1 }),
-    ...(v2 === undefined ? {} : { href: v2 }),
-    ...(v3 === undefined ? {} : { role: v3 }),
-    ...(v4 === undefined ? {} : { arcrole: v4 }),
-    ...(v5 === undefined ? {} : { title: v5 }),
-    ...(v6 === undefined ? {} : { show: v6 }),
-    ...(v7 === undefined ? {} : { actuate: v7 }),
-  };
+    type: v1,
+    href: v2,
+    role: v3,
+    arcrole: v4,
+    title: v5,
+    show: v6,
+    actuate: v7,
+  });
 }
 
 function writeOnlineResource(value: $capabilities.OnlineResource, name: string): XmlElement {
@@ -1973,11 +2122,12 @@ function readOperationType(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.OperationType {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}DCPType"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
   }
-  const v0 = many(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options);
-  const v1 = many(element, path, scope, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
   return {
     Format: v0,
     DCPType: v1,
@@ -2002,10 +2152,11 @@ function readPost(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Post {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "Post",
     OnlineResource: v1,
@@ -2025,20 +2176,21 @@ function readRequest(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Request {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}GetCapabilities","{http://www.opengis.net/wms}GetMap","{http://www.opengis.net/wms}GetFeatureInfo","{http://www.opengis.net/sld}DescribeLayer","{http://www.opengis.net/sld}GetLegendGraphic"], [], false, options);
+    reportUnread(element, children, path, scope, [N54, N55, N56, N57, N58], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}GetCapabilities", readOperationType, options, true), path + "/GetCapabilities");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}GetMap", readOperationType, options, true), path + "/GetMap");
-  const v3 = one(element, path, scope, "{http://www.opengis.net/wms}GetFeatureInfo", readOperationType, options);
-  const v4 = choice<$capabilities.DescribeLayer | $capabilities.GetLegendGraphic>(element, path, scope, { "{http://www.opengis.net/sld}DescribeLayer": readDescribeLayer, "{http://www.opengis.net/sld}GetLegendGraphic": readGetLegendGraphic }, options);
-  return {
+  const v1 = required(one(children, path, N54, readOperationType, options, true), path + "/GetCapabilities");
+  const v2 = required(one(children, path, N55, readOperationType, options, true), path + "/GetMap");
+  const v3 = one(children, path, N56, readOperationType, options);
+  const v4 = choice<$capabilities.DescribeLayer | $capabilities.GetLegendGraphic>(children, path, { [N57]: readDescribeLayer, [N58]: readGetLegendGraphic }, options);
+  return defined({
     kind: "Request",
     GetCapabilities: v1,
     GetMap: v2,
-    ...(v3 === undefined ? {} : { GetFeatureInfo: v3 }),
-    ...(v4.length === 0 ? {} : { _ExtendedOperation: v4 }),
-  };
+    GetFeatureInfo: v3,
+    _ExtendedOperation: filled(v4),
+  });
 }
 
 function writeRequest(value: $capabilities.Request, name: string): XmlElement {
@@ -2070,34 +2222,35 @@ function readService(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Service {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Name","{http://www.opengis.net/wms}Title","{http://www.opengis.net/wms}Abstract","{http://www.opengis.net/wms}KeywordList","{http://www.opengis.net/wms}OnlineResource","{http://www.opengis.net/wms}ContactInformation","{http://www.opengis.net/wms}Fees","{http://www.opengis.net/wms}AccessConstraints","{http://www.opengis.net/wms}LayerLimit","{http://www.opengis.net/wms}MaxWidth","{http://www.opengis.net/wms}MaxHeight"], [], false, options);
+    reportUnread(element, children, path, scope, [N31, N0, N32, N33, N1, N59, N60, N61, N62, N63, N64], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Name", scalarElement(orAbsent(scalarEnum(["WMS"]))), options, true), path + "/Name");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}Title", scalarElement(scalarString), options, true), path + "/Title");
-  const v3 = one(element, path, scope, "{http://www.opengis.net/wms}Abstract", scalarElement(scalarString), options);
-  const v4 = one(element, path, scope, "{http://www.opengis.net/wms}KeywordList", readKeywordList, options);
-  const v5 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
-  const v6 = one(element, path, scope, "{http://www.opengis.net/wms}ContactInformation", readContactInformation, options);
-  const v7 = one(element, path, scope, "{http://www.opengis.net/wms}Fees", scalarElement(scalarString), options);
-  const v8 = one(element, path, scope, "{http://www.opengis.net/wms}AccessConstraints", scalarElement(scalarString), options);
-  const v9 = one(element, path, scope, "{http://www.opengis.net/wms}LayerLimit", scalarElement(orAbsent(exactly(scalarNumber))), options);
-  const v10 = one(element, path, scope, "{http://www.opengis.net/wms}MaxWidth", scalarElement(orAbsent(exactly(scalarNumber))), options);
-  const v11 = one(element, path, scope, "{http://www.opengis.net/wms}MaxHeight", scalarElement(orAbsent(exactly(scalarNumber))), options);
-  return {
+  const v1 = required(one(children, path, N31, scalarElement(orAbsent(scalarEnum(["WMS"]))), options, true), path + "/Name");
+  const v2 = required(one(children, path, N0, scalarElement(scalarString), options, true), path + "/Title");
+  const v3 = one(children, path, N32, scalarElement(scalarString), options);
+  const v4 = one(children, path, N33, readKeywordList, options);
+  const v5 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
+  const v6 = one(children, path, N59, readContactInformation, options);
+  const v7 = one(children, path, N60, scalarElement(scalarString), options);
+  const v8 = one(children, path, N61, scalarElement(scalarString), options);
+  const v9 = one(children, path, N62, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  const v10 = one(children, path, N63, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  const v11 = one(children, path, N64, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  return defined({
     kind: "Service",
     Name: v1,
     Title: v2,
-    ...(v3 === undefined ? {} : { Abstract: v3 }),
-    ...(v4 === undefined ? {} : { KeywordList: v4 }),
+    Abstract: v3,
+    KeywordList: v4,
     OnlineResource: v5,
-    ...(v6 === undefined ? {} : { ContactInformation: v6 }),
-    ...(v7 === undefined ? {} : { Fees: v7 }),
-    ...(v8 === undefined ? {} : { AccessConstraints: v8 }),
-    ...(v9 === undefined ? {} : { LayerLimit: v9 }),
-    ...(v10 === undefined ? {} : { MaxWidth: v10 }),
-    ...(v11 === undefined ? {} : { MaxHeight: v11 }),
-  };
+    ContactInformation: v6,
+    Fees: v7,
+    AccessConstraints: v8,
+    LayerLimit: v9,
+    MaxWidth: v10,
+    MaxHeight: v11,
+  });
 }
 
 function writeService(value: $capabilities.Service, name: string): XmlElement {
@@ -2139,24 +2292,25 @@ function readStyle(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.Style {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Name","{http://www.opengis.net/wms}Title","{http://www.opengis.net/wms}Abstract","{http://www.opengis.net/wms}LegendURL","{http://www.opengis.net/wms}StyleSheetURL","{http://www.opengis.net/wms}StyleURL"], [], false, options);
+    reportUnread(element, children, path, scope, [N31, N0, N32, N65, N66, N67], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Name", scalarElement(scalarString), options, true), path + "/Name");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}Title", scalarElement(scalarString), options, true), path + "/Title");
-  const v3 = one(element, path, scope, "{http://www.opengis.net/wms}Abstract", scalarElement(scalarString), options);
-  const v4 = many(element, path, scope, "{http://www.opengis.net/wms}LegendURL", readLegendURL, options);
-  const v5 = one(element, path, scope, "{http://www.opengis.net/wms}StyleSheetURL", readStyleSheetURL, options);
-  const v6 = one(element, path, scope, "{http://www.opengis.net/wms}StyleURL", readStyleURL, options);
-  return {
+  const v1 = required(one(children, path, N31, scalarElement(scalarString), options, true), path + "/Name");
+  const v2 = required(one(children, path, N0, scalarElement(scalarString), options, true), path + "/Title");
+  const v3 = one(children, path, N32, scalarElement(scalarString), options);
+  const v4 = many(children, path, N65, readLegendURL, options);
+  const v5 = one(children, path, N66, readStyleSheetURL, options);
+  const v6 = one(children, path, N67, readStyleURL, options);
+  return defined({
     kind: "Style",
     Name: v1,
     Title: v2,
-    ...(v3 === undefined ? {} : { Abstract: v3 }),
-    ...(v4.length === 0 ? {} : { LegendURL: v4 }),
-    ...(v5 === undefined ? {} : { StyleSheetURL: v5 }),
-    ...(v6 === undefined ? {} : { StyleURL: v6 }),
-  };
+    Abstract: v3,
+    LegendURL: filled(v4),
+    StyleSheetURL: v5,
+    StyleURL: v6,
+  });
 }
 
 function writeStyle(value: $capabilities.Style, name: string): XmlElement {
@@ -2187,11 +2341,12 @@ function readStyleSheetURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.StyleSheetURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v2 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "StyleSheetURL",
     Format: v1,
@@ -2213,11 +2368,12 @@ function readStyleURL(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.StyleURL {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Format","{http://www.opengis.net/wms}OnlineResource"], [], false, options);
+    reportUnread(element, children, path, scope, [N21, N1], [], false, options);
   }
-  const v1 = required(one(element, path, scope, "{http://www.opengis.net/wms}Format", scalarElement(scalarString), options, true), path + "/Format");
-  const v2 = required(one(element, path, scope, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options, true), path + "/OnlineResource");
+  const v1 = required(one(children, path, N21, scalarElement(scalarString), options, true), path + "/Format");
+  const v2 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
   return {
     kind: "StyleURL",
     Format: v1,
@@ -2240,7 +2396,7 @@ function readUserDefinedSymbolization(
   options: XmlReadOptions,
 ): $capabilities.UserDefinedSymbolization {
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, [], ["SupportSLD","UserLayer","UserStyle","RemoteWFS","InlineFeature","RemoteWCS"], false, options);
+    reportUnread(element, childElements(element, scope, options), path, scope, [], ["SupportSLD", "UserLayer", "UserStyle", "RemoteWFS", "InlineFeature", "RemoteWCS"], false, options);
   }
   const v1 = attribute(element, "SupportSLD", path, orAbsent(scalarBoolean), options);
   const v2 = attribute(element, "UserLayer", path, orAbsent(scalarBoolean), options);
@@ -2248,15 +2404,15 @@ function readUserDefinedSymbolization(
   const v4 = attribute(element, "RemoteWFS", path, orAbsent(scalarBoolean), options);
   const v5 = attribute(element, "InlineFeature", path, orAbsent(scalarBoolean), options);
   const v6 = attribute(element, "RemoteWCS", path, orAbsent(scalarBoolean), options);
-  return {
+  return defined({
     kind: "UserDefinedSymbolization",
-    ...(v1 === undefined ? {} : { SupportSLD: v1 }),
-    ...(v2 === undefined ? {} : { UserLayer: v2 }),
-    ...(v3 === undefined ? {} : { UserStyle: v3 }),
-    ...(v4 === undefined ? {} : { RemoteWFS: v4 }),
-    ...(v5 === undefined ? {} : { InlineFeature: v5 }),
-    ...(v6 === undefined ? {} : { RemoteWCS: v6 }),
-  };
+    SupportSLD: v1,
+    UserLayer: v2,
+    UserStyle: v3,
+    RemoteWFS: v4,
+    InlineFeature: v5,
+    RemoteWCS: v6,
+  });
 }
 
 function writeUserDefinedSymbolization(value: $capabilities.UserDefinedSymbolization, name: string): XmlElement {
@@ -2289,20 +2445,21 @@ function readWMSCapabilities(
   scope: Scope,
   options: XmlReadOptions,
 ): $capabilities.WMSCapabilities {
+  const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, path, scope, ["{http://www.opengis.net/wms}Service","{http://www.opengis.net/wms}Capability"], ["version","updateSequence"], false, options);
+    reportUnread(element, children, path, scope, [N68, N69], ["version", "updateSequence"], false, options);
   }
   const v1 = attribute(element, "version", path, scalarString, options);
   const v2 = attribute(element, "updateSequence", path, scalarString, options);
-  const v3 = required(one(element, path, scope, "{http://www.opengis.net/wms}Service", readService, options, true), path + "/Service");
-  const v4 = required(one(element, path, scope, "{http://www.opengis.net/wms}Capability", readCapability, options, true), path + "/Capability");
-  return {
+  const v3 = required(one(children, path, N68, readService, options, true), path + "/Service");
+  const v4 = required(one(children, path, N69, readCapability, options, true), path + "/Capability");
+  return defined({
     kind: "WMS_Capabilities",
-    ...(v1 === undefined ? {} : { version: v1 }),
-    ...(v2 === undefined ? {} : { updateSequence: v2 }),
+    version: v1,
+    updateSequence: v2,
     Service: v3,
     Capability: v4,
-  };
+  });
 }
 
 function writeWMSCapabilities(value: $capabilities.WMSCapabilities, name: string): XmlElement {
@@ -2325,7 +2482,7 @@ export function parseAttribution(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Attribution {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Attribution", readAttribution, options);
+  return rootOf(xml, adapter, N38, readAttribution, options);
 }
 
 /** Builds a `<wms:Attribution>` document. */
@@ -2343,7 +2500,7 @@ export function parseAuthorityURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.AuthorityURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}AuthorityURL", readAuthorityURL, options);
+  return rootOf(xml, adapter, N39, readAuthorityURL, options);
 }
 
 /** Builds a `<wms:AuthorityURL>` document. */
@@ -2361,7 +2518,7 @@ export function parseBoundingBox(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.BoundingBox {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}BoundingBox", readBoundingBox, options);
+  return rootOf(xml, adapter, N36, readBoundingBox, options);
 }
 
 /** Builds a `<wms:BoundingBox>` document. */
@@ -2379,7 +2536,7 @@ export function parseCapability(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Capability {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Capability", readCapability, options);
+  return rootOf(xml, adapter, N69, readCapability, options);
 }
 
 /** Builds a `<wms:Capability>` document. */
@@ -2397,7 +2554,7 @@ export function parseContactAddress(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.ContactAddress {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}ContactAddress", readContactAddress, options);
+  return rootOf(xml, adapter, N15, readContactAddress, options);
 }
 
 /** Builds a `<wms:ContactAddress>` document. */
@@ -2415,7 +2572,7 @@ export function parseContactInformation(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.ContactInformation {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}ContactInformation", readContactInformation, options);
+  return rootOf(xml, adapter, N59, readContactInformation, options);
 }
 
 /** Builds a `<wms:ContactInformation>` document. */
@@ -2433,7 +2590,7 @@ export function parseContactPersonPrimary(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.ContactPersonPrimary {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}ContactPersonPrimary", readContactPersonPrimary, options);
+  return rootOf(xml, adapter, N13, readContactPersonPrimary, options);
 }
 
 /** Builds a `<wms:ContactPersonPrimary>` document. */
@@ -2451,7 +2608,7 @@ export function parseDataURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.DataURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}DataURL", readDataURL, options);
+  return rootOf(xml, adapter, N42, readDataURL, options);
 }
 
 /** Builds a `<wms:DataURL>` document. */
@@ -2469,7 +2626,7 @@ export function parseDCPType(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.DCPType {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}DCPType", readDCPType, options);
+  return rootOf(xml, adapter, N23, readDCPType, options);
 }
 
 /** Builds a `<wms:DCPType>` document. */
@@ -2487,7 +2644,7 @@ export function parseDescribeLayer(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.DescribeLayer {
-  return rootOf(xml, adapter, "{http://www.opengis.net/sld}DescribeLayer", readDescribeLayer, options);
+  return rootOf(xml, adapter, N57, readDescribeLayer, options);
 }
 
 /** Builds a `<sld:DescribeLayer>` document. */
@@ -2505,7 +2662,7 @@ export function parseDimension(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Dimension {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Dimension", readDimension, options);
+  return rootOf(xml, adapter, N37, readDimension, options);
 }
 
 /** Builds a `<wms:Dimension>` document. */
@@ -2523,7 +2680,7 @@ export function parseException(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Exception {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Exception", readException, options);
+  return rootOf(xml, adapter, N4, readException, options);
 }
 
 /** Builds a `<wms:Exception>` document. */
@@ -2541,7 +2698,7 @@ export function parseEXGeographicBoundingBox(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.EXGeographicBoundingBox {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}EX_GeographicBoundingBox", readEXGeographicBoundingBox, options);
+  return rootOf(xml, adapter, N35, readEXGeographicBoundingBox, options);
 }
 
 /** Builds a `<wms:EX_GeographicBoundingBox>` document. */
@@ -2559,7 +2716,7 @@ export function parseFeatureListURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.FeatureListURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}FeatureListURL", readFeatureListURL, options);
+  return rootOf(xml, adapter, N43, readFeatureListURL, options);
 }
 
 /** Builds a `<wms:FeatureListURL>` document. */
@@ -2577,7 +2734,7 @@ export function parseGet(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Get {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Get", readGet, options);
+  return rootOf(xml, adapter, N28, readGet, options);
 }
 
 /** Builds a `<wms:Get>` document. */
@@ -2595,7 +2752,7 @@ export function parseGetCapabilities(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.GetCapabilities {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}GetCapabilities", readGetCapabilities, options);
+  return rootOf(xml, adapter, N54, readGetCapabilities, options);
 }
 
 /** Builds a `<wms:GetCapabilities>` document. */
@@ -2613,7 +2770,7 @@ export function parseGetFeatureInfo(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.GetFeatureInfo {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}GetFeatureInfo", readGetFeatureInfo, options);
+  return rootOf(xml, adapter, N56, readGetFeatureInfo, options);
 }
 
 /** Builds a `<wms:GetFeatureInfo>` document. */
@@ -2631,7 +2788,7 @@ export function parseGetLegendGraphic(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.GetLegendGraphic {
-  return rootOf(xml, adapter, "{http://www.opengis.net/sld}GetLegendGraphic", readGetLegendGraphic, options);
+  return rootOf(xml, adapter, N58, readGetLegendGraphic, options);
 }
 
 /** Builds a `<sld:GetLegendGraphic>` document. */
@@ -2649,7 +2806,7 @@ export function parseGetMap(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.GetMap {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}GetMap", readGetMap, options);
+  return rootOf(xml, adapter, N55, readGetMap, options);
 }
 
 /** Builds a `<wms:GetMap>` document. */
@@ -2667,7 +2824,7 @@ export function parseHTTP(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.HTTP {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}HTTP", readHTTP, options);
+  return rootOf(xml, adapter, N22, readHTTP, options);
 }
 
 /** Builds a `<wms:HTTP>` document. */
@@ -2685,7 +2842,7 @@ export function parseIdentifier(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Identifier {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Identifier", readIdentifier, options);
+  return rootOf(xml, adapter, N40, readIdentifier, options);
 }
 
 /** Builds a `<wms:Identifier>` document. */
@@ -2703,7 +2860,7 @@ export function parseKeyword(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Keyword {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Keyword", readKeyword, options);
+  return rootOf(xml, adapter, N30, readKeyword, options);
 }
 
 /** Builds a `<wms:Keyword>` document. */
@@ -2721,7 +2878,7 @@ export function parseKeywordList(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.KeywordList {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}KeywordList", readKeywordList, options);
+  return rootOf(xml, adapter, N33, readKeywordList, options);
 }
 
 /** Builds a `<wms:KeywordList>` document. */
@@ -2739,7 +2896,7 @@ export function parseLayer(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Layer {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Layer", readLayer, options);
+  return rootOf(xml, adapter, N6, readLayer, options);
 }
 
 /** Builds a `<wms:Layer>` document. */
@@ -2757,7 +2914,7 @@ export function parseLegendURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.LegendURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}LegendURL", readLegendURL, options);
+  return rootOf(xml, adapter, N65, readLegendURL, options);
 }
 
 /** Builds a `<wms:LegendURL>` document. */
@@ -2775,7 +2932,7 @@ export function parseLogoURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.LogoURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}LogoURL", readLogoURL, options);
+  return rootOf(xml, adapter, N2, readLogoURL, options);
 }
 
 /** Builds a `<wms:LogoURL>` document. */
@@ -2793,7 +2950,7 @@ export function parseMetadataURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.MetadataURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}MetadataURL", readMetadataURL, options);
+  return rootOf(xml, adapter, N41, readMetadataURL, options);
 }
 
 /** Builds a `<wms:MetadataURL>` document. */
@@ -2811,7 +2968,7 @@ export function parseOnlineResource(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.OnlineResource {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}OnlineResource", readOnlineResource, options);
+  return rootOf(xml, adapter, N1, readOnlineResource, options);
 }
 
 /** Builds a `<wms:OnlineResource>` document. */
@@ -2829,7 +2986,7 @@ export function parsePost(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Post {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Post", readPost, options);
+  return rootOf(xml, adapter, N29, readPost, options);
 }
 
 /** Builds a `<wms:Post>` document. */
@@ -2847,7 +3004,7 @@ export function parseRequest(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Request {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Request", readRequest, options);
+  return rootOf(xml, adapter, N3, readRequest, options);
 }
 
 /** Builds a `<wms:Request>` document. */
@@ -2865,7 +3022,7 @@ export function parseService(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Service {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Service", readService, options);
+  return rootOf(xml, adapter, N68, readService, options);
 }
 
 /** Builds a `<wms:Service>` document. */
@@ -2883,7 +3040,7 @@ export function parseStyle(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Style {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}Style", readStyle, options);
+  return rootOf(xml, adapter, N44, readStyle, options);
 }
 
 /** Builds a `<wms:Style>` document. */
@@ -2901,7 +3058,7 @@ export function parseStyleSheetURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.StyleSheetURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}StyleSheetURL", readStyleSheetURL, options);
+  return rootOf(xml, adapter, N66, readStyleSheetURL, options);
 }
 
 /** Builds a `<wms:StyleSheetURL>` document. */
@@ -2919,7 +3076,7 @@ export function parseStyleURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.StyleURL {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}StyleURL", readStyleURL, options);
+  return rootOf(xml, adapter, N67, readStyleURL, options);
 }
 
 /** Builds a `<wms:StyleURL>` document. */
@@ -2937,7 +3094,7 @@ export function parseUserDefinedSymbolization(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.UserDefinedSymbolization {
-  return rootOf(xml, adapter, "{http://www.opengis.net/sld}UserDefinedSymbolization", readUserDefinedSymbolization, options);
+  return rootOf(xml, adapter, N5, readUserDefinedSymbolization, options);
 }
 
 /** Builds a `<sld:UserDefinedSymbolization>` document. */
@@ -2955,7 +3112,7 @@ export function parseWMSCapabilities(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.WMSCapabilities {
-  return rootOf(xml, adapter, "{http://www.opengis.net/wms}WMS_Capabilities", readWMSCapabilities, options);
+  return rootOf(xml, adapter, N70, readWMSCapabilities, options);
 }
 
 /** Builds a `<wms:WMS_Capabilities>` document. */
