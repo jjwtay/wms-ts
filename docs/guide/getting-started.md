@@ -1,7 +1,6 @@
 # Getting started
 
-The packages are not on npm yet. Once they are, install the parser and an XML
-adapter, which reads and writes the XML itself:
+Install the parser and an XML adapter, which reads and writes the XML itself:
 
 ```sh
 npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-domparser       # for a web page
