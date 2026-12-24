@@ -3,7 +3,8 @@ export const SUPPORTED_VERSION = "1.3.0";
 
 /**
  * Is thrown for a document of another version of WMS than 1.3.0. Those are
- * defined by DTDs and not by XML Schemas, and are not supported.
+ * defined by DTDs and not by XML Schemas, and are not supported. Only the service
+ * exceptions of 1.1.0 and 1.1.1 are read, by {@link parseException}.
  *
  * A server that has several versions gives the one that the request asks for,
  * with `VERSION=1.3.0`.

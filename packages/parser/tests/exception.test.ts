@@ -30,13 +30,27 @@ describe.each(ADAPTERS)("parseException with %s", (_name, adapter) => {
     expect(report.ServiceException).toHaveLength(2);
   });
 
-  it.each([
-    ["1.1.1", `<ServiceExceptionReport version="1.1.1">${EXCEPTIONS}</ServiceExceptionReport>`],
-    ["1.0.0", `<WMTException version="1.0.0">No such layer</WMTException>`],
-  ])("says that WMS %s is not supported", (version, xml) => {
+  // ArcGIS Server answers requests of version 1.3.0 with these.
+  it.each(["1.1.0", "1.1.1"])("reads one of version %s, which has the same elements", (version) => {
+    const report = parseException(
+      `<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE ServiceExceptionReport SYSTEM "http://schemas.opengis.net/wms/1.1.1/exception_1_1_1.dtd">
+<ServiceExceptionReport version="${version}">${EXCEPTIONS}</ServiceExceptionReport>`,
+      adapter,
+      { errors: "throw" },
+    );
+    expect(report.version).toBe(version);
+    expect(report.ServiceException).toEqual([
+      { code: "LayerNotDefined", locator: "roads", value: "No layer <roads>" },
+      { value: "Something else" },
+    ]);
+  });
+
+  it("says that the exceptions of WMS 1.0.0 are not supported", () => {
+    const xml = `<WMTException version="1.0.0">No such layer</WMTException>`;
     expect(() => parseException(xml, adapter)).toThrow(UnsupportedVersionError);
     expect(() => parseException(xml, adapter)).toThrow(
-      `WMS ${version} is not supported, only WMS 1.3.0`,
+      "WMS 1.0.0 is not supported, only WMS 1.3.0",
     );
   });
 

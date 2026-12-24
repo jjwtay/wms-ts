@@ -67,8 +67,11 @@ const [first] = parseException(xml, domParserAdapter).ServiceException ?? [];
 console.error(first?.code, first?.value);
 ```
 
+It also reads the exceptions of WMS 1.1.0 and 1.1.1, which have the same elements:
+servers such as ArcGIS answer requests of version 1.3.0 with them.
+
 ## Only WMS 1.3.0
 
-A document of version 1.0.0, 1.1.0 or 1.1.1 throws an `UnsupportedVersionError`,
+Capabilities of version 1.0.0, 1.1.0 or 1.1.1 throw an `UnsupportedVersionError`,
 whose `version` is the one of the document. Many servers have several versions, so
 ask for this one with `VERSION=1.3.0`.

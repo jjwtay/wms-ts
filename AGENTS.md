@@ -78,7 +78,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## WMS Conventions
 
-- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. A document of one of them gets a clear unsupported-version error, not a generic parse failure.
+- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. Capabilities of one of them get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
 - **Never Guess the Axis Order:** WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the common codes, and require an explicit `axisOrder` for any other CRS.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.

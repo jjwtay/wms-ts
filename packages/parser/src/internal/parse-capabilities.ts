@@ -40,6 +40,6 @@ export function parseCapabilities(
   options?: ParseOptions,
 ): WMSCapabilities {
   const document = adapter.parse(xml);
-  checkVersion(document, "WMS_Capabilities");
+  checkVersion(document);
   return parseWMSCapabilities(xml, parsedAdapter(adapter, document), readOptions(options));
 }
