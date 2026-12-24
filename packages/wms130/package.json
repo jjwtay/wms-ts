@@ -40,7 +40,7 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@xmlez/adapter": "^0.14.0"
+    "@xmlez/adapter": "^0.15.0"
   },
   "engines": {
     "node": ">=20"

@@ -57,10 +57,10 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@xmlez/adapter": "^0.14.0"
+    "@xmlez/adapter": "^0.15.0"
   },
   "peerDependencies": {
-    "@gml-ts/parser": "^0.4.0"
+    "@gml-ts/parser": "^0.5.0"
   },
   "engines": {
     "node": ">=20"
