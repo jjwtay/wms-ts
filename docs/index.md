@@ -23,7 +23,7 @@ features:
     link: /packages/request
     linkText: "@wms-ts/request"
   - title: Read feature info
-    details: parseFeatureInfo reads GML and the output of MapServer into features, ready for GeoJSON.
+    details: parseFeatureInfo reads GML and the output of MapServer and ArcGIS Server into features, ready for GeoJSON.
     link: /packages/feature-info
     linkText: "@wms-ts/feature-info"
   - title: WMS 1.3.0

@@ -1,36 +1,6 @@
-import {
-  createElement,
-  getAttributes,
-  getChildren,
-  getTagName,
-  isXmlText,
-  type XmlDocument,
-  type XmlElement,
-  type XmlNode,
-} from "@xmlez/adapter";
+import type { XmlDocument } from "@xmlez/adapter";
 
-const MEMBER = "gml:featureMember";
-
-/** Whether `node` is of the application schema. MapServer always writes the prefix `gml` for GML. */
-function isOwn(node: XmlNode): node is XmlElement {
-  return !isXmlText(node) && !getTagName(node).startsWith("gml:");
-}
-
-/**
- * `element` with each child that is not of GML in a `<gml:featureMember>`. It has an
- * empty one when there are none, which makes it a collection without features.
- */
-function asCollection(element: XmlElement, member: (child: XmlElement) => XmlElement): XmlElement {
-  const children = getChildren(element).map((child) =>
-    isOwn(child) ? createElement(MEMBER, {}, [member(child)]) : child,
-  );
-  const hasMembers = children.some((child) => !isXmlText(child) && getTagName(child) === MEMBER);
-  return createElement(
-    getTagName(element),
-    getAttributes(element),
-    hasMembers ? children : [...children, createElement(MEMBER)],
-  );
-}
+import { asCollection } from "./as-collection.js";
 
 /**
  * The document that MapServer would write if it had the elements of GML for

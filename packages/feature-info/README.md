@@ -1,7 +1,7 @@
 # @wms-ts/feature-info
 
-Reads the answers to GetFeatureInfo into features: GML feature collections, and the
-`msGMLOutput` of MapServer.
+Reads the answers to GetFeatureInfo into features: GML feature collections, the
+`msGMLOutput` of MapServer, and the XML of ArcGIS Server.
 
 ```sh
 npm install @wms-ts/feature-info @gml-ts/parser @xmlez/adapter-domparser
@@ -50,7 +50,8 @@ Two things to know:
 
 The WMS standard leaves the format open. `featureInfoFormat` picks the newest GML of
 those that the server has. MapServer, for one, gives geometries in GML 3 and leaves them
-out of `application/vnd.ogc.gml`.
+out of `application/vnd.ogc.gml`. ArcGIS Server has no GML, so for it this is
+`application/vnd.esri.wms_featureinfo_xml`.
 
 ```ts
 import { featureInfoFormat } from "@wms-ts/feature-info";
@@ -58,19 +59,20 @@ import { findOperation } from "@wms-ts/parser";
 import { getFeatureInfoUrl } from "@wms-ts/request";
 
 const info = findOperation(capabilities, "GetFeatureInfo");
-const infoFormat = info && featureInfoFormat(info.formats); // undefined without GML
+const infoFormat = info && featureInfoFormat(info.formats); // undefined without one that can be read
 if (info && infoFormat) {
   const url = getFeatureInfoUrl(info.url, { ...map, infoFormat, i, j });
 }
 ```
 
-| Answer                                               | What happens                                           |
-| ---------------------------------------------------- | ------------------------------------------------------ |
-| A GML feature collection                             | Is read                                                |
-| `<msGMLOutput>` of MapServer                         | Is read, as a collection of layers with features       |
-| `<ServiceExceptionReport>`                           | Throws the `ServiceExceptionError` of `@gml-ts/parser` |
-| Other XML, such as the `text/xml` of ArcGIS and QGIS | Throws an `UnsupportedFeatureInfoError`                |
-| Plain text, HTML or JSON                             | Is not for this package; what is not XML throws        |
+| Answer                                           | What happens                                           |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| A GML feature collection                         | Is read                                                |
+| `<msGMLOutput>` of MapServer                     | Is read, as a collection of layers with features       |
+| `<ServiceExceptionReport>`                       | Throws the `ServiceExceptionError` of `@gml-ts/parser` |
+| `<FeatureInfoResponse>` of ArcGIS Server         | Is read, see [below](#arcgis-server)                   |
+| Other XML, such as the `text/xml` of QGIS Server | Throws an `UnsupportedFeatureInfoError`                |
+| Plain text, HTML or JSON                         | Is not for this package; what is not XML throws        |
 
 ## A smaller bundle
 
@@ -102,3 +104,18 @@ parseFeatureInfo(xml, domParserAdapter, { mapServerRoot: "MyOutput" });
 The other options are those of `parseGml`, such as `errors: "report"` for geometries that
 are not valid. The paths in its reports have a `featureMember` around each layer and
 feature, which MapServer does not write.
+
+## ArcGIS Server
+
+ArcGIS Server has several formats of its own. Each field is a property, with its value
+as the server writes it, such as `"Null"`:
+
+| Format                                     | Features        | Layer                                                |
+| ------------------------------------------ | --------------- | ---------------------------------------------------- |
+| `application/vnd.esri.wms_featureinfo_xml` | `<FeatureInfo>` | `parents.at(-1)?.attributes?.layername`              |
+| `application/vnd.esri.wms_raw_xml`         | `<FeatureInfo>` | The same. It has geometries, which can be very large |
+| `text/xml`, `application/vnd.ogc.wms_xml`  | `<FIELDS>`      | Is not in the answer                                 |
+
+The geometries of the raw format are not GML. They are kept as XML, in a property of the
+kind `"xml"`, and `toGeoJson` gives such a feature no `geometry`. The names of fields can
+have spaces, as in `Pixel Value`, so not every document can be written again as GML.

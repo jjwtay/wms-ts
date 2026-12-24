@@ -189,10 +189,6 @@ describe.each(ADAPTERS)("parseFeatureInfo with %s", (_name, adapter) => {
       "GetFeatureInfoResponse",
       `<GetFeatureInfoResponse><Layer name="a"><Feature id="2"/></Layer></GetFeatureInfoResponse>`,
     ],
-    [
-      "FeatureInfoResponse",
-      `<FeatureInfoResponse xmlns="http://www.esri.com/wms"><FIELDS NAME="a"/></FeatureInfoResponse>`,
-    ],
     ["gml:Point", `<gml:Point ${GML}><gml:coordinates>1,2</gml:coordinates></gml:Point>`],
   ])("refuses <%s>, which is not a collection of features", (root, xml) => {
     const read = (): GmlDocument => parseFeatureInfo(xml, adapter);

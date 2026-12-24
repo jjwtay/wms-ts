@@ -34,12 +34,12 @@ The cost of another repo is copied tooling. The four format repos share 24 byte-
 
 The strongest WMS competitor is `ogc-client`, which is actively maintained. `wms-ts` should not try to be another service client. It should be the typed document and request layer that a client can use.
 
-| Package                                                                              | Does well                                                                      | Gap that `wms-ts` can fill                                                                       |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [@camptocamp/ogc-client](https://www.npmjs.com/package/@camptocamp/ogc-client) 2.0.2 | WMS 1.1.0 to 1.3.0, layer tree, time and elevation, GetMap URLs, DescribeLayer | No GetFeatureInfo request or reader, no writing of capabilities                                  |
-| [@loaders.gl/wms](https://www.npmjs.com/package/@loaders.gl/wms) 4.5.5               | Fits deck.gl, handles inherited layer properties                               | Its types mark layer styles as unsupported, and its feature-info reader has a “not correct” TODO |
-| [OpenLayers](https://github.com/openlayers/openlayers)                               | Capabilities and MapServer/GML feature-info formats                            | Tied to OpenLayers features                                                                      |
-| [wms-capabilities](https://www.npmjs.com/package/wms-capabilities) 0.6.0             | Small capabilities-to-JSON reader                                              | Last published in 2022, reads only                                                               |
+| Package                                                                                                      | Does well                                                                                                | Gap that `wms-ts` can fill                                                                                |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [@camptocamp/ogc-client](https://www.npmjs.com/package/@camptocamp/ogc-client) 2.0.2                         | WMS 1.1.0 to 1.3.0, layer tree, time and elevation, GetMap URLs, DescribeLayer                           | No GetFeatureInfo request or reader, no writing of capabilities                                           |
+| [@loaders.gl/ogc](https://www.npmjs.com/package/@loaders.gl/ogc) 5.0.11 (`@loaders.gl/wms` before version 5) | Fits deck.gl, handles inherited layer properties, orders the axes of a box from a built-in table of CRSs | Its types mark layer styles as unsupported, and its feature-info reader only reads the `FIELDS` of ArcGIS |
+| [OpenLayers](https://github.com/openlayers/openlayers)                                                       | Capabilities and MapServer/GML feature-info formats                                                      | Tied to OpenLayers features                                                                               |
+| [wms-capabilities](https://www.npmjs.com/package/wms-capabilities) 0.6.0                                     | Small capabilities-to-JSON reader                                                                        | Last published in 2022, reads only                                                                        |
 
 XSD validation in JavaScript is covered from two sides. [libxml2-wasm](https://www.npmjs.com/package/libxml2-wasm) and [xmllint-wasm](https://www.npmjs.com/package/xmllint-wasm) wrap libxml2. [xml-xsd-engine](https://www.npmjs.com/package/xml-xsd-engine) is a pure TypeScript validator, first published in March 2026. Its claims were not tested for this plan.
 
@@ -52,7 +52,7 @@ One repo with the same layout as `gpx-ts`, and four packages for the first relea
 | `@wms-ts/wms130`       | Types for capabilities and service exceptions                                                             | Generated                        |
 | `@wms-ts/parser`       | `parseCapabilities`, `buildCapabilities`, `parseException`, and a layer helper that applies inheritance   | Generated core, hand-written API |
 | `@wms-ts/request`      | URLs for GetCapabilities, GetMap and GetFeatureInfo, plus GetLegendGraphic and DescribeLayer. No fetching | Hand-written                     |
-| `@wms-ts/feature-info` | Reads GML and MapServer feature info into features                                                        | Hand-written, on `gml-ts`        |
+| `@wms-ts/feature-info` | Reads GML, MapServer and ArcGIS feature info into features                                                | Hand-written, on `gml-ts`        |
 
 ### Prototype results
 
