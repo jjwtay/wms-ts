@@ -1,5 +1,11 @@
 # @wms-ts/feature-info
 
+## 0.3.0
+
+### Minor Changes
+
+- f4c712f: Read the feature info of ArcGIS Server, which threw an `UnsupportedFeatureInfoError`. `featureInfoFormat` gives `application/vnd.esri.wms_featureinfo_xml` for a server without GML that has it.
+
 ## 0.2.0
 
 ### Minor Changes
