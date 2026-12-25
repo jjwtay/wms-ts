@@ -69,6 +69,9 @@ IOGP, as [PROJ](https://proj.org) 9.9.1 has it.
 A box over the antimeridian, whose west is not less than its east, throws a
 `RangeError`. Ask for two maps.
 
+Give the `crs` just as the capabilities list it, since it is written as it is. Servers that
+list `EPSG:4326`, such as MapServer and ArcGIS Server, refuse `urn:ogc:def:crs:EPSG::4326`.
+
 ## Time, elevation and other dimensions
 
 ```ts
