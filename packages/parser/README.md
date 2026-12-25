@@ -63,6 +63,27 @@ gives the same tree with what each layer inherits, by the rules of the standard:
   such as `queryable` are inherited unless the layer has its own.
 - The rest, such as `Name` and `Abstract`, is not inherited.
 
+## The times of a layer
+
+`timeRangeOf` gives the first and the last time of a `Dimension` of time as dates, for a
+slider or a calendar:
+
+```ts
+import { timeRangeOf } from "@wms-ts/parser";
+
+const time = layer.Dimension?.find(({ name }) => name === "time");
+time?.default; // "2024-06-01"
+const range = time && timeRangeOf(time);
+range?.start; // 2024-01-01T00:00:00.000Z, for "2024-01-01/2024-12-31/P1D"
+range?.end; // 2024-12-31T00:00:00.000Z
+```
+
+- Use the layer of `resolveLayer`, since a layer can inherit its dimensions.
+- A time without a zone is UTC. `2024` and `2024-06` stand for their first moment.
+- It is `undefined` for a dimension with something that is not a date, such as `current`.
+- Not every time between the two has data. `value` of the dimension has the list or the
+  period, as written.
+
 ## Where the data of a layer is
 
 A server with SLD can say at which WFS or WCS the data of its layers is. Ask with

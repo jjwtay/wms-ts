@@ -8,5 +8,12 @@ export { parseException } from "./internal/parse-exception.js";
 export { parseLayerDescriptions } from "./internal/parse-layer-descriptions.js";
 export { resolveLayer } from "./internal/resolve-layer.js";
 export { ServerExceptionError } from "./internal/server-exception.js";
+export { timeRangeOf } from "./internal/time-range.js";
 export { UnsupportedVersionError } from "./internal/unsupported-version.js";
-export type { LayerDescription, Operation, OperationName, ParseOptions } from "./types.js";
+export type {
+  LayerDescription,
+  Operation,
+  OperationName,
+  ParseOptions,
+  TimeRange,
+} from "./types.js";

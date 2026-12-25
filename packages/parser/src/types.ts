@@ -51,6 +51,14 @@ export interface Operation {
   readonly formats: readonly string[];
 }
 
+/** The first and the last time of a dimension; see {@link timeRangeOf}. */
+export interface TimeRange {
+  /** The first time. */
+  readonly start: Date;
+  /** The last time. */
+  readonly end: Date;
+}
+
 /** Where the data of a layer is; see {@link parseLayerDescriptions}. */
 export interface LayerDescription {
   /** The name of the layer. Only the answer of WMS 1.1.1 has it, which GeoServer gives. */
