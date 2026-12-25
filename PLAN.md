@@ -97,9 +97,10 @@ Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwta
 | 1.1.0   | The same `@wms-ts/wms111`   | The DTD of 1.1.1 only adds to that of 1.1.0: three operations, three attributes of `Dimension`, and more than one `SRS`                            |
 | 1.0.0   | `@wms-ts/wms100`, postponed | Another format, with elements such as `<PNG/>` for the image formats. Servers use elements that its DTD does not have. Only when somebody needs it |
 
-**Tried** with the converter of the pull request for `@xmlez/dtd`, on the examples of OGC and the answers of four public servers (ArcGIS, MapServer, and two others):
+**Tried** with the converter of `@xmlez/dtd` before its release, on the examples of OGC and the answers of four public servers (ArcGIS, MapServer, and two others):
 
 - All five documents of 1.1.1 and all five of 1.1.0 are read by the parser of 1.1.1 with nothing dropped.
+- A document of 1.1.1 from a GeoServer of NOAA, tried later, is read with nothing dropped too. With numbers and booleans in place of text, as below, all eleven come back with equal values after writing, apart from two `ScaleHint` of GeoServer.
 - Of the five documents of 1.0.0, four have elements that are dropped with a report. In two, these are image formats.
 - The size of reading, minified with gzip and without the adapter: 6.9 KB for 1.3.0 alone, 9.5 KB with 1.1.1, and 12.7 KB with separate parsers for all four versions.
 
@@ -107,7 +108,7 @@ Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwta
 
 - **A new function finds the version,** with the working name `parseAnyCapabilities`. It gives `{ version, capabilities }`, where `version` narrows the type, as `parseKml` of `@kml-ts/parser` does. `parseCapabilities` stays as it is, for 1.3.0 only, so that no user has to change code or gets a larger bundle.
 - **The version is checked by hand.** The generated parsers do not check the `version` attribute, although the DTD fixes its value.
-- **Numbers and booleans.** A DTD only has text, so `queryable` would be `"0"` or `"1"`, and `"0"` counts as true in a condition. `scripts/generate/` changes the types in the converted schema, which is never edited by hand.
+- **Numbers and booleans.** A DTD only has text, so `queryable` would be `"0"` or `"1"`, and `"0"` counts as true in a condition. `scripts/generate/` changes the types in the converted schema, which is never edited by hand. `ScaleHint` stays text: GeoServer writes `max="Infinity"`, which is no number in XML Schema, so the whole element would be dropped. The view of a layer makes a number of it.
 - **One view of a layer.** A helper beside `resolveLayer` gives the same shape for all versions. The parsed documents stay faithful. It covers `SRS` and `CRS`, `LatLonBoundingBox` and `EX_GeographicBoundingBox`, `Extent` and `Dimension`, and `ScaleHint` and the scale denominators. The rules of inheritance have to be checked in the 1.1.1 standard, not taken from 1.3.0.
 - **Requests.** `@wms-ts/request` gets GetMap and GetFeatureInfo for 1.1.1, with `SRS` and `X`/`Y`. A box is always x before y there, so the axis table is not used.
 - **1.3.0 first.** The guides say to ask a server for 1.3.0, and to use 1.1.1 only when it does not have it.
