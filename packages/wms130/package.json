@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/wms130",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "TypeScript types for WMS 1.3.0 capabilities and service exceptions, generated from the OGC schemas.",
   "keywords": [
     "ogc",
