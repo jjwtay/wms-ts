@@ -3,8 +3,8 @@ export const SUPPORTED_VERSION = "1.3.0";
 
 /**
  * Is thrown for a document of a version of WMS that the function does not read.
- * {@link parseAnyCapabilities} reads 1.3.0, 1.1.1 and 1.1.0, and the others only 1.3.0,
- * apart from the service exceptions of 1.1.0 and 1.1.1, which {@link parseException} reads.
+ * {@link parseAnyCapabilities} reads 1.3.0, 1.1.1, 1.1.0 and 1.0.0, and
+ * {@link parseCapabilities} only 1.3.0.
  *
  * A server that has several versions gives the one that the request asks for,
  * with `VERSION=1.3.0`.

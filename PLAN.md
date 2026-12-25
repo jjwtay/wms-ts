@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0. Milestone 8, WMS 1.0.0, follows it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, is done after it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -122,6 +122,12 @@ Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwta
   - **Inheritance** is that of table 7 of the [1.1.1 standard](https://cite.ogc.org/te2/about/wms11/1.1.1/site/OGCTestData/wms/1.1.1/spec/wms1.1.1.html). `Style`, `SRS`, `Dimension` and `AuthorityURL` are added to the inherited ones. An `Extent` replaces the inherited one of the same name, and a `BoundingBox` that of the same `SRS`. `LatLonBoundingBox`, `Attribution`, `ScaleHint` and the attributes are inherited unless the layer has its own. The rest is not inherited.
 - **`findOperation` takes the older documents too.** Their `HTTP` has a list of `Get` and `Post`, in place of one of each.
 - **Requests.** The functions of `@wms-ts/request` have an option `version`, which is 1.3.0 by default. GetMap and GetFeatureInfo of 1.1.1 have `SRS` and `X`/`Y`. A box is always x before y there, so the axis table is not used.
+- **1.0.0 has parts of its own.** What turned out when it was built:
+  - **What servers add to the DTD** is added to it before it is converted, in `scripts/generate/targets.ts`. A format that is not there is dropped with a report.
+  - **The formats of images are media types.** ArcGIS Server lists `<PNG/>`, answers `FORMAT=PNG` with an error, and takes `image/png`. MapServer takes both. So `findOperation` gives `image/png`, and `getMapUrl` writes the format that it is given.
+  - **The requests have the names of the standard,** `WMTVER` and `REQUEST=map`, since a server that has only 1.0.0 knows no others. MapServer, ArcGIS Server and the one of Iowa State University take them. The one of BKG does not, and has 1.1.1.
+  - **The view of a layer** goes by way of a layer of 1.1.1, which has all that one of 1.0.0 has.
+  - **`<WMTException>` is read,** since servers answer requests of 1.0.0 with it.
 - **1.3.0 first.** The guides say to ask a server for 1.3.0, and to use 1.1.1 only when it does not have it.
 - **The DTDs have no copyright notice,** so they are downloaded and checked against pinned hashes, like the schemas of the W3C.
 

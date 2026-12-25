@@ -1,4 +1,5 @@
 import type { BaseUrl, RequestOptions } from "../types.js";
+import { requestQuery } from "./request-query.js";
 
 /** The parameters of a request, by name, with values as they are written in the URL. */
 export type Query = Readonly<Record<string, string | undefined>>;
@@ -35,9 +36,10 @@ export function requestUrl(
   base: BaseUrl,
   request: string,
   query: Query,
-  { params = {}, version = "1.3.0" }: RequestOptions,
+  options: RequestOptions,
 ): string {
-  const standard = { SERVICE: "WMS", VERSION: version, REQUEST: request, ...query };
+  const { params = {} } = options;
+  const standard = { ...requestQuery(request, options), ...query };
   const vendor = Object.entries(params).map(
     ([name, value]) => `${encoded(name)}=${encoded(value)}`,
   );
@@ -48,7 +50,8 @@ export function requestUrl(
       .map(([name, value]) => `${name}=${value}`),
     ...vendor,
   ];
-  const names = new Set(own.map(nameOf));
+  // The version of the request counts, with whichever name a version is in `base`.
+  const names = new Set([...own.map(nameOf), "VERSION", "WMTVER"]);
   const [address = "", ...rest] = (typeof base === "string" ? base : base.href)
     .replace(/#.*$/s, "")
     .split("?");

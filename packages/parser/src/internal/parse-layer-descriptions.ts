@@ -19,7 +19,7 @@ import { SLD_ROOT, sldDescriptions } from "./sld-descriptions.js";
  * @param options - What happens with content that cannot be read; see {@link ParseOptions}.
  * @returns The descriptions, in the order of the document.
  * @throws {@link ServerExceptionError} when the server answers with a service exception;
- * {@link UnsupportedVersionError} when that is one of WMS 1.0.0; `XmlDataError` from
+ * {@link UnsupportedVersionError} when it is capabilities of an older version; `XmlDataError` from
  * `@xmlez/adapter` when it is another document, and with `errors: "throw"` also for a
  * service that is neither WFS nor WCS; and what the adapter throws when `xml` is not
  * well-formed.

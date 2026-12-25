@@ -34,4 +34,8 @@ features:
     details: Types for the capabilities of older servers. parseAnyCapabilities finds the version of a document.
     link: /packages/wms111
     linkText: "@wms-ts/wms111"
+  - title: WMS 1.0.0
+    details: Types for the capabilities of the first version, with the formats that servers add to it.
+    link: /packages/wms100
+    linkText: "@wms-ts/wms100"
 ---

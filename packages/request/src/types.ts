@@ -25,7 +25,7 @@ export type DimensionValue = string | number | Date | DimensionInterval;
 export type BaseUrl = string | { readonly href: string };
 
 /** A version of WMS that a request can have: those that `@wms-ts/parser` reads. */
-export type WmsVersion = "1.1.0" | "1.1.1" | "1.3.0";
+export type WmsVersion = "1.0.0" | "1.1.0" | "1.1.1" | "1.3.0";
 
 /** What every request can have. */
 export interface RequestOptions {
@@ -79,8 +79,8 @@ export interface GetMapOptions extends RequestOptions {
   /** The box to draw, as `[west, south, east, north]` for every `crs`. */
   readonly bbox: BoundingBox;
   /**
-   * The order of the axes of `crs`, in which `bbox` is written. Versions 1.1.1 and
-   * 1.1.0 have x first for every `crs`, and do not use it.
+   * The order of the axes of `crs`, in which `bbox` is written. The versions
+   * before 1.3.0 have x first for every `crs`, and do not use it.
    *
    * @defaultValue That of {@link axisOrderOf}. When it does not know `crs`, an
    * {@link UnknownAxisOrderError} is thrown.

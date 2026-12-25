@@ -2,10 +2,11 @@
 
 ## Project Overview
 
-This repository houses the `@wms-ts` packages: typed documents and requests for the OGC Web Map Service (WMS) 1.3.0, 1.1.1 and 1.1.0. The types and the core of the parser are generated from the OGC XML Schemas; a thin hand-written layer covers what a schema cannot say. It is the layer that a WMS client is built on, not a client: nothing here fetches. Every package lives under `packages/*`.
+This repository houses the `@wms-ts` packages: typed documents and requests for the OGC Web Map Service (WMS) 1.3.0, 1.1.1, 1.1.0 and 1.0.0. The types and the core of the parser are generated from the OGC XML Schemas; a thin hand-written layer covers what a schema cannot say. It is the layer that a WMS client is built on, not a client: nothing here fetches. Every package lives under `packages/*`.
 
 - **`@wms-ts/wms130`** (`packages/wms130`): types for capabilities and service exceptions. Generated, types only.
 - **`@wms-ts/wms111`** (`packages/wms111`): types for the capabilities of 1.1.1 and 1.1.0. Generated from the DTD of 1.1.1, types only.
+- **`@wms-ts/wms100`** (`packages/wms100`): types for the capabilities of 1.0.0. Generated from its DTD with what servers add to it, types only.
 - **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions and answers to DescribeLayer, and resolves what a layer inherits. Generated core, hand-written API.
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
@@ -27,6 +28,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 ├── packages/
 │   ├── wms130/               # Types: WMS 1.3.0 capabilities and exceptions
 │   ├── wms111/               # Types: WMS 1.1.1 and 1.1.0 capabilities
+│   ├── wms100/               # Types: WMS 1.0.0 capabilities
 │   ├── request/              # Request URLs
 │   ├── feature-info/         # GetFeatureInfo responses
 │   └── parser/               # Parser and builder
@@ -53,7 +55,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **All Packages in `packages/*`:** Every workspace package must reside inside `packages/*`. Do not place source packages at the repository root.
 - **Few, Cohesive Packages:** Keep cohesive modules together inside the package they belong to rather than fragmenting features across new packages unless explicitly requested.
 - **Small Files:** Each hand-written file holds a single idea or feature, or a small group of related ones. Split a file that grows beyond that.
-- **Generated Code:** Everything under `packages/*/src/generated/` is written by `npm run generate` from `schemas/` and committed. Only schemas with the OGC's copyright are in `schemas/`. Those of the W3C (XLink and the `xml:` attributes) do not state their terms: they are downloaded, as is the DTD of WMS 1.1.1, which has no copyright notice, checked against the hashes pinned in `scripts/generate/downloaded-schemas.ts` and cached in `node_modules/.cache/`. The copies in `schemas/` stay as published. A schema warning stops the generation unless it is in the target's `knownWarnings`, with a comment that explains it. Never edit generated code by hand; change `scripts/generate/` or the schemas and regenerate. `npm run generate:check` fails when it is out of date. Generated modules are exempt from `oxfmt`, `oxlint` and the doc-comment rule.
+- **Generated Code:** Everything under `packages/*/src/generated/` is written by `npm run generate` from `schemas/` and committed. Only schemas with the OGC's copyright are in `schemas/`. Those of the W3C (XLink and the `xml:` attributes) do not state their terms: they are downloaded, as are the DTDs of WMS 1.1.1 and 1.0.0, which have no copyright notice, checked against the hashes pinned in `scripts/generate/downloaded-schemas.ts` and cached in `node_modules/.cache/`. The copies in `schemas/` stay as published. A schema warning stops the generation unless it is in the target's `knownWarnings`, with a comment that explains it. Never edit generated code by hand; change `scripts/generate/` or the schemas and regenerate. `npm run generate:check` fails when it is out of date. Generated modules are exempt from `oxfmt`, `oxlint` and the doc-comment rule.
 - **Keep the Core Small:** WMS code mostly runs in browsers. Nothing that brings in the schemas of SLD, SE, GML or Filter belongs in `@wms-ts/wms130` or `@wms-ts/parser`: the parser of SLD 1.1.0 alone is megabytes of source. Styling gets packages of its own (milestone 6). Keep every module free of side effects.
 - **Public Entry Points:** Re-export all public APIs explicitly from each package's `src/index.ts` and avoid deep relative imports across package boundaries.
 - **No Circular Dependencies:** Prevent circular imports both within a package's `src/` and between packages in `packages/*`.
@@ -81,9 +83,9 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## WMS Conventions
 
-- **1.3.0 First:** `parseCapabilities` reads 1.3.0 only, and must not bring in the parser of an older version. `parseAnyCapabilities` reads 1.1.1 and 1.1.0 too, whose types come from the DTD of 1.1.1: `@xmlez/dtd` converts it, and `scripts/generate/targets.ts` has the types of the attributes that are not text. Version 1.0.0 is milestone 8. Capabilities of a version that a function does not read get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them. So is the DescribeLayer document of 1.1.1, which GeoServer gives for every version.
+- **1.3.0 First:** `parseCapabilities` reads 1.3.0 only, and must not bring in the parser of an older version. `parseAnyCapabilities` reads 1.1.1 and 1.1.0 too, whose types come from the DTD of 1.1.1: `@xmlez/dtd` converts it, and `scripts/generate/targets.ts` has the types of the attributes that are not text. It reads 1.0.0 with types and a parser of its own: `CHANGES_1_0_0` in `targets.ts` adds what servers use and its DTD does not have. Capabilities of a version that a function does not read get a clear unsupported-version error, not a generic parse failure. Service exceptions of the older versions are read all the same, since servers answer requests of 1.3.0 with them. So is the DescribeLayer document of 1.1.1, which GeoServer gives for every version.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
-- **Never Guess the Axis Order:** WMS 1.1.1 and 1.1.0 have x first for every CRS. WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from `data/epsg/axis-orders.txt`, an extract of the SQL files of PROJ. Never edit it by hand: `npm run update:epsg -- <version of PROJ>` writes it.
+- **Never Guess the Axis Order:** The versions before 1.3.0 have x first for every CRS. WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from `data/epsg/axis-orders.txt`, an extract of the SQL files of PROJ. Never edit it by hand: `npm run update:epsg -- <version of PROJ>` writes it.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
 - **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.

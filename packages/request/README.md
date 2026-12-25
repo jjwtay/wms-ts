@@ -1,6 +1,6 @@
 # @wms-ts/request
 
-Builds the URLs of WMS requests, of version 1.3.0 and also of 1.1.1 and 1.1.0. It does not fetch, and has no dependencies.
+Builds the URLs of WMS requests, of version 1.3.0 and also of 1.1.1, 1.1.0 and 1.0.0. It does not fetch, and has no dependencies.
 
 ```sh
 npm install @wms-ts/request
@@ -102,11 +102,15 @@ getMapUrl(base, { ...map, version: "1.1.1" }); // SRS=EPSG:4326&BBOX=-10,40,5,50
 ```
 
 `version` can be the one that `parseAnyCapabilities` of [`@wms-ts/parser`](../parser) gives.
-Versions 1.1.1 and 1.1.0 have:
+The older versions have:
 
 - `SRS`, and not `CRS`. Take a code that the capabilities have: `CRS:84` is only of 1.3.0.
 - A box with x before y for every system, so `axisOrder` is not needed or used.
 - `X` and `Y` for the pixel of `getFeatureInfoUrl`, from the same `i` and `j`.
 - Other names for `XML`, `INIMAGE` and `BLANK` as `exceptions`, which are written for you.
 
-Version 1.0.0 is not supported.
+Version 1.0.0 also has other names for the requests: `WMTVER=1.0.0&REQUEST=map`. Use it only
+for a server that has nothing newer, since some that list it do not know those names. Take
+the `format` from `findOperation`, which gives `image/png` for the `<PNG/>` of the
+capabilities: ArcGIS Server refuses `PNG`. This version has no GetLegendGraphic or
+DescribeLayer.

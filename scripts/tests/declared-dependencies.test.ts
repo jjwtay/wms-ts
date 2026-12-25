@@ -31,9 +31,10 @@ function importedPackages(dir: string): string[] {
 
 describe("the packages", () => {
   it("are found, with their imports", () => {
-    expect(packages).toHaveLength(5);
+    expect(packages).toHaveLength(6);
     const parser = packages.find(({ manifest }) => manifest.name === "@wms-ts/parser");
     expect(importedPackages(parser?.dir ?? "")).toEqual([
+      "@wms-ts/wms100",
       "@wms-ts/wms111",
       "@wms-ts/wms130",
       "@xmlez/adapter",
