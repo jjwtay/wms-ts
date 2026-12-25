@@ -79,11 +79,14 @@ range?.start; // 2024-01-01T00:00:00.000Z, for "2024-01-01/2024-12-31/P1D"
 range?.end; // 2024-12-31T00:00:00.000Z
 ```
 
+- `timesOf(time)` gives each of the times in its place: a `Date` for one, and
+  `{ start, end, period }` for an interval such as `2024-01-01/2024-12-31/P1D`. The times
+  in an interval are not listed. Both can be the `time` of `getMapUrl`.
 - Use the layer of `resolveLayer`, since a layer can inherit its dimensions.
 - A time without a zone is UTC. `2024` and `2024-06` stand for their first moment.
-- It is `undefined` for a dimension with something that is not a date, such as `current`.
-- Not every time between the two has data. `value` of the dimension has the list or the
-  period, as written.
+- Both are `undefined` for a dimension with something that is not a date, such as `current`.
+- Not every time between the first and the last has data. Some servers want a time just as
+  they write it: `value` of the dimension has the text.
 
 ## Where the data of a layer is
 

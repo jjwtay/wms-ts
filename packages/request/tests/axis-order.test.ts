@@ -38,6 +38,16 @@ describe("axisOrderOf", () => {
     ["EPSG:3408", "east-north"],
     // Longitude and latitude in this order, for France.
     ["EPSG:7084", "east-north"],
+    // The names of OGC for the same systems.
+    ["urn:ogc:def:crs:EPSG::4326", "north-east"],
+    ["urn:ogc:def:crs:EPSG:6.9:4326", "north-east"],
+    ["urn:x-ogc:def:crs:EPSG:4326", "north-east"],
+    ["URN:OGC:DEF:CRS:EPSG::3857", "east-north"],
+    ["http://www.opengis.net/def/crs/EPSG/0/4326", "north-east"],
+    ["https://www.opengis.net/def/crs/EPSG/9.9.1/25832", "east-north"],
+    ["urn:ogc:def:crs:OGC:1.3:CRS84", "east-north"],
+    ["urn:ogc:def:crs:OGC::CRS84", "east-north"],
+    ["http://www.opengis.net/def/crs/OGC/1.3/CRS83", "east-north"],
   ] as const)("knows that of %s", (crs, order) => {
     expect(axisOrderOf(crs)).toBe(order);
   });
@@ -63,6 +73,13 @@ describe("axisOrderOf", () => {
     "AUTO2:1",
     "CRS:88",
     "4326",
+    "urn:ogc:def:crs:EPSG::2065",
+    "urn:ogc:def:crs:EPSG::",
+    "urn:ogc:def:crs:OGC:1.3:CRS88",
+    "urn:ogc:def:crs,crs:EPSG::4326,crs:EPSG::5773",
+    "http://www.opengis.net/def/crs/EPSG/0/4326/a",
+    // Servers mostly have x first with this one, whatever the system says.
+    "http://www.opengis.net/gml/srs/epsg.xml#4326",
     "",
   ])("does not guess that of %j", (crs) => {
     expect(axisOrderOf(crs)).toBeUndefined();

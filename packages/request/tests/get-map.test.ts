@@ -37,6 +37,7 @@ describe("getMapUrl", () => {
     ["CRS:84", "-10,40,5,50"],
     ["EPSG:3857", "-10,40,5,50"],
     ["EPSG:4326", "40,-10,50,5"],
+    ["urn:ogc:def:crs:EPSG::4326", "40,-10,50,5"],
   ])("writes the BBOX in the axis order of %s", (crs, bbox) => {
     expect(query({ crs })).toMatchObject({ CRS: crs, BBOX: bbox });
   });

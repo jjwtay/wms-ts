@@ -74,7 +74,10 @@ export interface GetMapOptions extends RequestOptions {
    * @defaultValue The default style of each layer.
    */
   readonly styles?: readonly string[];
-  /** The coordinate reference system, as the capabilities have it: `EPSG:3857`. */
+  /**
+   * The coordinate reference system, just as the capabilities have it: `EPSG:3857`. Servers
+   * that list this name can refuse another one for the same system, such as its URN.
+   */
   readonly crs: string;
   /** The box to draw, as `[west, south, east, north]` for every `crs`. */
   readonly bbox: BoundingBox;

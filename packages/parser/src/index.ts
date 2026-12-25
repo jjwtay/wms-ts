@@ -12,6 +12,7 @@ export { resolveLayer } from "./internal/resolve-layer.js";
 export { rootLayerOf } from "./internal/root-layer.js";
 export { ServerExceptionError } from "./internal/server-exception.js";
 export { timeRangeOf } from "./internal/time-range.js";
+export { timesOf } from "./internal/times.js";
 export { UnsupportedVersionError } from "./internal/unsupported-version.js";
 export type {
   AnyCapabilities,
@@ -21,5 +22,6 @@ export type {
   OperationName,
   ParseOptions,
   ScaleHint,
+  TimeInterval,
   TimeRange,
 } from "./types.js";
