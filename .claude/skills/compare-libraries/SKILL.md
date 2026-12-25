@@ -63,7 +63,7 @@ Keep it short, with the outcome first:
 3. **A table** with a row for each library: right answers in each part, speed, size, and downloads. Leave out what says nothing.
 4. **Where we are behind,** the most useful to fix first, with a concrete example, and whether it is on purpose, such as WMS 1.1.1. Put this before where we lead.
 5. **What the rivals do better and worse,** for the main ones only.
-6. **The limits, always:** the cases are ours, and some files come from our own tests. OpenLayers runs with jsdom and ours with fast-xml-parser, and not in a browser, so the speed there is another. Fetching, caching, maps and the quality of types and documentation are not measured.
+6. **The limits, always:** the cases are ours, and some files come from our own tests. OpenLayers runs with jsdom and ours with sax, and not in a browser, so the speed there is another. Fetching, caching, maps and the quality of types and documentation are not measured.
 
 Say so when the result contradicts [PLAN.md](../../../PLAN.md), a README, or something else that we say about others. End with one question: which of the improvements to start on.
 

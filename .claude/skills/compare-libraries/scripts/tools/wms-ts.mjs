@@ -15,7 +15,7 @@ export async function loadOurs() {
   } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
-  const { fastXmlParserAdapter: adapter } = await import("@xmlez/adapter-fast-xml-parser");
+  const { saxAdapter: adapter } = await import("@xmlez/adapter-sax");
   const map = ({ base, version, ...options }) => {
     if (version !== undefined) {
       return undefined;

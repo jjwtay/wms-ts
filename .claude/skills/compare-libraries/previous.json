@@ -3,10 +3,10 @@
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@wms-ts/wms130": "0.6.0",
-    "@wms-ts/parser": "0.6.0",
-    "@wms-ts/request": "0.6.0",
-    "@wms-ts/feature-info": "0.6.0",
+    "@wms-ts/wms130": "0.8.0",
+    "@wms-ts/parser": "0.8.0",
+    "@wms-ts/request": "0.8.0",
+    "@wms-ts/feature-info": "0.8.0",
     "@camptocamp/ogc-client": "2.0.2",
     "ol": "10.11.0",
     "@loaders.gl/ogc": "5.0.11",
@@ -49,7 +49,7 @@
       "requests: box in EPSG:4258": "ok",
       "requests: box in EPSG:3035": "ok",
       "requests: box in EPSG:31467": "ok",
-      "requests: box in EPSG:2443, of Japan": "by hand",
+      "requests: box in EPSG:2443, of Japan": "ok",
       "requests: box in EPSG:25832": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
@@ -451,14 +451,14 @@
     "capabilities: loaders.gl": 11063,
     "capabilities: wms-capabilities": 2719,
     "capabilities: wms-client": 29799,
-    "requests: wms-ts": 2058,
+    "requests: wms-ts": 3350,
     "requests: ol": 2510,
     "requests: wms-client": 3289,
-    "feature info: wms-ts": 47513,
-    "feature info: wms-ts, GML 2": 12333,
+    "feature info: wms-ts": 47889,
+    "feature info: wms-ts, GML 2": 12654,
     "feature info: ol": 17098,
     "feature info: loaders.gl": 81245,
-    "all of it: wms-ts": 61755,
+    "all of it: wms-ts": 63649,
     "all of it: ogc-client, only WMS": 33026,
     "all of it: wms-client": 32515
   },
@@ -466,51 +466,51 @@
     "wms-ts": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 4,
-      "medianMs": 382,
-      "bestMs": 312
+      "runs": 9,
+      "medianMs": 148,
+      "bestMs": 134
     },
     "ogc-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 104,
-      "bestMs": 81
+      "medianMs": 86,
+      "bestMs": 79
     },
     "ol": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 3,
-      "medianMs": 549,
-      "bestMs": 468
+      "runs": 4,
+      "medianMs": 456,
+      "bestMs": 409
     },
     "loaders.gl": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 163,
-      "bestMs": 156
+      "medianMs": 145,
+      "bestMs": 136
     },
     "wms-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 587,
-      "bestMs": 563
+      "medianMs": 485,
+      "bestMs": 480
     },
     "wms-capabilities": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 5,
-      "medianMs": 306,
-      "bestMs": 281
+      "runs": 6,
+      "medianMs": 276,
+      "bestMs": 259
     },
     "jsonix": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 6,
-      "medianMs": 247,
-      "bestMs": 196
+      "runs": 9,
+      "medianMs": 166,
+      "bestMs": 161
     }
   }
 }
