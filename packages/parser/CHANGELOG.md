@@ -1,5 +1,15 @@
 # @wms-ts/parser
 
+## 0.5.0
+
+### Minor Changes
+
+- 16a2bcd: Add `parseLayerDescriptions`, which reads the answer to a DescribeLayer request: the WFS or WCS that has the data of a layer, and its feature types or coverages. It reads the documents of SLD 1.1.0 and of WMS 1.1.1.
+
+### Patch Changes
+
+- @wms-ts/wms130@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
