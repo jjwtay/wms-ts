@@ -60,7 +60,7 @@
     "@xmlez/adapter": ">=0.17.0 <1.0.0"
   },
   "peerDependencies": {
-    "@gml-ts/parser": "^0.8.0"
+    "@gml-ts/parser": "^0.8.0 || ^0.9.0"
   },
   "engines": {
     "node": ">=20"
