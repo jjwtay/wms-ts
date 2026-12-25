@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/parser",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Parse and build WMS capabilities of 1.3.0, 1.1.1, 1.1.0 and 1.0.0, and parse service exceptions, as typed objects.",
   "keywords": [
     "builder",
@@ -42,9 +42,9 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@wms-ts/wms100": "0.11.0",
-    "@wms-ts/wms111": "0.11.0",
-    "@wms-ts/wms130": "0.11.0",
+    "@wms-ts/wms100": "0.12.0",
+    "@wms-ts/wms111": "0.12.0",
+    "@wms-ts/wms130": "0.12.0",
     "@xmlez/adapter": ">=0.18.0 <1.0.0"
   },
   "engines": {
