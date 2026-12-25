@@ -1,5 +1,8 @@
 import type { Layer } from "@wms-ts/wms130";
 
+import type { AnyLayer } from "../types.js";
+import { picked } from "./picked.js";
+
 /** What a layer inherits as it is, unless it has its own. */
 const REPLACED = [
   "queryable",
@@ -12,14 +15,8 @@ const REPLACED = [
   "Attribution",
   "MinScaleDenominator",
   "MaxScaleDenominator",
-] as const satisfies readonly (keyof Layer)[];
-
-/** The properties `names` that `layer` has. */
-function picked(layer: Layer, names: readonly (keyof Layer)[]): Partial<Layer> {
-  return Object.fromEntries(
-    names.filter((name) => layer[name] !== undefined).map((name) => [name, layer[name]]),
-  );
-}
+  "ScaleHint",
+] as const satisfies readonly (keyof AnyLayer)[];
 
 /** The items of both lists, with those of `own` in the place of inherited ones with the same key. */
 function merged<T>(
@@ -50,12 +47,19 @@ function mergedLists(parent: Layer, layer: Layer): Partial<Layer> {
 }
 
 /** `layer`, with what it inherits from `parent`, which is resolved. */
-function inheriting(parent: Layer, layer: Layer): Layer {
-  return resolveLayer({
-    ...picked(parent, REPLACED),
+function inheriting(parent: AnyLayer, layer: AnyLayer): AnyLayer {
+  return resolveAnyLayer({
+    ...picked<AnyLayer>(parent, REPLACED),
     ...layer,
     ...mergedLists(parent, layer),
   });
+}
+
+/** What {@link resolveLayer} does, for a layer that can have the `ScaleHint` of 1.1.1. */
+export function resolveAnyLayer(layer: AnyLayer): AnyLayer {
+  return layer.Layer === undefined
+    ? layer
+    : { ...layer, Layer: layer.Layer.map((child) => inheriting(layer, child)) };
 }
 
 /**
@@ -90,7 +94,5 @@ function inheriting(parent: Layer, layer: Layer): Layer {
  * ```
  */
 export function resolveLayer(layer: Layer): Layer {
-  return layer.Layer === undefined
-    ? layer
-    : { ...layer, Layer: layer.Layer.map((child) => inheriting(layer, child)) };
+  return resolveAnyLayer(layer);
 }

@@ -4,8 +4,10 @@ import {
   findOperation,
   type Operation,
   type OperationName,
+  parseAnyCapabilities,
   parseCapabilities,
 } from "../src/index.js";
+import { oldCapabilitiesXml } from "./helpers/old-capabilities-xml.js";
 import { xmldomAdapter } from "./helpers/xmldom-adapter.js";
 
 const operation = (name: string, prefix = ""): string =>
@@ -46,5 +48,34 @@ describe("findOperation", () => {
     expectTypeOf<OperationName>().toEqualTypeOf<
       "GetCapabilities" | "GetMap" | "GetFeatureInfo" | "GetLegendGraphic" | "DescribeLayer"
     >();
+  });
+});
+
+/** The operation in a document of any version. */
+const find = (text: string, name: OperationName): Operation | undefined =>
+  findOperation(parseAnyCapabilities(text, xmldomAdapter).capabilities, name);
+
+describe("findOperation in WMS 1.1.1", () => {
+  const xml = oldCapabilitiesXml("");
+
+  it("gives the URL for GET, wherever it is, and the formats", () => {
+    const expected = { url: "http://example.com/wms?", formats: ["image/png", "image/gif"] };
+    expect(find(xml, "GetMap")).toEqual(expected);
+    const post = /<Post>.*?<\/Post>/gs;
+    const swapped = xml.replaceAll(/<HTTP>/g, `<HTTP>${post.exec(xml)?.[0] ?? ""}`);
+    expect(find(swapped, "GetMap")).toEqual(expected);
+  });
+
+  it("finds the operations of SLD", () => {
+    const legend = operation("GetLegendGraphic");
+    expect(find(xml.replace("</Request>", `${legend}</Request>`), "GetLegendGraphic")).toEqual({
+      url: "https://example.com/GetLegendGraphic?",
+      formats: ["text/GetLegendGraphic", "b"],
+    });
+  });
+
+  it("gives nothing without the operation, or with a URL for POST only", () => {
+    expect(find(xml, "GetFeatureInfo")).toBeUndefined();
+    expect(find(xml.replaceAll(/<Get>.*?<\/Get>/gs, ""), "GetMap")).toBeUndefined();
   });
 });
