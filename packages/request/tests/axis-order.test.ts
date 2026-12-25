@@ -29,16 +29,50 @@ describe("axisOrderOf", () => {
     ["EPSG:2180", "north-east"],
     ["EPSG:31467", "north-east"],
     ["EPSG:2193", "north-east"],
+    // Less common: Japan, New Zealand, Alaska, and one of the newest.
+    ["EPSG:2443", "north-east"],
+    ["EPSG:27200", "east-north"],
+    ["EPSG:3338", "east-north"],
+    ["EPSG:23084", "north-east"],
+    // Polar, with x first though both axes point south.
+    ["EPSG:3408", "east-north"],
+    // Longitude and latitude in this order, for France.
+    ["EPSG:7084", "east-north"],
   ] as const)("knows that of %s", (crs, order) => {
     expect(axisOrderOf(crs)).toBe(order);
   });
 
-  it.each(["EPSG:2065", "EPSG:32661", "EPSG:32600", "EPSG:99999", "AUTO2:1", "CRS:88", "4326", ""])(
-    "does not guess that of %j",
-    (crs) => {
-      expect(axisOrderOf(crs)).toBeUndefined();
-    },
-  );
+  it.each([
+    // Axes to the south or the west.
+    "EPSG:2065",
+    "EPSG:5513",
+    "EPSG:2046",
+    "EPSG:2218",
+    // Polar, with y first: servers do not agree.
+    "EPSG:32661",
+    "EPSG:32761",
+    // Three axes, or only a height.
+    "EPSG:4978",
+    "EPSG:4979",
+    "EPSG:5773",
+    // Not in the dataset.
+    "EPSG:0",
+    "EPSG:1999",
+    "EPSG:32699",
+    "EPSG:99999",
+    "AUTO2:1",
+    "CRS:88",
+    "4326",
+    "",
+  ])("does not guess that of %j", (crs) => {
+    expect(axisOrderOf(crs)).toBeUndefined();
+  });
+
+  it("knows all the codes of the EPSG dataset for maps", () => {
+    const orders = Array.from({ length: 100_000 }, (_, code) => axisOrderOf(`EPSG:${code}`));
+    expect(orders.filter((order) => order === "east-north")).toHaveLength(4205);
+    expect(orders.filter((order) => order === "north-east")).toHaveLength(3691);
+  });
 
   it("is one of two, or not known", () => {
     expectTypeOf(axisOrderOf).returns.toEqualTypeOf<AxisOrder | undefined>();

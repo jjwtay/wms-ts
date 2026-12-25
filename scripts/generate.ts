@@ -1,6 +1,7 @@
 /**
  * Generates the types of each kind of WMS document from its schema, and its
- * parser from those types.
+ * parser from those types. Also the axis order of the EPSG codes, from the files
+ * of PROJ.
  *
  * Run `npm run generate` after changing a schema or updating `@xmlez/*`. With
  * `--check` (`npm run generate:check`) nothing is written, and the exit code is
@@ -10,6 +11,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { AXIS_ORDER_MODULE, generateAxisOrderModule } from "./generate/axis-order-module.ts";
 import { emit } from "./generate/output.ts";
 import { generateParserModule } from "./generate/parser-module.ts";
 import { TARGETS } from "./generate/targets.ts";
@@ -35,6 +37,8 @@ for (const target of TARGETS) {
     await update(target.parser, generateParserModule(target, root));
   }
 }
+
+await update(AXIS_ORDER_MODULE, await generateAxisOrderModule(root));
 
 if (check && stale.length > 0) {
   console.error("Run `npm run generate` to update the generated modules.");
