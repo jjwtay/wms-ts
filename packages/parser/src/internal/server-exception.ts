@@ -11,9 +11,9 @@ function textOf({ ServiceException = [] }: ServiceExceptionReport): string {
 }
 
 /**
- * Is thrown when a server answers a request for its capabilities with a service
- * exception. The `reason` has what the server says. It is an `XmlDataError` of
- * `@xmlez/adapter`, as any document is that is not capabilities.
+ * Is thrown when a server answers a request for its capabilities, or DescribeLayer, with
+ * a service exception. The `reason` has what the server says. It is an `XmlDataError` of
+ * `@xmlez/adapter`, as any other document is that was not asked for.
  */
 export class ServerExceptionError extends XmlDataError {
   override readonly name = "ServerExceptionError";

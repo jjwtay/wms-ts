@@ -1,13 +1,11 @@
 import type { WMSCapabilities } from "@wms-ts/wms130";
-import { getTagName, type XmlAdapter } from "@xmlez/adapter";
+import type { XmlAdapter } from "@xmlez/adapter";
 
 import { parseWMSCapabilities } from "../generated/capabilities.xml.js";
 import type { ParseOptions } from "../types.js";
-import { checkVersion } from "./check-version.js";
-import { parseException } from "./parse-exception.js";
 import { parsedAdapter } from "./parsed-adapter.js";
 import { readOptions } from "./read-options.js";
-import { ServerExceptionError } from "./server-exception.js";
+import { refuseException } from "./refuse-exception.js";
 
 /**
  * Parses the capabilities of a WMS 1.3.0 server, which it gives in response to
@@ -42,10 +40,6 @@ export function parseCapabilities(
   options?: ParseOptions,
 ): WMSCapabilities {
   const document = adapter.parse(xml);
-  const parsed = parsedAdapter(adapter, document);
-  checkVersion(document);
-  if (getTagName(document[0]).replace(/^.*:/, "") === "ServiceExceptionReport") {
-    throw new ServerExceptionError(parseException(xml, parsed));
-  }
-  return parseWMSCapabilities(xml, parsed, readOptions(options));
+  refuseException(document, adapter);
+  return parseWMSCapabilities(xml, parsedAdapter(adapter, document), readOptions(options));
 }

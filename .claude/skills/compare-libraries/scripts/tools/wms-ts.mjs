@@ -5,8 +5,14 @@ const edges = ({ minx, miny, maxx, maxy }) => [minx, miny, maxx, maxy];
 export async function loadOurs() {
   const { featuresOf } = await import("@gml-ts/parser");
   const { toGeoJson } = await import("@gml-ts/geojson");
-  const { buildCapabilities, findOperation, parseCapabilities, parseException, resolveLayer } =
-    await import("@wms-ts/parser");
+  const {
+    buildCapabilities,
+    findOperation,
+    parseCapabilities,
+    parseException,
+    parseLayerDescriptions,
+    resolveLayer,
+  } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
   const { fastXmlParserAdapter: adapter } = await import("@xmlez/adapter-fast-xml-parser");
@@ -54,6 +60,10 @@ export async function loadOurs() {
     getFeatureInfo: ({ base, ...options }) => request.getFeatureInfoUrl(base, options),
     getLegend: ({ base, ...options }) => request.getLegendGraphicUrl(base, options),
     describeLayer: ({ base, ...options }) => request.describeLayerUrl(base, options),
+    description(xml) {
+      const [first] = parseLayerDescriptions(xml, adapter);
+      return { type: first?.service, url: first?.url };
+    },
     featureInfo(xml) {
       const document = parseFeatureInfo(xml, adapter);
       const { features } = toGeoJson(document, { reproject: false });
