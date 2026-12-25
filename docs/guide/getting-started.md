@@ -70,5 +70,22 @@ requests.
 [`parseFeatureInfo`](/packages/feature-info) reads the answer into features, when it is
 GML or the XML of ArcGIS Server.
 
+## Find the data of a layer
+
+Where the server has DescribeLayer, it says at which WFS or WCS the data is:
+
+```ts
+import { findOperation, parseLayerDescriptions } from "@wms-ts/parser";
+import { describeLayerUrl } from "@wms-ts/request";
+
+const describe = findOperation(capabilities, "DescribeLayer");
+if (describe !== undefined) {
+  const answer = await fetch(describeLayerUrl(describe.url, { layers: ["roads"] }));
+  for (const found of parseLayerDescriptions(await answer.text(), domParserAdapter)) {
+    console.log(found.service, found.url, found.typeNames);
+  }
+}
+```
+
 See [`@wms-ts/parser`](/packages/parser) for exceptions, older versions, and what
 happens with content that cannot be read.

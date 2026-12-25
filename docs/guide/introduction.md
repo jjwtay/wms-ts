@@ -6,12 +6,12 @@ itself.
 
 The packages are on npm:
 
-| Package                                          | What it is                                                | Status |
-| ------------------------------------------------ | --------------------------------------------------------- | ------ |
-| [`@wms-ts/wms130`](/packages/wms130)             | Types for capabilities and service exceptions             | Ready  |
-| [`@wms-ts/parser`](/packages/parser)             | Parses and builds capabilities, parses service exceptions | Ready  |
-| [`@wms-ts/request`](/packages/request)           | Builds the URLs of requests                               | Ready  |
-| [`@wms-ts/feature-info`](/packages/feature-info) | Reads the responses to GetFeatureInfo                     | Ready  |
+| Package                                          | What it is                                                                     | Status |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ | ------ |
+| [`@wms-ts/wms130`](/packages/wms130)             | Types for capabilities and service exceptions                                  | Ready  |
+| [`@wms-ts/parser`](/packages/parser)             | Parses and builds capabilities, parses exceptions and answers to DescribeLayer | Ready  |
+| [`@wms-ts/request`](/packages/request)           | Builds the URLs of requests                                                    | Ready  |
+| [`@wms-ts/feature-info`](/packages/feature-info) | Reads the responses to GetFeatureInfo                                          | Ready  |
 
 The milestones, and what may come next, are in the
 [plan](https://github.com/jjwtay/wms-ts/blob/main/PLAN.md).

@@ -5,7 +5,7 @@
 This repository houses the `@wms-ts` packages: typed documents and requests for the OGC Web Map Service (WMS) 1.3.0. The types and the core of the parser are generated from the OGC XML Schemas; a thin hand-written layer covers what a schema cannot say. It is the layer that a WMS client is built on, not a client: nothing here fetches. Every package lives under `packages/*`.
 
 - **`@wms-ts/wms130`** (`packages/wms130`): types for capabilities and service exceptions. Generated, types only.
-- **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions, and resolves what a layer inherits. Generated core, hand-written API.
+- **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions and answers to DescribeLayer, and resolves what a layer inherits. Generated core, hand-written API.
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
@@ -78,12 +78,13 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 ## WMS Conventions
 
-- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. Capabilities of one of them get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them.
+- **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. Capabilities of one of them get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them. So is the DescribeLayer document of 1.1.1, which GeoServer gives for every version.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
 - **Never Guess the Axis Order:** WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the common codes, and require an explicit `axisOrder` for any other CRS.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
 - **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.
+- **DescribeLayer Is Read by Hand:** Its schema brings in all of SLD, so `parseLayerDescriptions` has no generated parser. Keep its reports and errors like those of the generated ones.
 - **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML.
 - **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-fast-xml-parser`.
 - **Fixtures:** Add a document of a real server or of another project, unmodified, only when its license allows redistribution, with that license beside it. Otherwise write one.

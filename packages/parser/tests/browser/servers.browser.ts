@@ -10,8 +10,10 @@ import {
   buildCapabilities,
   parseCapabilities,
   parseException,
+  parseLayerDescriptions,
   UnsupportedVersionError,
 } from "../../src/index.js";
+import { coverage, OLD, SLD } from "../helpers/layer-descriptions-xml.js";
 import { xmldomAdapter } from "../helpers/xmldom-adapter.js";
 
 const FIXTURES = import.meta.glob<string>("../fixtures/**/*.xml", {
@@ -42,5 +44,11 @@ describe("in a browser", () => {
     ]);
     const old = `<!DOCTYPE WMT_MS_Capabilities SYSTEM "http://example.com/a.dtd"><WMT_MS_Capabilities version="1.1.1"/>`;
     expect(() => parseCapabilities(old, domParserAdapter)).toThrow(UnsupportedVersionError);
+  });
+
+  it.each([SLD, OLD, coverage("CoverageTypeName")])("an answer to DescribeLayer is read", (xml) => {
+    const descriptions = parseLayerDescriptions(xml, domParserAdapter, { errors: "throw" });
+    expect(descriptions).toEqual(parseLayerDescriptions(xml, xmldomAdapter));
+    expect(descriptions[0]?.url).toMatch(/^https:/);
   });
 });

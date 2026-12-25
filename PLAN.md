@@ -71,15 +71,15 @@ One repo with the same layout as `gpx-ts`, and four packages for the first relea
 
 Styling comes after the first release, as three packages that cover every remaining OGC schema tied to WMS 1.3.0.
 
-| Package          | Job                                                                       | Schemas                                                                                         |
-| ---------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@wms-ts/sld110` | Types for SLD 1.1.0                                                       | `StyledLayerDescriptor`, `GetMap`, `DescribeLayer`, and SE 1.1.0 (`FeatureStyle`, `Symbolizer`) |
-| `@wms-ts/sld100` | Types for SLD 1.0.0                                                       | `StyledLayerDescriptor`                                                                         |
-| `@wms-ts/sld`    | Parses and builds styles, GetMap sent as XML, and DescribeLayer responses | All of the above                                                                                |
+| Package          | Job                                              | Schemas                                                                                         |
+| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `@wms-ts/sld110` | Types for SLD 1.1.0                              | `StyledLayerDescriptor`, `GetMap`, `DescribeLayer`, and SE 1.1.0 (`FeatureStyle`, `Symbolizer`) |
+| `@wms-ts/sld100` | Types for SLD 1.0.0                              | `StyledLayerDescriptor`                                                                         |
+| `@wms-ts/sld`    | Parses and builds styles, and GetMap sent as XML | All of the above                                                                                |
 
 - **Separate from the core:** the SLD 1.1.0 parser is about 3.7 MB of source, because it pulls in GML and Filter. The capabilities parser is about 112 KB. Apps that only need capabilities should not install both.
 - **Not split further:** the SLD 1.1.0 files include one another, and styles contain SE elements directly. One package per XSD would repeat the same types.
-- **DescribeLayer:** its response is small, but its schema brings in all of SLD. Add a small hand-written reader to the core only if someone needs it.
+- **DescribeLayer:** its response is small, but its schema brings in all of SLD. `parseLayerDescriptions` of `@wms-ts/parser` is a small hand-written reader of it, which also reads the document of WMS 1.1.1.
 - **Reading works:** with the published xmlez 0.14.0, all 14 OGC example files for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 parse with nothing dropped.
 - **Writing `Categorize` needs hand-written code:** the schema alternates `Threshold` and `Value`, but the generated types hold two separate lists. The builder writes all values and then all thresholds, which is invalid SE. `@wms-ts/sld` must interleave them again. The other 13 examples keep their element order.
 - **Vendor options:** GeoServer’s `VendorOption` is not in the OGC schemas, so it is dropped with a report. Decide whether to keep it.

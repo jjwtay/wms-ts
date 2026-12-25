@@ -1,7 +1,7 @@
 /** Shared public types of @wms-ts/parser. */
 import type { XmlReadReport } from "@xmlez/adapter";
 
-/** The options of {@link parseCapabilities} and {@link parseException}. */
+/** The options of {@link parseCapabilities}, {@link parseException} and {@link parseLayerDescriptions}. */
 export interface ParseOptions {
   /**
    * What happens with content that does not fit the types. `"report"` leaves it
@@ -49,4 +49,19 @@ export interface Operation {
   readonly url: string;
   /** The formats that the server answers with, in its order. */
   readonly formats: readonly string[];
+}
+
+/** Where the data of a layer is; see {@link parseLayerDescriptions}. */
+export interface LayerDescription {
+  /** The name of the layer. Only the answer of WMS 1.1.1 has it, which GeoServer gives. */
+  readonly name?: string;
+  /** The kind of the service: `"wfs"` for features, `"wcs"` for coverages. */
+  readonly service?: "wfs" | "wcs";
+  /** The URL of the service. A server that has none for its data leaves it out. */
+  readonly url?: string;
+  /**
+   * The names of the feature types or coverages, as written: `"topp:states"`. There are
+   * none for a layer without data of its own.
+   */
+  readonly typeNames: readonly string[];
 }

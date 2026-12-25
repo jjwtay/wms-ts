@@ -1,7 +1,7 @@
 # @wms-ts/parser
 
-Parses and builds the capabilities of WMS 1.3.0, parses service exceptions, and
-resolves what a layer inherits. The results are typed by
+Parses and builds the capabilities of WMS 1.3.0, parses service exceptions and
+the answers to DescribeLayer, and resolves what a layer inherits. The results are typed by
 [`@wms-ts/wms130`](../wms130).
 
 ```sh
@@ -50,6 +50,29 @@ gives the same tree with what each layer inherits, by the rules of the standard:
 - `EX_GeographicBoundingBox`, `Attribution`, the scale denominators and attributes
   such as `queryable` are inherited unless the layer has its own.
 - The rest, such as `Name` and `Abstract`, is not inherited.
+
+## Where the data of a layer is
+
+A server with SLD can say at which WFS or WCS the data of its layers is. Ask with
+`describeLayerUrl` of [`@wms-ts/request`](../request), and read the answer with
+`parseLayerDescriptions`:
+
+```ts
+import { parseLayerDescriptions } from "@wms-ts/parser";
+
+const [first] = parseLayerDescriptions(xml, domParserAdapter);
+first?.service; // "wfs" for features, "wcs" for coverages
+first?.url; // "https://example.com/wfs?"
+first?.typeNames; // ["topp:states"]
+```
+
+- `url` and `service` are left out when the server does not give them. MapServer has no
+  `url` for a layer that is not in its WFS or WCS.
+- `name`, that of the layer, is only in the document of WMS 1.1.1, which GeoServer gives
+  for every version. Without it, ask for one layer at a time to know which is which.
+- The prefix of a type name stays as it is written: ask the WFS for its namespace.
+
+A service exception throws a `ServerExceptionError`, as below.
 
 ## What cannot be read
 

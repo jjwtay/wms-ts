@@ -28,6 +28,9 @@ const url = getMapUrl("https://example.com/wms", {
 | `getLegendGraphicUrl` | The legend of a layer, where the server has SLD       |
 | `describeLayerUrl`    | The feature types of layers, where the server has SLD |
 
+The answer to `describeLayerUrl` is read by `parseLayerDescriptions` of
+[`@wms-ts/parser`](../parser).
+
 ## The base URL
 
 Take the URL of the operation from the capabilities, with `findOperation` of
