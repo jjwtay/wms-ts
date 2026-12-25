@@ -2,6 +2,7 @@ import type { BaseUrl, GetFeatureInfoOptions } from "../types.js";
 import { notEmpty, whole } from "./checks.js";
 import { mapQuery } from "./map-query.js";
 import { encoded, list, requestUrl } from "./url.js";
+import { isOld } from "./versions.js";
 
 /**
  * The URL that asks what is at a pixel of a map. Give it the options of the map
@@ -28,12 +29,13 @@ import { encoded, list, requestUrl } from "./url.js";
  */
 export function getFeatureInfoUrl(base: BaseUrl, options: GetFeatureInfoOptions): string {
   const { queryLayers = options.layers, infoFormat, i, j, featureCount } = options;
+  const [x, y] = isOld(options) ? ["X", "Y"] : ["I", "J"];
   const query = {
     ...mapQuery(options),
     QUERY_LAYERS: list(notEmpty("queryLayers", queryLayers)),
     INFO_FORMAT: encoded(infoFormat),
-    I: encoded(whole("i", Math.floor(i), 0, options.width - 1)),
-    J: encoded(whole("j", Math.floor(j), 0, options.height - 1)),
+    [x]: encoded(whole("i", Math.floor(i), 0, options.width - 1)),
+    [y]: encoded(whole("j", Math.floor(j), 0, options.height - 1)),
     FEATURE_COUNT:
       featureCount === undefined ? undefined : encoded(whole("featureCount", featureCount, 1)),
   };

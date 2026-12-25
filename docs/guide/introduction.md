@@ -1,6 +1,6 @@
 # Introduction
 
-wms-ts is a set of TypeScript packages for the OGC Web Map Service (WMS) 1.3.0.
+wms-ts is a set of TypeScript packages for the OGC Web Map Service (WMS) 1.3.0, 1.1.1 and 1.1.0.
 It is the typed layer that a WMS client is built on, and does not fetch anything
 itself.
 
@@ -25,8 +25,8 @@ the parsers from the types with
 
 ## Older versions
 
-Everything here is for WMS 1.3.0. Of versions 1.1.1 and 1.1.0, `@wms-ts/parser` reads and
-writes the capabilities, with `parseAnyCapabilities` and `buildAnyCapabilities`. There are
-no requests for them yet. Version 1.0.0 is not supported.
+WMS 1.3.0 comes first, and is what the functions read and write by default. For a server
+that does not have it, versions 1.1.1 and 1.1.0 work too, from the capabilities to the map:
+see [Older versions](/packages/parser#older-versions) of `@wms-ts/parser`. Version 1.0.0 is not supported.
 
 Next: [Getting started](/guide/getting-started).

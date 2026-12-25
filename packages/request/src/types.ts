@@ -24,8 +24,19 @@ export type DimensionValue = string | number | Date | DimensionInterval;
 /** The URL of a server or an operation: a string, or a `URL` object. It can be relative. */
 export type BaseUrl = string | { readonly href: string };
 
+/** A version of WMS that a request can have: those that `@wms-ts/parser` reads. */
+export type WmsVersion = "1.1.0" | "1.1.1" | "1.3.0";
+
 /** What every request can have. */
 export interface RequestOptions {
+  /**
+   * The version of WMS. Ask for an older one only when the server does not have 1.3.0:
+   * pass the `version` that `parseAnyCapabilities` of `@wms-ts/parser` gives. The other
+   * options are the same for every version.
+   *
+   * @defaultValue `"1.3.0"`
+   */
+  readonly version?: WmsVersion;
   /**
    * Parameters that WMS does not have, such as `map` or `CQL_FILTER`. One with
    * the name of a parameter of the request, whatever its case, is written in its
@@ -68,7 +79,8 @@ export interface GetMapOptions extends RequestOptions {
   /** The box to draw, as `[west, south, east, north]` for every `crs`. */
   readonly bbox: BoundingBox;
   /**
-   * The order of the axes of `crs`, in which `bbox` is written.
+   * The order of the axes of `crs`, in which `bbox` is written. Versions 1.1.1 and
+   * 1.1.0 have x first for every `crs`, and do not use it.
    *
    * @defaultValue That of {@link axisOrderOf}. When it does not know `crs`, an
    * {@link UnknownAxisOrderError} is thrown.
@@ -94,7 +106,8 @@ export interface GetMapOptions extends RequestOptions {
   readonly bgcolor?: string;
   /**
    * How the server reports an exception: `XML`, `INIMAGE`, `BLANK`, or another
-   * format that its capabilities list.
+   * format that its capabilities list. These three are written with the names that they
+   * have in the version of the request.
    *
    * @defaultValue None: the server takes `XML`.
    */

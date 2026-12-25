@@ -4,7 +4,8 @@ import { requestUrl } from "./url.js";
 
 /**
  * The URL of a map. The box is `[west, south, east, north]` for every coordinate
- * reference system; it is written in the axis order that the system has.
+ * reference system; it is written in the axis order that the system has in the version
+ * of the request.
  *
  * @param base - The URL of the operation, as the capabilities have it. Parameters in
  * it are kept, unless the request has them too.
