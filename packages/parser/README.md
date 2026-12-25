@@ -23,10 +23,22 @@ const root = Capability.Layer && resolveLayer(Capability.Layer);
 
 - **In a web page**, use `domParserAdapter` of `@xmlez/adapter-domparser`. It uses
   the XML parser of the browser.
-- **In Node.js**, use `fastXmlParserAdapter` of `@xmlez/adapter-fast-xml-parser`. It does
+- **In Node.js 22 or later**, use `saxAdapter` of `@xmlez/adapter-sax`. It is the fastest:
+  large capabilities are read in about half the time. It also works in a web worker, which
+  has no `DOMParser`.
+- **In Node.js 20**, use `fastXmlParserAdapter` of `@xmlez/adapter-fast-xml-parser`. It does
   not load in a browser without [an override](https://github.com/jjwtay/xmlez/issues/29).
 
-They give the same documents.
+They give the same capabilities for the documents of the servers that we test with. For XML
+that is not well-formed they differ: `saxAdapter` throws for a `&nbsp;` that is not declared,
+a `<` in an attribute or a `]]>` in text, which `fastXmlParserAdapter` reads. The
+[README of `@xmlez/adapter-sax`](https://github.com/jjwtay/xmlez/tree/main/packages/adapter-sax#readme)
+lists the differences.
+
+The adapters throw the `XmlParseError` of `@xmlez/adapter` for text that is not XML. Use an
+adapter of version 0.17 or later. If you stay on an older version than the newest, install
+`@xmlez/adapter` in the same version too. Otherwise there can be two copies of it, and
+`error instanceof XmlParseError` is `false`.
 
 ## Where to send a request
 

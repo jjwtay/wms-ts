@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 
 import type { XmlReadReport } from "@xmlez/adapter";
-import { fastXmlParserAdapter } from "@xmlez/adapter-fast-xml-parser";
 import { describe, expect, it } from "vitest";
 
 import { buildCapabilities, parseCapabilities } from "../src/index.js";
@@ -48,7 +47,8 @@ describe.each(ADAPTERS)("capabilities read with %s", (_name, adapter) => {
 
 it.each(SERVERS)("the adapters give the same capabilities of %s", (_server, file) => {
   const xml = fixture(file);
-  expect(parseCapabilities(xml, xmldomAdapter)).toEqual(
-    parseCapabilities(xml, fastXmlParserAdapter),
-  );
+  const expected = parseCapabilities(xml, xmldomAdapter);
+  for (const [name, adapter] of ADAPTERS) {
+    expect(parseCapabilities(xml, adapter), name).toEqual(expected);
+  }
 });

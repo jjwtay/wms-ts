@@ -4,6 +4,7 @@
  * other tests use is not the one of a browser.
  */
 import { domParserAdapter } from "@xmlez/adapter-domparser";
+import { saxAdapter } from "@xmlez/adapter-sax";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -36,6 +37,11 @@ describe("in a browser", () => {
       expect(parseCapabilities(built, domParserAdapter, { errors: "throw" })).toEqual(capabilities);
     },
   );
+
+  it.each(Object.entries(FIXTURES))("%s is read the same with sax", (_file, xml) => {
+    const capabilities = parseCapabilities(xml, saxAdapter, { errors: "throw" });
+    expect(capabilities).toEqual(parseCapabilities(xml, domParserAdapter));
+  });
 
   it("an exception is read, and an older version refused", () => {
     const xml = `<ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc"><ServiceException code="a">b</ServiceException></ServiceExceptionReport>`;
