@@ -36,7 +36,7 @@ a `<` in an attribute or a `]]>` in text, which `fastXmlParserAdapter` reads. Th
 lists the differences.
 
 The adapters throw the `XmlParseError` of `@xmlez/adapter` for text that is not XML. Use an
-adapter of version 0.17 or later. If you stay on an older version than the newest, install
+adapter of version 0.18 or later. If you stay on an older version than the newest, install
 `@xmlez/adapter` in the same version too. Otherwise there can be two copies of it, and
 `error instanceof XmlParseError` is `false`.
 

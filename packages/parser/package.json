@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@wms-ts/wms130": "0.9.0",
-    "@xmlez/adapter": ">=0.17.0 <1.0.0"
+    "@xmlez/adapter": ">=0.18.0 <1.0.0"
   },
   "engines": {
     "node": ">=20"
