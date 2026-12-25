@@ -16,8 +16,15 @@ export async function loadOurs() {
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
   const { fastXmlParserAdapter: adapter } = await import("@xmlez/adapter-fast-xml-parser");
-  const map = ({ base, version, ...options }) =>
-    version === undefined ? request.getMapUrl(base, options) : undefined;
+  const map = ({ base, version, ...options }) => {
+    if (version !== undefined) {
+      return undefined;
+    }
+    // It throws for a system that it does not know, and then the caller has to say the order.
+    return request.axisOrderOf(options.crs) === undefined
+      ? "by hand"
+      : request.getMapUrl(base, options);
+  };
   return {
     capabilities(xml) {
       const document = parseCapabilities(xml, adapter);

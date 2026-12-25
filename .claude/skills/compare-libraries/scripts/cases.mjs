@@ -184,6 +184,7 @@ export const CASES = {
     "box in EPSG:4258": boxOf("EPSG:4258", "2,1,4,3"),
     "box in EPSG:3035": boxOf("EPSG:3035", "2,1,4,3"),
     "box in EPSG:31467": boxOf("EPSG:31467", "2,1,4,3"),
+    "box in EPSG:2443, of Japan": boxOf("EPSG:2443", "2,1,4,3"),
     "box in EPSG:25832": boxOf("EPSG:25832", "1,2,3,4"),
     "a time": {
       ask: url("getMap", { ...MAP, time: "2024-01-01T00:00:00.000Z" }, ["TIME"]),

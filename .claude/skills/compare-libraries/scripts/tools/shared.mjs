@@ -10,7 +10,7 @@ export const intervalOf = (values) =>
 export const timeOf = (value) => (value === undefined ? undefined : Date.parse(value));
 /** Whether the caller of a library that writes a box as it is has to give latitude or north first. */
 export const isNorthFirst = (crs) =>
-  ["EPSG:4326", "EPSG:4258", "EPSG:3035", "EPSG:31467"].includes(crs);
+  ["EPSG:4326", "EPSG:4258", "EPSG:3035", "EPSG:31467", "EPSG:2443"].includes(crs);
 
 /** A feature of GeoJSON, without the boxes and names that some libraries add to its properties. */
 export function rowOf({ properties, geometry }) {

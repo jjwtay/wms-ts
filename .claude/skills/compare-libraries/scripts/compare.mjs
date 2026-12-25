@@ -77,7 +77,7 @@ function install() {
     "@xmlez/adapter-domparser",
     "@xmlez/adapter-fast-xml-parser",
   ];
-  const others = ["@xmldom/xmldom", "axios", "esbuild", "jsdom", "jsonix", "proj4", "w3c-schemas"];
+  const others = ["@xmldom/xmldom", "esbuild", "jsdom", "jsonix", "proj4", "w3c-schemas"];
   // The code of others: nothing of it may run while it is installed.
   const flags = ["--ignore-scripts", "--no-audit", "--no-fund", "--legacy-peer-deps"];
   npm([
