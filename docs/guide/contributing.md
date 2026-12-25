@@ -45,6 +45,11 @@ needs the network once after each `npm ci`. The SHA-256 of each is pinned in
 `scripts/generate/downloaded-schemas.ts`, and generation fails when the published
 file is another one.
 
+The axis order of each EPSG code is in `data/epsg/axis-orders.txt`. To take it from a
+newer release of [PROJ](https://proj.org), which has the EPSG dataset, run
+`npm run update:epsg -- <version>`, look at the difference, and run `npm run generate`. Then
+write the new versions in the README of `@wms-ts/request`.
+
 A warning of a schema stops the generation, unless it is in the `knownWarnings`
 of its target. There are none so far.
 

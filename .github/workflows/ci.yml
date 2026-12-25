@@ -26,11 +26,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # The schemas and EPSG tables that are downloaded. After `npm ci`, which empties node_modules.
+      # The schemas that are downloaded. After `npm ci`, which empties node_modules.
       - uses: actions/cache@v6
         with:
           path: node_modules/.cache/wms-ts-*
-          key: downloads-${{ hashFiles('scripts/generate/downloaded-schemas.ts', 'scripts/generate/axis-order-module.ts') }}
+          key: downloads-${{ hashFiles('scripts/generate/downloaded-schemas.ts') }}
       - run: npm run check
 
   browser:
