@@ -75,7 +75,7 @@ function install() {
     "@gml-ts/geojson",
     "@gml-ts/parser",
     "@xmlez/adapter-domparser",
-    "@xmlez/adapter-fast-xml-parser",
+    "@xmlez/adapter-sax",
   ];
   const others = ["@xmldom/xmldom", "esbuild", "jsdom", "jsonix", "proj4", "w3c-schemas"];
   // The code of others: nothing of it may run while it is installed.
