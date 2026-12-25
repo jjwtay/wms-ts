@@ -114,6 +114,16 @@ export interface TimeRange {
   readonly end: Date;
 }
 
+/** Times from `start` up to and including `end`; see {@link timesOf}. */
+export interface TimeInterval {
+  /** The first time. */
+  readonly start: Date;
+  /** The last time. */
+  readonly end: Date;
+  /** The time between two of them, as written: `P1D`, `PT5M`. A server can leave it out. */
+  readonly period?: string;
+}
+
 /** Where the data of a layer is; see {@link parseLayerDescriptions}. */
 export interface LayerDescription {
   /** The name of the layer. Only the answer of WMS 1.1.1 has it, which GeoServer gives. */

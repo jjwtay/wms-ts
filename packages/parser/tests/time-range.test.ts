@@ -1,7 +1,7 @@
 import type { Dimension } from "@wms-ts/wms130";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { type TimeRange, timeRangeOf } from "../src/index.js";
+import { type TimeInterval, type TimeRange, timeRangeOf, timesOf } from "../src/index.js";
 
 const dimension = (value: string, other: Partial<Dimension> = {}): Dimension => ({
   kind: "Dimension",
@@ -86,5 +86,52 @@ describe("timeRangeOf", () => {
   it("has types", () => {
     expectTypeOf(timeRangeOf).returns.toEqualTypeOf<TimeRange | undefined>();
     expectTypeOf<TimeRange>().toEqualTypeOf<{ readonly start: Date; readonly end: Date }>();
+  });
+});
+
+const date = (text: string): Date => new Date(text);
+const times = (value: string, other?: Partial<Dimension>) => timesOf(dimension(value, other));
+
+describe("timesOf", () => {
+  it("gives each time of a list, in its order", () => {
+    expect(times("\n 2024-01-02, 2024-01-01T12:00:00Z,\n2025,")).toEqual([
+      date("2024-01-02T00:00:00Z"),
+      date("2024-01-01T12:00:00Z"),
+      date("2025-01-01T00:00:00Z"),
+    ]);
+  });
+
+  it("gives an interval with its period as written, and does not list its times", () => {
+    expect(times("2024-01-01/2024-01-02/PT1H")).toStrictEqual([
+      { start: date("2024-01-01"), end: date("2024-01-02"), period: "PT1H" },
+    ]);
+    expect(times("2023, 2024-01-01 / 2024-01-02 / P1D ")).toStrictEqual([
+      date("2023-01-01"),
+      { start: date("2024-01-01"), end: date("2024-01-02"), period: "P1D" },
+    ]);
+  });
+
+  it.each(["2024-01-01/2024-01-02", "2024-01-01/2024-01-02/"])("has no period for %s", (value) => {
+    expect(times(value)).toStrictEqual([{ start: date("2024-01-01"), end: date("2024-01-02") }]);
+  });
+
+  it.each(["", " , ", "current", "2024-01-01,yesterday", "2024-01-01/current/P1D", "a/b/c/d"])(
+    "does not guess what %j is",
+    (value) => {
+      expect(times(value)).toBeUndefined();
+    },
+  );
+
+  it("is only for a dimension of time", () => {
+    expect(times("1000,2000", { name: "elevation", units: "EPSG:5030" })).toBeUndefined();
+  });
+
+  it("has types", () => {
+    expectTypeOf(timesOf).returns.toEqualTypeOf<readonly (Date | TimeInterval)[] | undefined>();
+    expectTypeOf<TimeInterval>().toEqualTypeOf<{
+      readonly start: Date;
+      readonly end: Date;
+      readonly period?: string;
+    }>();
   });
 });

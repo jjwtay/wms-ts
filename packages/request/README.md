@@ -47,7 +47,8 @@ latitude first for `EPSG:4326`, longitude first for `CRS:84`. Always give the bo
 `[west, south, east, north]`: it is written in the right order.
 
 `axisOrderOf(crs)` knows the systems of the WMS standard and the projected and
-geographic 2D systems of the EPSG dataset: 7,896 codes. For another, `getMapUrl` throws
+geographic 2D systems of the EPSG dataset: 7,896 codes. It also takes the names of OGC
+for them, such as `urn:ogc:def:crs:EPSG::4326`. For another, `getMapUrl` throws
 an `UnknownAxisOrderError`, since a server that gets the wrong order draws another
 place. That is so for the systems of others, such as Esri, for codes that are newer than
 this package, and for a few of EPSG where the order is not clear: those with an axis to
