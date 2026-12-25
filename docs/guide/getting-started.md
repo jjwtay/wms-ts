@@ -67,6 +67,10 @@ The box is `[west, south, east, north]` for every coordinate reference system. S
 [`@wms-ts/request`](/packages/request) for the axis order, times and the other
 requests.
 
+A layer with a dimension of time can be asked for one time or a range. `timeRangeOf` of
+[`@wms-ts/parser`](/packages/parser#the-times-of-a-layer) gives the first and the last one
+that it has.
+
 ## Ask what is at a pixel
 
 `getFeatureInfoUrl` takes the options of the map with the pixel, and
