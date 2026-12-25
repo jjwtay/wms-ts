@@ -18,10 +18,6 @@ export async function loadOurs() {
   const request = await import("@wms-ts/request");
   const { saxAdapter: adapter } = await import("@xmlez/adapter-sax");
   const map = ({ base, version, ...options }) => {
-    // Its types do not allow this version.
-    if (version === "1.0.0") {
-      return undefined;
-    }
     // It throws for a system that it does not know, and then the caller has to say the order.
     return version === undefined && request.axisOrderOf(options.crs) === undefined
       ? "by hand"
