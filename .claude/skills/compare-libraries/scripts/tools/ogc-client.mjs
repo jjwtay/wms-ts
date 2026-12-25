@@ -79,6 +79,10 @@ export async function loadOgcClient() {
       if (isNorthFirst(crs) && version === undefined) {
         return "by hand";
       }
+      // It has the version from the capabilities, and asks for 1.3.0 when it does not know it.
+      if (version === "1.0.0") {
+        return undefined;
+      }
       const { document130, OLD } = await import("../documents.mjs");
       const xml = version === "1.1.1" ? OLD : document130("");
       const endpoint = await endpointOf(

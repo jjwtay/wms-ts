@@ -38,6 +38,10 @@ export async function loadOpenLayers() {
   return {
     capabilities: (xml) => fromOpenLayers(new WMSCapabilities().read(xml)),
     getMap({ base, crs, bbox, width, height, ...options }) {
+      // The caller can give the parameters WMTVER and REQUEST of this version.
+      if (options.version === "1.0.0") {
+        return "by hand";
+      }
       const projection = get(crs);
       if (projection === null) {
         // It knows no others without proj4, and a definition that has the axes.

@@ -41,9 +41,15 @@ export function fromOpenLayers({ Capability }) {
       legends: legendsOf(
         layer.Style?.map(({ Name, LegendURL }) => [Name, LegendURL?.[0]?.OnlineResource]),
       ),
-      geographic: layer.EX_GeographicBoundingBox,
-      boxes: Object.fromEntries((layer.BoundingBox ?? []).map(({ crs, extent }) => [crs, extent])),
-      time: timeOf(layer.Dimension?.find(isTime)?.default),
+      // WMS 1.1.1 has its own elements, and the two libraries another form for the box.
+      geographic:
+        layer.EX_GeographicBoundingBox ??
+        layer.LatLonBoundingBox?.extent ??
+        layer.LatLonBoundingBox,
+      boxes: Object.fromEntries(
+        (layer.BoundingBox ?? []).map(({ crs, srs, extent }) => [crs ?? srs, extent]),
+      ),
+      time: timeOf(layer.Dimension?.find(isTime)?.default ?? layer.Extent?.default),
       queryable: layer.queryable,
       maxScale: layer.MaxScaleDenominator,
     })),

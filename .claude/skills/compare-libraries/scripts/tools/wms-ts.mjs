@@ -6,25 +6,26 @@ export async function loadOurs() {
   const { featuresOf } = await import("@gml-ts/parser");
   const { toGeoJson } = await import("@gml-ts/geojson");
   const {
-    buildCapabilities,
+    buildAnyCapabilities,
     findOperation,
-    parseCapabilities,
+    parseAnyCapabilities,
     parseException,
     parseLayerDescriptions,
-    resolveLayer,
+    rootLayerOf,
     timeRangeOf,
   } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
   const { saxAdapter: adapter } = await import("@xmlez/adapter-sax");
   const map = ({ base, version, ...options }) => {
-    if (version !== undefined) {
+    // Its types do not allow this version.
+    if (version === "1.0.0") {
       return undefined;
     }
     // It throws for a system that it does not know, and then the caller has to say the order.
-    return request.axisOrderOf(options.crs) === undefined
+    return version === undefined && request.axisOrderOf(options.crs) === undefined
       ? "by hand"
-      : request.getMapUrl(base, options);
+      : request.getMapUrl(base, { ...options, ...(version && { version }) });
   };
   const intervalOf = (dimension) => {
     const range = dimension && timeRangeOf(dimension);
@@ -32,11 +33,11 @@ export async function loadOurs() {
   };
   return {
     capabilities(xml) {
-      const document = parseCapabilities(xml, adapter);
-      const { Layer } = document.Capability;
-      const url = (name) => findOperation(document, name)?.url;
+      const result = parseAnyCapabilities(xml, adapter);
+      const root = rootLayerOf(result);
+      const url = (name) => findOperation(result.capabilities, name)?.url;
       return {
-        layers: flatten(Layer && [resolveLayer(Layer)], (layer) => layer.Layer).map((layer) => {
+        layers: flatten(root && [root], (layer) => layer.Layer).map((layer) => {
           const box = layer.EX_GeographicBoundingBox;
           return {
             name: layer.Name,
@@ -65,7 +66,7 @@ export async function loadOurs() {
           };
         }),
         urls: { GetMap: url("GetMap"), GetLegendGraphic: url("GetLegendGraphic") },
-        infoFormats: findOperation(document, "GetFeatureInfo")?.formats,
+        infoFormats: findOperation(result.capabilities, "GetFeatureInfo")?.formats,
       };
     },
     getCapabilities: ({ base }) => request.getCapabilitiesUrl(base),
@@ -84,6 +85,6 @@ export async function loadOurs() {
       return features.length === found ? features.map(rowOf) : `${features.length} of ${found}`;
     },
     exception: (xml) => JSON.stringify(parseException(xml, adapter)),
-    rewrite: (xml) => buildCapabilities(parseCapabilities(xml, adapter), adapter),
+    rewrite: (xml) => buildAnyCapabilities(parseAnyCapabilities(xml, adapter), adapter),
   };
 }

@@ -11,6 +11,7 @@ const info = (entry) =>
 
 const ENTRIES = {
   "capabilities: wms-ts": `${adapter} import { parseCapabilities, resolveLayer } from "@wms-ts/parser"; globalThis.f = (x) => resolveLayer(parseCapabilities(x, a).Capability.Layer);`,
+  "capabilities: wms-ts, every version": `${adapter} import { parseAnyCapabilities, rootLayerOf } from "@wms-ts/parser"; globalThis.f = (x) => rootLayerOf(parseAnyCapabilities(x, a));`,
   "capabilities: ol": `import C from "ol/format/WMSCapabilities.js"; globalThis.f = (x) => new C().read(x);`,
   "capabilities: loaders.gl": `import { WMSCapabilitiesLoader as L } from "@loaders.gl/ogc/wms/bundled"; globalThis.f = (x) => L.parseTextSync(x);`,
   "capabilities: wms-capabilities": `import C from "wms-capabilities"; globalThis.f = (x) => new C().parse(x);`,

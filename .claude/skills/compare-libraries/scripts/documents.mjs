@@ -38,6 +38,25 @@ export const INVALID = document130(
 
 export const OLD = `<?xml version="1.0"?><WMT_MS_Capabilities version="1.1.1"><Service><Name>OGC:WMS</Name><Title>Old</Title>${link("https://example.com/")}</Service><Capability><Request>${operation("GetCapabilities", ["application/vnd.ogc.wms_xml"])}${operation("GetMap", ["image/png"])}</Request><Exception><Format>application/vnd.ogc.se_xml</Format></Exception><Layer><Title>All</Title><SRS>EPSG:4326</SRS><Layer><Name>roads</Name><Title>Roads</Title></Layer></Layer></Capability></WMT_MS_Capabilities>`;
 
+const oldBox = (srs, ...edges) => box(srs, ...edges).replace("CRS=", "SRS=");
+
+/** The version 1.1.1 of `TREE`, with all codes in one `SRS`, and the `Post` of GetMap first. */
+export const OLD_TREE = OLD.replace(
+  /(<GetMap>.*?<HTTP>)/,
+  `$1<Post>${link("https://example.com/post")}</Post>`,
+).replace(
+  /<Layer>.*<\/Layer>/,
+  `<Layer queryable="1"><Title>All</Title><SRS>EPSG:3857 EPSG:4326</SRS><LatLonBoundingBox minx="5" miny="47" maxx="15" maxy="55"/>${oldBox("EPSG:4326", 5, 47, 15, 55)}<Dimension name="time" units="ISO8601"/><Extent name="time" default="2024-01-02T00:00:00Z">2024-01-01T00:00:00Z/2024-01-02T00:00:00Z/PT1H</Extent>` +
+    `<Layer><Name>child</Name><Title>Child</Title></Layer>` +
+    `<Layer queryable="0"><Name>own</Name><Title>Own</Title><SRS>EPSG:25832</SRS><LatLonBoundingBox minx="6" miny="48" maxx="7" maxy="49"/><Extent name="time" default="2020-01-01T00:00:00Z">2020-01-01T00:00:00Z</Extent></Layer></Layer>`,
+);
+
+const oldestOperation = (name, formats) =>
+  `<${name}><Format>${formats}</Format><DCPType><HTTP><Get onlineResource="https://example.com/wms?map=a&amp;op=${name}&amp;"/></HTTP></DCPType></${name}>`;
+
+/** WMS 1.0.0, which has other names for the operations, and the formats as elements. */
+export const OLDEST = `<?xml version="1.0"?><WMT_MS_Capabilities version="1.0.0"><Service><Name>GetMap</Name><Title>Oldest</Title><OnlineResource>https://example.com/</OnlineResource></Service><Capability><Request>${oldestOperation("Map", "<PNG/><JPEG/>")}${oldestOperation("Capabilities", "<WMS_XML/>")}${oldestOperation("FeatureInfo", "<MIME/><GML.1/>")}</Request><Exception><Format><WMS_XML/></Format></Exception><Layer queryable="1"><Title>All</Title><SRS>EPSG:3857 EPSG:4326</SRS><LatLonBoundingBox minx="5" miny="47" maxx="15" maxy="55"/><Layer><Name>roads</Name><Title>Roads</Title></Layer></Layer></Capability></WMT_MS_Capabilities>`;
+
 export const EXCEPTION = `<?xml version="1.0"?><ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc"><ServiceException code="LayerNotDefined">No layer x</ServiceException></ServiceExceptionReport>`;
 export const EXCEPTION_WITHOUT_CODE = EXCEPTION.replace(' code="LayerNotDefined"', "");
 export const OLD_EXCEPTION = `<?xml version="1.0"?><ServiceExceptionReport version="1.1.1"><ServiceException code="LayerNotDefined">No layer x</ServiceException></ServiceExceptionReport>`;

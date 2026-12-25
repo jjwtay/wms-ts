@@ -12,7 +12,11 @@ import { TREE } from "./documents.mjs";
 import { LOADERS } from "./tools.mjs";
 
 const ELEMENT = 1;
-const FLAGS = new Set("queryable opaque noSubsets current nearestValue multipleValues".split(" "));
+const FLAGS = new Set(
+  "queryable opaque noSubsets current nearestValue multipleValues SupportSLD UserLayer UserStyle RemoteWFS".split(
+    " ",
+  ),
+);
 const meaningOf = (text, name) => {
   const value = text.trim();
   if (FLAGS.has(name)) {
