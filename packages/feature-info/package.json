@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/feature-info",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Reads WMS GetFeatureInfo responses, in GML and of MapServer and ArcGIS Server, into features.",
   "keywords": [
     "getfeatureinfo",
