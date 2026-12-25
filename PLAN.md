@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 6, styling, is next if it is still wanted. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is next, once `@xmlez/dtd` is released. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -12,7 +12,7 @@ Build `wms-ts`. Do not start a separate XSD library, because `@xmlez/xsd` and `@
 
 - **WMS: yes.** WMS 1.3.0 went through the xmlez generators with no warnings, and the generated parser read all seven sample documents tried. The value beyond the parser is in building requests and reading feature info, where existing libraries are thin.
 - **XSD: extend xmlez instead.** The one large missing piece is validating documents against a schema. That is a much bigger job than any library so far, and it already has competition.
-- **Scope rule: XSD-defined versions only.** That means WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out.
+- **Scope rule: XSD-defined versions only.** That means WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out. Milestone 7 changes this for 1.1.0 and 1.1.1: see [Older versions](#older-versions).
 
 ## What the existing libraries show
 
@@ -87,6 +87,34 @@ Styling comes after the first release, as three packages that cover every remain
 - **Naming:** the generated reader for the SLD GetMap is `parseGetMapElement`, so export a clearer name.
 - **Generator setting:** SLD 1.1.0 needs `kindPrefixes` set for `http://www.opengis.net/wfs`, because GML and WFS both define `FeatureCollection`.
 
+### Older versions
+
+Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwtay/xmlez/issues/77)) turns a DTD into an XML Schema, so the types and parsers of versions before 1.3.0 can be generated like the others.
+
+| Version | Package                     | Reason                                                                                                                                             |
+| ------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1   | `@wms-ts/wms111`            | The version that older servers have                                                                                                                |
+| 1.1.0   | The same `@wms-ts/wms111`   | The DTD of 1.1.1 only adds to that of 1.1.0: three operations, three attributes of `Dimension`, and more than one `SRS`                            |
+| 1.0.0   | `@wms-ts/wms100`, postponed | Another format, with elements such as `<PNG/>` for the image formats. Servers use elements that its DTD does not have. Only when somebody needs it |
+
+**Tried** with the converter of the pull request for `@xmlez/dtd`, on the examples of OGC and the answers of four public servers (ArcGIS, MapServer, and two others):
+
+- All five documents of 1.1.1 and all five of 1.1.0 are read by the parser of 1.1.1 with nothing dropped.
+- Of the five documents of 1.0.0, four have elements that are dropped with a report. In two, these are image formats.
+- The size of reading, minified with gzip and without the adapter: 6.9 KB for 1.3.0 alone, 9.5 KB with 1.1.1, and 12.7 KB with separate parsers for all four versions.
+
+**Design:**
+
+- **A new function finds the version,** with the working name `parseAnyCapabilities`. It gives `{ version, capabilities }`, where `version` narrows the type, as `parseKml` of `@kml-ts/parser` does. `parseCapabilities` stays as it is, for 1.3.0 only, so that no user has to change code or gets a larger bundle.
+- **The version is checked by hand.** The generated parsers do not check the `version` attribute, although the DTD fixes its value.
+- **Numbers and booleans.** A DTD only has text, so `queryable` would be `"0"` or `"1"`, and `"0"` counts as true in a condition. `scripts/generate/` changes the types in the converted schema, which is never edited by hand.
+- **One view of a layer.** A helper beside `resolveLayer` gives the same shape for all versions. The parsed documents stay faithful. It covers `SRS` and `CRS`, `LatLonBoundingBox` and `EX_GeographicBoundingBox`, `Extent` and `Dimension`, and `ScaleHint` and the scale denominators. The rules of inheritance have to be checked in the 1.1.1 standard, not taken from 1.3.0.
+- **Requests.** `@wms-ts/request` gets GetMap and GetFeatureInfo for 1.1.1, with `SRS` and `X`/`Y`. A box is always x before y there, so the axis table is not used.
+- **1.3.0 first.** The guides say to ask a server for 1.3.0, and to use 1.1.1 only when it does not have it.
+- **The DTDs have no copyright notice,** so they are downloaded and checked against pinned hashes, like the schemas of the W3C.
+
+**Limits:** a document may leave out `xmlns:xlink`, which the DTD supplies. Its links cannot be read then, and `domParserAdapter` rejects the document. All ten documents of 1.1.0 and 1.1.1 that were tried declare it.
+
 ### Later candidates
 
 WMTS is also XSD-defined, so it fits the scope rule.
@@ -129,6 +157,12 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
    - The app is the WMS demo of [MapEZ](https://github.com/jjwtay/MapEZ), used with the MapServer demo, swisstopo and a GeoServer of NOAA. It led to `findOperation`, `featureInfoFormat`, `ServerExceptionError`, positions of pointer events in `getFeatureInfoUrl`, and entry points of `@wms-ts/feature-info` for one version of GML.
 6. **Styling, if still wanted.** Add `@wms-ts/sld110`, `@wms-ts/sld100` and `@wms-ts/sld`. Nothing blocks this now, and it only depends on milestone 1.
    - Done when every OGC example for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 is written back with its elements in the original order, including `Categorize`.
+7. **WMS 1.1.1 and 1.1.0.** Waits for a release of `@xmlez/dtd`, and depends on none of the milestones that are open. The parts are released together, so that an old server works from its capabilities to its map:
+   1. `@wms-ts/wms111`, and the function of `@wms-ts/parser` that finds the version.
+   2. The view of a layer that is the same for all versions.
+   3. Requests for 1.1.1 in `@wms-ts/request`.
+   - Done when capabilities of 1.1.0 and 1.1.1 from GeoServer, MapServer and ArcGIS Server are read and written back, with a report of everything that is dropped, in Node.js and in a real browser; when a GetMap URL of 1.1.1 works against a live server; and when code that uses `parseCapabilities` has not changed and its bundle has not grown.
+   - It also changes the rule "XSD-Defined Versions Only" in `AGENTS.md`, and the sections "Only WMS 1.3.0" of the README and the introduction.
 
 ## Risks and open decisions
 
@@ -136,7 +170,7 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
 
 - **Browsers.** `adapter-fast-xml-parser` needs an override to load in browsers ([#29](https://github.com/jjwtay/xmlez/issues/29)). WMS code mostly runs there, so `adapter-domparser` is the documented default, and the tests run with it in a real browser.
 - **Dependency drift.** `@aixm-ts/geojson` still asks for `gml-ts` `^0.1.0`, which cannot match the current 0.4.0, so `aixm-ts` needs an update. `@wms-ts/feature-info` takes `@gml-ts/parser` as a peer dependency, so that an application has one copy.
-- **Servers without 1.3.0.** The XSD-only rule excludes any service that offers only 1.1.1. That is a deliberate limit, which the README states.
+- **Servers without 1.3.0.** The XSD-only rule excludes any service that offers only 1.1.1. That is a deliberate limit, which the README states. Milestone 7 removes it for servers with 1.1.1 or 1.1.0.
 - **Maintenance load.** This is the fifth library on xmlez. Its contributor rules require sign-off from all five on each issue, and each 0.x minor release needs a follow-up in every library.
 
 ### Open decisions
@@ -144,5 +178,7 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
 - [x] Does `wms-ts` join the xmlez sign-off group? Yes, since 0.1.0: for issues and for pull requests.
 - [ ] Is shared tooling extracted, now that there are five copies? Suggested: yes, starting with the files that are identical.
 - [ ] Is styling, milestone 6, still wanted?
+- [ ] Does anybody need WMS 1.0.0? Until then `@wms-ts/wms100` is postponed.
+- [ ] What is the function of milestone 7 that finds the version called?
 - [x] Which app proves the library in milestone 5? The WMS demo of MapEZ.
 - [x] Is the npm scope `@wms-ts` free? Yes, and the packages are published in it.
