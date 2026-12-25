@@ -12,6 +12,7 @@ export async function loadOurs() {
     parseException,
     parseLayerDescriptions,
     resolveLayer,
+    timeRangeOf,
   } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
@@ -24,6 +25,10 @@ export async function loadOurs() {
     return request.axisOrderOf(options.crs) === undefined
       ? "by hand"
       : request.getMapUrl(base, options);
+  };
+  const intervalOf = (dimension) => {
+    const range = dimension && timeRangeOf(dimension);
+    return range && [range.start.getTime(), range.end.getTime()];
   };
   return {
     capabilities(xml) {
@@ -54,6 +59,7 @@ export async function loadOurs() {
               (layer.BoundingBox ?? []).map((one) => [one.CRS, edges(one)]),
             ),
             time: timeOf(layer.Dimension?.find(isTime)?.default),
+            interval: intervalOf(layer.Dimension?.find(isTime)),
             queryable: layer.queryable,
             maxScale: layer.MaxScaleDenominator,
           };
