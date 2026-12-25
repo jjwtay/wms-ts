@@ -2,7 +2,7 @@ import type { ServiceExceptionReport } from "@wms-ts/wms130";
 import { XmlDataError } from "@xmlez/adapter";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { parseException, UnsupportedVersionError } from "../src/index.js";
+import { parseException } from "../src/index.js";
 import { ADAPTERS } from "./helpers/adapters.js";
 import { capabilitiesXml } from "./helpers/capabilities-xml.js";
 
@@ -46,12 +46,13 @@ describe.each(ADAPTERS)("parseException with %s", (_name, adapter) => {
     ]);
   });
 
-  it("says that the exceptions of WMS 1.0.0 are not supported", () => {
-    const xml = `<WMTException version="1.0.0">No such layer</WMTException>`;
-    expect(() => parseException(xml, adapter)).toThrow(UnsupportedVersionError);
-    expect(() => parseException(xml, adapter)).toThrow(
-      "WMS 1.0.0 is not supported, only WMS 1.3.0",
-    );
+  it("reads the one of WMS 1.0.0, which only has a text", () => {
+    const xml = `<WMTException version="1.0.0">\nNo layer <![CDATA[<x>]]>\n</WMTException>`;
+    expect(parseException(xml, adapter, { errors: "throw" })).toEqual({
+      kind: "ServiceExceptionReport",
+      version: "1.0.0",
+      ServiceException: [{ value: "No layer <x>" }],
+    });
   });
 
   it("throws on another document", () => {

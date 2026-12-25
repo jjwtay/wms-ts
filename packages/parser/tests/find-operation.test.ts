@@ -8,6 +8,7 @@ import {
   parseCapabilities,
 } from "../src/index.js";
 import { oldCapabilitiesXml } from "./helpers/old-capabilities-xml.js";
+import { oldestCapabilitiesXml } from "./helpers/oldest-capabilities-xml.js";
 import { xmldomAdapter } from "./helpers/xmldom-adapter.js";
 
 const operation = (name: string, prefix = ""): string =>
@@ -77,5 +78,40 @@ describe("findOperation in WMS 1.1.1", () => {
   it("gives nothing without the operation, or with a URL for POST only", () => {
     expect(find(xml, "GetFeatureInfo")).toBeUndefined();
     expect(find(xml.replaceAll(/<Get>.*?<\/Get>/gs, ""), "GetMap")).toBeUndefined();
+  });
+});
+
+describe("findOperation in WMS 1.0.0", () => {
+  const xml = oldestCapabilitiesXml("");
+  const url = "http://example.com/wms?";
+
+  it("gives the images as media types, which servers take, and other formats as written", () => {
+    expect(find(xml, "GetMap")).toEqual({
+      url,
+      formats: [
+        "SGI",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "image/png8",
+        "image/png24",
+        "image/png32",
+        "image/bmp",
+        "image/tiff",
+        "GeoTIFF",
+        "image/svg+xml",
+        "image/vnd.wap.wbmp",
+        "PPM",
+      ],
+    });
+    expect(find(xml, "GetCapabilities")).toEqual({ url, formats: ["WMS_XML"] });
+  });
+
+  it("gives a format once, also when the server repeats it", () => {
+    expect(find(xml, "GetFeatureInfo")).toEqual({ url, formats: ["MIME", "GML.1", "XML"] });
+  });
+
+  it.each(["GetLegendGraphic", "DescribeLayer"] as const)("has no %s", (name) => {
+    expect(find(xml, name)).toBeUndefined();
   });
 });

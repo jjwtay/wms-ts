@@ -17,6 +17,7 @@ import {
   UnsupportedVersionError,
 } from "../../src/index.js";
 import { coverage, OLD, SLD } from "../helpers/layer-descriptions-xml.js";
+import { oldestCapabilitiesXml } from "../helpers/oldest-capabilities-xml.js";
 import { xmldomAdapter } from "../helpers/xmldom-adapter.js";
 
 const FIXTURES = import.meta.glob<string>(["../fixtures/**/*.xml", "!**/*-1.1.1.xml"], {
@@ -48,6 +49,16 @@ describe("in a browser", () => {
       expect(parseAnyCapabilities(built, domParserAdapter, { errors: "throw" })).toEqual(result);
     },
   );
+
+  it("version 1.0.0 is read and written", () => {
+    const xml = oldestCapabilitiesXml("<Layer><Name>a</Name><Title>A</Title></Layer>");
+    const result = parseAnyCapabilities(xml, domParserAdapter, { errors: "throw" });
+    expect(result.version).toBe("1.0.0");
+    expect(result).toEqual(parseAnyCapabilities(xml, xmldomAdapter));
+    expect(result).toEqual(parseAnyCapabilities(xml, saxAdapter));
+    const built = buildAnyCapabilities(result, domParserAdapter);
+    expect(parseAnyCapabilities(built, domParserAdapter, { errors: "throw" })).toEqual(result);
+  });
 
   it.each(Object.entries(FIXTURES))(
     "%s is read as with the DOMParser of the other tests, and written",

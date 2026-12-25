@@ -13,6 +13,7 @@ import {
 } from "../src/index.js";
 import { capabilitiesXml } from "./helpers/capabilities-xml.js";
 import { oldCapabilitiesXml } from "./helpers/old-capabilities-xml.js";
+import { oldestCapabilitiesXml } from "./helpers/oldest-capabilities-xml.js";
 import { xmldomAdapter } from "./helpers/xmldom-adapter.js";
 
 const read = (xml: string): AnyCapabilities =>
@@ -262,4 +263,90 @@ it.each(["geoserver", "mapserver"])("the layers of %s have what a map needs", (s
     expect(layer.EX_GeographicBoundingBox).toBeDefined();
   }
   expect(result).toEqual(before);
+});
+
+/** The layers in the root layer of a document of 1.0.0. */
+const oldestLayers = (layers: string): readonly AnyLayer[] =>
+  rootLayerOf(read(oldestCapabilitiesXml(layers)))?.Layer ?? [];
+
+describe("rootLayerOf in WMS 1.0.0", () => {
+  it("gives a layer as 1.3.0 has it, with what it inherits", () => {
+    const [layer] = oldestLayers(`<Layer>
+      <Name>roads</Name><Title>Roads</Title><Abstract>About</Abstract><Keywords> a  b </Keywords><SRS>EPSG:28992</SRS>
+      <LatLonBoundingBox minx="-10" miny="-5" maxx="10" maxy="5"/>
+      <BoundingBox SRS="EPSG:4326" minx="-10" miny="-5" maxx="10" maxy="5"/>
+      <DataURL>http://example.com/d</DataURL>
+      <Style><Name>s</Name><Title>S</Title><Abstract>A</Abstract><StyleURL>http://example.com/style</StyleURL></Style>
+      <ScaleHint min="1" max="2"/></Layer>`);
+    expect(layer).toStrictEqual({
+      kind: "Layer",
+      queryable: true,
+      Name: "roads",
+      Title: "Roads",
+      Abstract: "About",
+      KeywordList: {
+        kind: "KeywordList",
+        Keyword: [
+          { kind: "Keyword", value: "a" },
+          { kind: "Keyword", value: "b" },
+        ],
+      },
+      CRS: ["EPSG:4326", "EPSG:3857", "EPSG:28992"],
+      EX_GeographicBoundingBox: {
+        kind: "EX_GeographicBoundingBox",
+        westBoundLongitude: -10,
+        eastBoundLongitude: 10,
+        southBoundLatitude: -5,
+        northBoundLatitude: 5,
+      },
+      BoundingBox: [
+        { kind: "BoundingBox", CRS: "EPSG:4326", minx: -10, miny: -5, maxx: 10, maxy: 5 },
+      ],
+      DataURL: [
+        {
+          kind: "DataURL",
+          Format: "",
+          OnlineResource: { kind: "OnlineResource", href: "http://example.com/d" },
+        },
+      ],
+      Style: [
+        {
+          kind: "Style",
+          Name: "s",
+          Title: "S",
+          Abstract: "A",
+          StyleURL: {
+            kind: "StyleURL",
+            Format: "",
+            OnlineResource: { kind: "OnlineResource", href: "http://example.com/style" },
+          },
+        },
+      ],
+      ScaleHint: { min: 1, max: 2 },
+    });
+  });
+
+  it("leaves out keywords and a link that have no text, as ArcGIS writes them", () => {
+    const [layer] = oldestLayers("<Layer><Title>a</Title><Keywords/><DataURL/></Layer>");
+    expect(layer).toEqual({
+      kind: "Layer",
+      queryable: true,
+      Title: "a",
+      CRS: ["EPSG:4326", "EPSG:3857"],
+    });
+  });
+
+  it("inherits by the table in the DTD", () => {
+    const [parent] = oldestLayers(`<Layer queryable="0"><Name>p</Name><Title>p</Title>
+      <LatLonBoundingBox minx="1" miny="1" maxx="2" maxy="2"/><Style><Name>s</Name><Title>S</Title></Style><ScaleHint min="1" max="2"/>
+      <Layer><Title>c</Title><Style><Name>t</Name><Title>T</Title></Style></Layer></Layer>`);
+    const [child] = parent?.Layer ?? [];
+    expect(child).toMatchObject({
+      queryable: false,
+      EX_GeographicBoundingBox: { westBoundLongitude: 1 },
+      Style: [{ Name: "s" }, { Name: "t" }],
+      ScaleHint: { min: 1, max: 2 },
+    });
+    expect(child).not.toHaveProperty("Name");
+  });
 });

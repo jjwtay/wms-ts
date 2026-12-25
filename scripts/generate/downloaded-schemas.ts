@@ -18,9 +18,11 @@ export const DOWNLOADED_SCHEMAS: Readonly<Record<string, string>> = {
     "c3dbbaa28b884377ecd4a6c49d1f12566d8227cb0dce8ced10c0f66f8fa266e3",
   "http://www.w3.org/2001/xml.xsd":
     "61960fb3131e38022caad5360e2f33a3382578ab3c80cd58bd74320ede61b20c",
-  // The DTD of WMS 1.1.1, of OGC, which has no copyright notice.
+  // The DTDs of WMS 1.1.1 and 1.0.0, of OGC, which have no copyright notice.
   "http://schemas.opengis.net/wms/1.1.1/capabilities_1_1_1.dtd":
     "0535ffb520fe20b6e4b4400ee7093d18331f041df70d97dc9659bd38c0f30b10",
+  "http://schemas.opengis.net/wms/1.0.0/capabilities_1_0_0.dtd":
+    "aa02fc315bc76d505072f7138f27a2c7c84aa17487ab7cdb6f7340d61fef15ff",
 };
 
 const TIMEOUT_MS = 30_000;

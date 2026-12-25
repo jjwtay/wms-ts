@@ -1,7 +1,9 @@
+import type * as Oldest from "@wms-ts/wms100";
 import type * as Old from "@wms-ts/wms111";
 import type { DCPType, Get, OperationType, WMSCapabilities } from "@wms-ts/wms130";
 
 import type { Operation, OperationName } from "../types.js";
+import { oldestOperation } from "./oldest-operation.js";
 
 function operationType(
   { Capability }: WMSCapabilities,
@@ -21,8 +23,19 @@ function getUrl(platforms: readonly (DCPType | Old.DCPType)[]): string | undefin
   return first?.OnlineResource.href;
 }
 
+/** Only version 1.0.0 has a list of operations. The version itself can be left out. */
+function isOldest(
+  capabilities: WMSCapabilities | Old.WMTMSCapabilities | Oldest.WMTMSCapabilities,
+): capabilities is Oldest.WMTMSCapabilities {
+  return "items" in capabilities.Capability.Request;
+}
+
 /**
  * Finds where a server takes a request, and the formats that it answers with.
+ *
+ * Version 1.0.0 has elements such as `<PNG/>` for the formats. Those of images are given as
+ * media types, such as `image/png`, which is what servers of today take. The others are
+ * the name of the element, such as `GML.1`.
  *
  * @param capabilities - The capabilities, as {@link parseCapabilities} gives them, or those
  * in the result of {@link parseAnyCapabilities}.
@@ -40,9 +53,12 @@ function getUrl(platforms: readonly (DCPType | Old.DCPType)[]): string | undefin
  * ```
  */
 export function findOperation(
-  capabilities: WMSCapabilities | Old.WMTMSCapabilities,
+  capabilities: WMSCapabilities | Old.WMTMSCapabilities | Oldest.WMTMSCapabilities,
   name: OperationName,
 ): Operation | undefined {
+  if (isOldest(capabilities)) {
+    return oldestOperation(capabilities, name);
+  }
   const operation =
     capabilities.kind === "WMS_Capabilities"
       ? operationType(capabilities, name)

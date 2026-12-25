@@ -1,4 +1,5 @@
 /** Shared public types of @wms-ts/parser. */
+import type { WMTMSCapabilities as OldestCapabilities } from "@wms-ts/wms100";
 import type { WMTMSCapabilities } from "@wms-ts/wms111";
 import type { Layer, WMSCapabilities } from "@wms-ts/wms130";
 import type { XmlReadReport } from "@xmlez/adapter";
@@ -19,10 +20,16 @@ export type AnyCapabilities =
       readonly version: "1.1.0" | "1.1.1";
       /** The `<WMT_MS_Capabilities>` root element. */
       readonly capabilities: WMTMSCapabilities;
+    }
+  | {
+      /** The version that the document says it has. */
+      readonly version: "1.0.0";
+      /** The `<WMT_MS_Capabilities>` root element, which has another form in this version. */
+      readonly capabilities: OldestCapabilities;
     };
 
 /**
- * The scales at which a layer of WMS 1.1.1 or 1.1.0 is of use, as the server writes them.
+ * The scales at which a layer of WMS 1.1.1, 1.1.0 or 1.0.0 is of use, as the server writes them.
  *
  * By the standard, these are the diagonal of a pixel of the map in meters. Some servers
  * write scale denominators, which are about 2,500 times as large, and the document does
@@ -41,7 +48,7 @@ export interface ScaleHint {
  */
 export interface AnyLayer extends Omit<Layer, "Layer"> {
   /**
-   * Only for 1.1.1 and 1.1.0, which have no `MinScaleDenominator` and
+   * Only for the versions before 1.3.0, which have no `MinScaleDenominator` and
    * `MaxScaleDenominator`.
    */
   readonly ScaleHint?: ScaleHint;

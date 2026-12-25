@@ -1,6 +1,6 @@
 # wms-ts
 
-Typed WMS 1.3.0, 1.1.1 and 1.1.0 for TypeScript: types generated from the OGC schemas, and a
+Typed WMS 1.3.0, 1.1.1, 1.1.0 and 1.0.0 for TypeScript: types generated from the OGC schemas, and a
 parser, request builders and feature-info readers on top of them. It is the
 layer that a WMS client is built on, and does not fetch anything itself.
 
@@ -13,6 +13,7 @@ next.
 | ----------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
 | [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions                                  | Ready  |
 | [`@wms-ts/wms111`](packages/wms111)             | Types for the capabilities of WMS 1.1.1 and 1.1.0                              | Ready  |
+| [`@wms-ts/wms100`](packages/wms100)             | Types for the capabilities of WMS 1.0.0                                        | Ready  |
 | [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses exceptions and answers to DescribeLayer | Ready  |
 | [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                                                    | Ready  |
 | [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                                          | Ready  |
@@ -41,21 +42,21 @@ const url = getMapUrl("https://example.com/wms", {
 ## Older versions
 
 WMS 1.3.0 comes first, and is what the functions read and write by default. For a server
-that does not have it, versions 1.1.1 and 1.1.0 work too, from the capabilities to the map:
-see [Older versions](packages/parser#older-versions) of `@wms-ts/parser`. Version 1.0.0 is not supported.
+that does not have it, versions 1.1.1, 1.1.0 and 1.0.0 work too, from the capabilities to the
+map: see [Older versions](packages/parser#older-versions) of `@wms-ts/parser`.
 
 ## How it is put together
 
 - `data/epsg/` holds the axis order of each EPSG code, which `npm run update:epsg` takes from
   [PROJ](https://proj.org), with the license of PROJ.
 - `schemas/` holds unmodified copies of the OGC schemas, laid out by their URL.
-  Those of the W3C, and the DTD of WMS 1.1.1, do not say under which terms they can be
+  Those of the W3C, and the DTDs of WMS 1.1.1 and 1.0.0, do not say under which terms they can be
   copied, so `npm run generate` downloads them.
 - `npm run generate` writes the types with
   [`@xmlez/xsd-codegen`](https://github.com/jjwtay/xmlez), into
-  `packages/wms130/src/generated/` and `packages/wms111/src/generated/`, and the parsers from those types with
+  `src/generated/` of `packages/wms130`, `packages/wms111` and `packages/wms100`, and the parsers from those types with
   `@xmlez/xml-docs`, into `packages/parser/src/generated/`. `@xmlez/dtd` makes a schema of
-  the DTD first.
+  a DTD first.
 
 ## Development
 

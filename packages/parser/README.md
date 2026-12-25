@@ -1,9 +1,9 @@
 # @wms-ts/parser
 
-Parses and builds the capabilities of WMS 1.3.0, 1.1.1 and 1.1.0, parses service exceptions and
+Parses and builds the capabilities of WMS 1.3.0, 1.1.1, 1.1.0 and 1.0.0, parses service exceptions and
 the answers to DescribeLayer, and resolves what a layer inherits. The results are typed by
 [`@wms-ts/wms130`](../wms130), and those of the older versions by
-[`@wms-ts/wms111`](../wms111).
+[`@wms-ts/wms111`](../wms111) and [`@wms-ts/wms100`](../wms100).
 
 ```sh
 npm install @wms-ts/parser @xmlez/adapter-domparser
@@ -139,13 +139,14 @@ console.error(first?.code, first?.value);
 ```
 
 It also reads the exceptions of WMS 1.1.0 and 1.1.1, which have the same elements:
-servers such as ArcGIS answer requests of version 1.3.0 with them.
+servers such as ArcGIS answer requests of version 1.3.0 with them. The `<WMTException>` of
+1.0.0 only has a text, which is the `value` of the one exception.
 
 ## Older versions
 
 Ask a server for 1.3.0, with `VERSION=1.3.0`. One that does not have it answers with the
-version that it has. `parseAnyCapabilities` reads 1.3.0, 1.1.1 and 1.1.0, and says which
-it is:
+version that it has. `parseAnyCapabilities` reads 1.3.0, 1.1.1, 1.1.0 and 1.0.0, and says
+which it is:
 
 ```ts
 import { parseAnyCapabilities } from "@wms-ts/parser";
@@ -153,8 +154,10 @@ import { parseAnyCapabilities } from "@wms-ts/parser";
 const result = parseAnyCapabilities(xml, domParserAdapter);
 if (result.version === "1.3.0") {
   result.capabilities.Capability.Layer?.CRS; // the types of @wms-ts/wms130
+} else if (result.version === "1.0.0") {
+  result.capabilities.Capability.Layer?.SRS; // the types of @wms-ts/wms100: one text
 } else {
-  result.capabilities.Capability.Layer?.SRS; // the types of @wms-ts/wms111
+  result.capabilities.Capability.Layer?.SRS; // the types of @wms-ts/wms111: a list
 }
 ```
 
@@ -182,11 +185,16 @@ For the map, pass the `version` of the result to `getMapUrl` of [`@wms-ts/reques
 getMapUrl(url, { ...map, version: result.version });
 ```
 
-- **`ScaleHint`** has the numbers that a server of 1.1.1 or 1.1.0 writes, and is not made into
+- **`ScaleHint`** has the numbers that a server of an older version writes, and is not made into
   scale denominators. By the standard they are the diagonal of a pixel in meters, but some
   servers write scale denominators, and the document does not say which.
-- **`BoundingBox`** is as written: with x before y in 1.1.1 and 1.1.0, and in the axis order
-  of the CRS in 1.3.0. Use `EX_GeographicBoundingBox` to place a layer on a map.
+- **`BoundingBox`** is as written: with x before y in the older versions, and in the axis
+  order of the CRS in 1.3.0. Use `EX_GeographicBoundingBox` to place a layer on a map.
+
+- **The formats of 1.0.0** are elements such as `<PNG/>`. `findOperation` gives those of images
+  as media types, such as `image/png`, which servers of today take, and the others by the name
+  of the element, such as `GML.1`.
+- **`DataURL` and `StyleURL` of 1.0.0** do not say their format, so `Format` is empty.
 
 A document of a version that is not read throws an `UnsupportedVersionError`, whose
-`version` is the one of the document. No function reads 1.0.0.
+`version` is the one of the document.

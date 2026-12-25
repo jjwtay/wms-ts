@@ -8,7 +8,7 @@ import {
   type XmlNode,
 } from "@xmlez/adapter";
 
-/** The attributes of WMS 1.1.1 that are `0` or `1`, by their element. */
+/** The attributes of WMS 1.1.1, and of the versions before it, that are `0` or `1`, by their element. */
 const DIGITS: ReadonlyMap<string, readonly string[]> = new Map([
   ["UserDefinedSymbolization", ["SupportSLD", "UserLayer", "UserStyle", "RemoteWFS"]],
   ["Layer", ["queryable", "opaque", "noSubsets"]],
@@ -33,8 +33,8 @@ function withDigits(node: XmlNode): XmlNode {
 }
 
 /**
- * An adapter that writes the booleans of WMS 1.1.1 as `0` and `1`. The generated builder
- * writes `true` and `false`, which XML Schema allows and the DTD of 1.1.1 does not.
+ * An adapter that writes the booleans of the versions before 1.3.0 as `0` and `1`. The generated builder
+ * writes `true` and `false`, which XML Schema allows and their DTDs do not.
  */
 export function digitsAdapter(adapter: XmlAdapter): XmlAdapter {
   return {

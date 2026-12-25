@@ -12,8 +12,8 @@ const ranges = globSync("*/package.json", { cwd: PACKAGES }).flatMap((file) => {
   return range === undefined ? [] : [[name, range] as const];
 });
 
-it("four packages use @xmlez/adapter", () => {
-  expect(ranges).toHaveLength(4);
+it("five packages use @xmlez/adapter", () => {
+  expect(ranges).toHaveLength(5);
 });
 
 // With a range of one minor version, the next adapters of xmlez bring a second

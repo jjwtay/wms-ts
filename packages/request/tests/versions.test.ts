@@ -24,7 +24,7 @@ const MAP: GetMapOptions = {
 const INFO: GetFeatureInfoOptions = { ...MAP, infoFormat: "text/xml", i: 1.5, j: 2 };
 
 it("the versions are those that the parser reads", () => {
-  expectTypeOf<WmsVersion>().toEqualTypeOf<"1.1.0" | "1.1.1" | "1.3.0">();
+  expectTypeOf<WmsVersion>().toEqualTypeOf<"1.0.0" | "1.1.0" | "1.1.1" | "1.3.0">();
   expectTypeOf<GetMapOptions["version"]>().toEqualTypeOf<WmsVersion | undefined>();
 });
 
@@ -105,6 +105,81 @@ describe.each(["1.1.0", "1.1.1"] as const)("requests of %s", (version) => {
       REQUEST: "GetLegendGraphic",
       LAYER: "roads",
       FORMAT: "image/png",
+    });
+  });
+});
+
+describe("requests of 1.0.0", () => {
+  const version = "1.0.0";
+  const map = (options: Partial<GetMapOptions> = {}) =>
+    queryOf(getMapUrl(BASE, { ...MAP, version, ...options }));
+
+  it("GetCapabilities has the names of that version", () => {
+    expect(queryOf(getCapabilitiesUrl(BASE, { version }))).toEqual({
+      SERVICE: "WMS",
+      WMTVER: "1.0.0",
+      REQUEST: "capabilities",
+    });
+  });
+
+  it("GetMap has them too, with an SRS, and x before y in the box", () => {
+    expect(map()).toEqual({
+      SERVICE: "WMS",
+      WMTVER: "1.0.0",
+      REQUEST: "map",
+      LAYERS: "roads",
+      STYLES: "",
+      SRS: "EPSG:4326",
+      BBOX: "-10,40,5,50",
+      WIDTH: "600",
+      HEIGHT: "400",
+      FORMAT: "image/png",
+    });
+  });
+
+  it("the format is written as it is given", () => {
+    expect(map({ format: "PNG" }).FORMAT).toBe("PNG");
+  });
+
+  it.each([
+    ["XML", "WMS_XML"],
+    ["INIMAGE", "INIMAGE"],
+    ["BLANK", "BLANK"],
+    ["WMS_XML", "WMS_XML"],
+  ])("exceptions as %s are written as %s", (exceptions, expected) => {
+    expect(map({ exceptions }).EXCEPTIONS).toBe(expected);
+  });
+
+  it("GetFeatureInfo has X and Y", () => {
+    const query = queryOf(getFeatureInfoUrl(BASE, { ...INFO, version }));
+    expect(query).toMatchObject({
+      WMTVER: "1.0.0",
+      REQUEST: "feature_info",
+      SRS: "EPSG:4326",
+      X: "1",
+      Y: "2",
+    });
+    expect(query).not.toHaveProperty("VERSION");
+  });
+
+  it("replaces another version in the base URL", () => {
+    const url = getMapUrl(`${BASE}?map=a&VERSION=1.1.1&wmtver=1.0.7&request=GetMap`, {
+      ...MAP,
+      version,
+    });
+    expect(queryOf(url)).toMatchObject({ map: "a", WMTVER: "1.0.0", REQUEST: "map" });
+    expect(url).not.toMatch(/VERSION|1\.0\.7|GetMap/);
+  });
+
+  it("the operations of SLD, which it does not have, keep their names", () => {
+    const legend = { layer: "roads", format: "image/png", version } as const;
+    expect(queryOf(getLegendGraphicUrl(BASE, legend))).toMatchObject({
+      VERSION: "1.0.0",
+      REQUEST: "GetLegendGraphic",
+    });
+    expect(queryOf(describeLayerUrl(BASE, { layers: ["roads"], version }))).toMatchObject({
+      VERSION: "1.0.0",
+      REQUEST: "DescribeLayer",
     });
   });
 });

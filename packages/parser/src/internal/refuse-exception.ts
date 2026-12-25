@@ -7,14 +7,14 @@ import { ServerExceptionError } from "./server-exception.js";
 
 /** Throws a `ServerExceptionError` when `document` is a service exception. */
 export function throwException(document: XmlDocument, adapter: XmlAdapter): void {
-  if (getTagName(document[0]).replace(/^.*:/, "") === "ServiceExceptionReport") {
+  if (/^(?:.*:)?(?:ServiceExceptionReport|WMTException)$/.test(getTagName(document[0]))) {
     throw new ServerExceptionError(parseException("", parsedAdapter(adapter, document)));
   }
 }
 
 /**
  * Throws a `ServerExceptionError` when `document` is a service exception, and an
- * `UnsupportedVersionError` when it is one that only older versions of WMS have.
+ * `UnsupportedVersionError` when it is capabilities of an older version of WMS.
  */
 export function refuseException(document: XmlDocument, adapter: XmlAdapter): void {
   checkVersion(document);

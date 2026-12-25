@@ -5,7 +5,6 @@ import {
   type LayerDescription,
   parseLayerDescriptions,
   ServerExceptionError,
-  UnsupportedVersionError,
 } from "../src/index.js";
 import { ADAPTERS } from "./helpers/adapters.js";
 import { coverage, OLD, response, SLD } from "./helpers/layer-descriptions-xml.js";
@@ -129,9 +128,8 @@ describe.each(ADAPTERS)("parseLayerDescriptions with %s", (_name, adapter) => {
     const xml = `<ServiceExceptionReport version="1.1.1"><ServiceException code="LayerNotDefined">No a</ServiceException></ServiceExceptionReport>`;
     expect(() => parseLayerDescriptions(xml, adapter)).toThrow(ServerExceptionError);
     expect(() => parseLayerDescriptions(xml, adapter)).toThrow("LayerNotDefined: No a");
-    expect(() => parseLayerDescriptions("<WMTException/>", adapter)).toThrow(
-      UnsupportedVersionError,
-    );
+    const oldest = `<WMTException version="1.0.0">No b</WMTException>`;
+    expect(() => parseLayerDescriptions(oldest, adapter)).toThrow(/reports an error: No b$/);
   });
 
   it("throws on another document", () => {
