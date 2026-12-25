@@ -3,14 +3,14 @@
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@wms-ts/wms130": "0.5.0",
-    "@wms-ts/parser": "0.5.0",
-    "@wms-ts/request": "0.5.0",
-    "@wms-ts/feature-info": "0.5.0",
+    "@wms-ts/wms130": "0.6.0",
+    "@wms-ts/parser": "0.6.0",
+    "@wms-ts/request": "0.6.0",
+    "@wms-ts/feature-info": "0.6.0",
     "@camptocamp/ogc-client": "2.0.2",
     "ol": "10.11.0",
     "@loaders.gl/ogc": "5.0.11",
-    "@alxcube/wms-client": "0.1.0",
+    "@alxcube/wms-client": "1.0.0",
     "wms-capabilities": "0.6.0",
     "ogc-schemas": "2.6.1"
   },
@@ -49,6 +49,7 @@
       "requests: box in EPSG:4258": "ok",
       "requests: box in EPSG:3035": "ok",
       "requests: box in EPSG:31467": "ok",
+      "requests: box in EPSG:2443, of Japan": "by hand",
       "requests: box in EPSG:25832": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
@@ -107,6 +108,7 @@
       "requests: box in EPSG:4258": "by hand",
       "requests: box in EPSG:3035": "by hand",
       "requests: box in EPSG:31467": "by hand",
+      "requests: box in EPSG:2443, of Japan": "by hand",
       "requests: box in EPSG:25832": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "none",
@@ -165,6 +167,7 @@
       "requests: box in EPSG:4258": "by hand",
       "requests: box in EPSG:3035": "by hand",
       "requests: box in EPSG:31467": "by hand",
+      "requests: box in EPSG:2443, of Japan": "by hand",
       "requests: box in EPSG:25832": "by hand",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
@@ -223,6 +226,7 @@
       "requests: box in EPSG:4258": "ok",
       "requests: box in EPSG:3035": "ok",
       "requests: box in EPSG:31467": "ok",
+      "requests: box in EPSG:2443, of Japan": "wrong",
       "requests: box in EPSG:25832": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
@@ -258,18 +262,18 @@
       "capabilities: URL of a legend": "ok",
       "capabilities: geographic box that is inherited": "ok",
       "capabilities: geographic box of its own": "ok",
-      "capabilities: one of two boxes replaced": "wrong",
+      "capabilities: one of two boxes replaced": "ok",
       "capabilities: time that is inherited": "ok",
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
-      "capabilities: scale that is inherited": "none",
+      "capabilities: scale that is inherited": "ok",
       "capabilities: URL of GetMap": "ok",
       "capabilities: URL of GetLegendGraphic": "none",
       "capabilities: formats of GetFeatureInfo": "ok",
       "capabilities: elements with a prefix": "ok",
-      "capabilities: layers beside an invalid one": "error",
+      "capabilities: layers beside an invalid one": "ok",
       "capabilities: WMS 1.1.1": "ok",
       "requests: GetCapabilities with a query in the URL": "ok",
       "requests: GetMap": "ok",
@@ -277,10 +281,11 @@
       "requests: a layer with & in its name": "ok",
       "requests: box in EPSG:3857": "ok",
       "requests: box in CRS:84": "ok",
-      "requests: box in EPSG:4326": "by hand",
-      "requests: box in EPSG:4258": "by hand",
-      "requests: box in EPSG:3035": "by hand",
-      "requests: box in EPSG:31467": "by hand",
+      "requests: box in EPSG:4326": "ok",
+      "requests: box in EPSG:4258": "ok",
+      "requests: box in EPSG:3035": "ok",
+      "requests: box in EPSG:31467": "ok",
+      "requests: box in EPSG:2443, of Japan": "ok",
       "requests: box in EPSG:25832": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
@@ -339,6 +344,7 @@
       "requests: box in EPSG:4258": "none",
       "requests: box in EPSG:3035": "none",
       "requests: box in EPSG:31467": "none",
+      "requests: box in EPSG:2443, of Japan": "none",
       "requests: box in EPSG:25832": "none",
       "requests: a time": "none",
       "requests: GetFeatureInfo": "none",
@@ -397,6 +403,7 @@
       "requests: box in EPSG:4258": "none",
       "requests: box in EPSG:3035": "none",
       "requests: box in EPSG:31467": "none",
+      "requests: box in EPSG:2443, of Japan": "none",
       "requests: box in EPSG:25832": "none",
       "requests: a time": "none",
       "requests: GetFeatureInfo": "none",
@@ -443,65 +450,67 @@
     "capabilities: ol": 2830,
     "capabilities: loaders.gl": 11063,
     "capabilities: wms-capabilities": 2719,
+    "capabilities: wms-client": 29799,
     "requests: wms-ts": 2058,
     "requests: ol": 2510,
-    "feature info: wms-ts": 47515,
-    "feature info: wms-ts, GML 2": 12334,
+    "requests: wms-client": 3289,
+    "feature info: wms-ts": 47513,
+    "feature info: wms-ts, GML 2": 12333,
     "feature info: ol": 17098,
     "feature info: loaders.gl": 81245,
     "all of it: wms-ts": 61755,
     "all of it: ogc-client, only WMS": 33026,
-    "all of it: wms-client": 96203
+    "all of it: wms-client": 32515
   },
   "speed": {
     "wms-ts": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 5,
-      "medianMs": 281,
-      "bestMs": 263
+      "runs": 4,
+      "medianMs": 382,
+      "bestMs": 312
     },
     "ogc-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 81,
-      "bestMs": 75
+      "medianMs": 104,
+      "bestMs": 81
     },
     "ol": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 4,
-      "medianMs": 458,
-      "bestMs": 413
+      "runs": 3,
+      "medianMs": 549,
+      "bestMs": 468
     },
     "loaders.gl": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 149,
-      "bestMs": 137
+      "medianMs": 163,
+      "bestMs": 156
     },
     "wms-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 1267,
-      "bestMs": 1261
+      "medianMs": 587,
+      "bestMs": 563
     },
     "wms-capabilities": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 6,
-      "medianMs": 272,
-      "bestMs": 255
+      "runs": 5,
+      "medianMs": 306,
+      "bestMs": 281
     },
     "jsonix": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 9,
-      "medianMs": 170,
-      "bestMs": 159
+      "runs": 6,
+      "medianMs": 247,
+      "bestMs": 196
     }
   }
 }
