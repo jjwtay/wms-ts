@@ -25,7 +25,8 @@ for (const { feature, parents } of featuresOf(document)) {
 
 There are no features when nothing is at the pixel.
 
-In Node.js, use `fastXmlParserAdapter` of `@xmlez/adapter-fast-xml-parser` instead.
+In Node.js 22 or later, use `saxAdapter` of `@xmlez/adapter-sax` instead, and in Node.js 20
+`fastXmlParserAdapter` of `@xmlez/adapter-fast-xml-parser`.
 
 ## GeoJSON
 

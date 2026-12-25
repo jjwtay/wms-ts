@@ -3,9 +3,12 @@
 Install the parser and an XML adapter, which reads and writes the XML itself:
 
 ```sh
-npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-domparser       # for a web page
-npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-fast-xml-parser # for Node.js
+npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-domparser # for a web page
+npm install @wms-ts/parser @wms-ts/request @xmlez/adapter-sax       # for Node.js 22 or later
 ```
+
+[`@wms-ts/parser`](/packages/parser#choosing-an-xml-adapter) says how the adapters differ, and
+which one to use in Node.js 20.
 
 The packages are ES modules only: load them with `import` or `import()`.
 

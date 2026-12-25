@@ -86,7 +86,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 - **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.
 - **DescribeLayer Is Read by Hand:** Its schema brings in all of SLD, so `parseLayerDescriptions` has no generated parser. Keep its reports and errors like those of the generated ones.
 - **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML.
-- **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-fast-xml-parser`.
+- **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-sax` and `@xmlez/adapter-fast-xml-parser`. `sax` needs Node.js 22, and our packages support 20: recommend it, and never require it.
 - **Fixtures:** Add a document of a real server or of another project, unmodified, only when its license allows redistribution, with that license beside it. Otherwise write one.
 
 ## Reviewing xmlez Issues and Pull Requests
