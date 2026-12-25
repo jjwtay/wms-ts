@@ -59,11 +59,11 @@ async function getOnce(location: string, download: typeof fetch): Promise<Buffer
   return Buffer.from(await response.arrayBuffer());
 }
 
-/** Tries again after each of `waits`, unless the server says that there is no such file. */
-async function get(
+/** The file at `location`, with a new try after each of `waits`, unless there is no such file. */
+export async function downloadFile(
   location: string,
-  download: typeof fetch,
-  waits: readonly number[],
+  download: typeof fetch = fetch,
+  waits: readonly number[] = WAITS,
 ): Promise<Buffer> {
   try {
     return await getOnce(location, download);
@@ -71,7 +71,7 @@ async function get(
     const [wait, ...others] = waits;
     if (wait !== undefined && !(error instanceof HttpError && !error.isTemporary)) {
       await setTimeout(wait);
-      return get(location, download, others);
+      return downloadFile(location, download, others);
     }
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`Could not download ${location}: ${reason}`, { cause: error });
@@ -95,7 +95,7 @@ export async function downloadedSchema(
   if (cached !== undefined && hashOf(cached) === sha256) {
     return cached.toString("utf8");
   }
-  const content = await get(location, download, waits);
+  const content = await downloadFile(location, download, waits);
   const actual = hashOf(content);
   if (actual !== sha256) {
     throw new Error(`${location} has changed: expected SHA-256 ${sha256}, got ${actual}`);

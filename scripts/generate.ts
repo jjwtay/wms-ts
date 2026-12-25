@@ -1,7 +1,7 @@
 /**
  * Generates the types of each kind of WMS document from its schema, and its
- * parser from those types. Also the axis order of the EPSG codes, from the files
- * of PROJ.
+ * parser from those types. Also the axis order of the EPSG codes, from
+ * `data/epsg/`.
  *
  * Run `npm run generate` after changing a schema or updating `@xmlez/*`. With
  * `--check` (`npm run generate:check`) nothing is written, and the exit code is

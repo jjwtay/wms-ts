@@ -44,6 +44,8 @@ not supported. A server that offers only those cannot be used with these package
 
 ## How it is put together
 
+- `data/epsg/` holds the axis order of each EPSG code, which `npm run update:epsg` takes from
+  [PROJ](https://proj.org), with the license of PROJ.
 - `schemas/` holds unmodified copies of the OGC schemas, laid out by their URL.
   Those of the W3C do not say under which terms they can be copied, so
   `npm run generate` downloads them.
@@ -74,4 +76,6 @@ The conventions are in [AGENTS.md](AGENTS.md). Releases are versioned with
 ## License
 
 [MIT](LICENSE). It covers the code of this repository, and not the XML Schemas in
-`schemas/`, which are of the [OGC](https://www.ogc.org/).
+`schemas/`, which are of the [OGC](https://www.ogc.org/). The axis orders in `data/epsg/`
+come from the [EPSG dataset](https://epsg.org) of the IOGP, through PROJ, whose license is
+beside them.

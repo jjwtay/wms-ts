@@ -38,6 +38,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 │       ├── package.json
 │       └── tsconfig.json
 ├── .changeset/               # Pending release notes (changesets) and their configuration
+├── data/epsg/                # The axis order of each EPSG code, with the license of PROJ; written by `npm run update:epsg`
 ├── schemas/                  # Unmodified copies of the XML Schemas, as <host>/<path> of their URL (those of the W3C are downloaded)
 ├── scripts/                  # Repository tooling: `generate.ts` and its modules, with tests
 ├── docs/                     # Documentation site (VitePress), deployed to GitHub Pages
@@ -80,7 +81,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 - **XSD-Defined Versions Only:** That is WMS 1.3.0. Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs and are out of scope. Capabilities of one of them get a clear unsupported-version error, not a generic parse failure. Service exceptions of 1.1.0 and 1.1.1 are read all the same, since servers answer requests of 1.3.0 with them. So is the DescribeLayer document of 1.1.1, which GeoServer gives for every version.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
-- **Never Guess the Axis Order:** WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from the SQL files of PROJ, which are downloaded and pinned as the schemas of the W3C are: `scripts/generate/axis-order-module.ts` says how to update it.
+- **Never Guess the Axis Order:** WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from `data/epsg/axis-orders.txt`, an extract of the SQL files of PROJ. Never edit it by hand: `npm run update:epsg -- <version of PROJ>` writes it.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
 - **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.
@@ -144,6 +145,9 @@ npm run check
 
 # Regenerate the types and parsers from the schemas
 npm run generate
+
+# Take the axis orders of the EPSG dataset from a release of PROJ, before `npm run generate`
+npm run update:epsg -- 9.9.1
 
 # Check that the generated modules are up to date
 npm run generate:check
