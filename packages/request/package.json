@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/request",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Builds the URLs of WMS requests: GetCapabilities, GetMap, GetFeatureInfo and more.",
   "keywords": [
     "getfeatureinfo",
