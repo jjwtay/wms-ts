@@ -3,10 +3,10 @@
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@wms-ts/wms130": "0.8.0",
-    "@wms-ts/parser": "0.8.0",
-    "@wms-ts/request": "0.8.0",
-    "@wms-ts/feature-info": "0.8.0",
+    "@wms-ts/wms130": "0.9.0",
+    "@wms-ts/parser": "0.9.0",
+    "@wms-ts/request": "0.9.0",
+    "@wms-ts/feature-info": "0.9.0",
     "@camptocamp/ogc-client": "2.0.2",
     "ol": "10.11.0",
     "@loaders.gl/ogc": "5.0.11",
@@ -29,7 +29,7 @@
       "capabilities: one of two boxes replaced": "ok",
       "capabilities: time that is inherited": "ok",
       "capabilities: time that is replaced": "ok",
-      "capabilities: start and end of the times, as dates": "none",
+      "capabilities: start and end of the times, as dates": "ok",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -458,7 +458,7 @@
     "feature info: wms-ts, GML 2": 12654,
     "feature info: ol": 17098,
     "feature info: loaders.gl": 81245,
-    "all of it: wms-ts": 63649,
+    "all of it: wms-ts": 64082,
     "all of it: ogc-client, only WMS": 33026,
     "all of it: wms-client": 32515
   },
@@ -467,50 +467,50 @@
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 148,
-      "bestMs": 134
+      "medianMs": 169,
+      "bestMs": 149
     },
     "ogc-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 86,
+      "medianMs": 85,
       "bestMs": 79
     },
     "ol": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 4,
-      "medianMs": 456,
-      "bestMs": 409
+      "medianMs": 497,
+      "bestMs": 423
     },
     "loaders.gl": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 145,
-      "bestMs": 136
+      "medianMs": 153,
+      "bestMs": 141
     },
     "wms-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 485,
-      "bestMs": 480
+      "medianMs": 572,
+      "bestMs": 562
     },
     "wms-capabilities": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 6,
-      "medianMs": 276,
-      "bestMs": 259
+      "runs": 5,
+      "medianMs": 325,
+      "bestMs": 297
     },
     "jsonix": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 9,
-      "medianMs": 166,
-      "bestMs": 161
+      "runs": 7,
+      "medianMs": 197,
+      "bestMs": 183
     }
   }
 }
