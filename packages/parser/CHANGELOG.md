@@ -1,5 +1,18 @@
 # @wms-ts/parser
 
+## 0.11.0
+
+### Minor Changes
+
+- 14b8f0b: `parseAnyCapabilities` reads the capabilities of WMS 1.3.0, 1.1.1 and 1.1.0, and says which version it found. `buildAnyCapabilities` writes them again, in their own version. The types of 1.1.1 and 1.1.0 are in a new package, `@wms-ts/wms111`. `parseCapabilities` still reads 1.3.0 only, and does not bring in the parser of the older versions. No code has to change.
+- a03cecc: `rootLayerOf` gives the layers of a server in the form of WMS 1.3.0 for every version, with what each layer inherits. `findOperation` takes the capabilities of WMS 1.1.1 and 1.1.0 too. No code has to change.
+
+### Patch Changes
+
+- Updated dependencies [14b8f0b]
+  - @wms-ts/wms111@0.11.0
+  - @wms-ts/wms130@0.11.0
+
 ## 0.10.0
 
 ### Minor Changes
