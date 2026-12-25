@@ -13,6 +13,7 @@ export async function loadOurs() {
     parseLayerDescriptions,
     rootLayerOf,
     timeRangeOf,
+    timesOf,
   } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
@@ -26,6 +27,13 @@ export async function loadOurs() {
   const intervalOf = (dimension) => {
     const range = dimension && timeRangeOf(dimension);
     return range && [range.start.getTime(), range.end.getTime()];
+  };
+  /** Each time of a list, or `undefined` when it has a period. */
+  const datesOf = (dimension) => {
+    const times = dimension && timesOf(dimension);
+    return times?.every((one) => one instanceof Date)
+      ? times.map((date) => date.getTime())
+      : undefined;
   };
   return {
     capabilities(xml) {
@@ -56,6 +64,7 @@ export async function loadOurs() {
               (layer.BoundingBox ?? []).map((one) => [one.CRS, edges(one)]),
             ),
             time: timeOf(layer.Dimension?.find(isTime)?.default),
+            times: datesOf(layer.Dimension?.find(isTime)),
             interval: intervalOf(layer.Dimension?.find(isTime)),
             queryable: layer.queryable,
             maxScale: layer.MaxScaleDenominator,

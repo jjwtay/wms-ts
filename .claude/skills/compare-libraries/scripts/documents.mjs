@@ -31,6 +31,12 @@ export const TIMES = TREE.replace(
   "2024-01-01T00:00:00Z,2024-01-02T00:00:00Z,2024-02-01T00:00:00Z",
 );
 
+/** `child` has a list of elevations. */
+export const ELEVATIONS = TREE.replace(
+  "<Style><Name>shared<",
+  '<Dimension name="elevation" units="CRS:88" default="0">0,100,250.5</Dimension>$&',
+);
+
 /** The same, with a prefix for the elements of WMS. */
 export const PREFIXED = TREE.replaceAll(/<(\/?)(?![/?!]|sld:)/g, "<$1wms:").replace(
   "xmlns=",

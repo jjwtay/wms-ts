@@ -128,6 +128,10 @@ export const CASES = {
       ask: layer("child", (l) => l.times, documents.TIMES),
       expected: [Date.UTC(2024, 0, 1), Date.UTC(2024, 0, 2), Date.UTC(2024, 1, 1)],
     },
+    "a list of elevations, as numbers": {
+      ask: layer("child", (l) => l.elevations, documents.ELEVATIONS),
+      expected: [0, 100, 250.5],
+    },
     "queryable that is inherited": { ask: layer("child", (l) => l.queryable), expected: true },
     "queryable that is turned off": { ask: layer("own", (l) => l.queryable), expected: false },
     "scale that is inherited": { ask: layer("child", (l) => l.maxScale), expected: 50_000 },
