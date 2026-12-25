@@ -8,7 +8,9 @@ import { saxAdapter } from "@xmlez/adapter-sax";
 import { describe, expect, it } from "vitest";
 
 import {
+  buildAnyCapabilities,
   buildCapabilities,
+  parseAnyCapabilities,
   parseCapabilities,
   parseException,
   parseLayerDescriptions,
@@ -17,7 +19,13 @@ import {
 import { coverage, OLD, SLD } from "../helpers/layer-descriptions-xml.js";
 import { xmldomAdapter } from "../helpers/xmldom-adapter.js";
 
-const FIXTURES = import.meta.glob<string>("../fixtures/**/*.xml", {
+const FIXTURES = import.meta.glob<string>(["../fixtures/**/*.xml", "!**/*-1.1.1.xml"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const OLD_FIXTURES = import.meta.glob<string>("../fixtures/**/*-1.1.1.xml", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -26,7 +34,20 @@ const FIXTURES = import.meta.glob<string>("../fixtures/**/*.xml", {
 describe("in a browser", () => {
   it("has the capabilities of four servers to read", () => {
     expect(Object.keys(FIXTURES)).toHaveLength(4);
+    expect(Object.keys(OLD_FIXTURES)).toHaveLength(2);
   });
+
+  it.each(Object.entries(OLD_FIXTURES))(
+    "%s is read and written, of version 1.1.1",
+    (_file, xml) => {
+      const result = parseAnyCapabilities(xml, domParserAdapter, { errors: "throw" });
+      expect(result.version).toBe("1.1.1");
+      expect(result).toEqual(parseAnyCapabilities(xml, xmldomAdapter));
+      expect(result).toEqual(parseAnyCapabilities(xml, saxAdapter));
+      const built = buildAnyCapabilities(result, domParserAdapter);
+      expect(parseAnyCapabilities(built, domParserAdapter, { errors: "throw" })).toEqual(result);
+    },
+  );
 
   it.each(Object.entries(FIXTURES))(
     "%s is read as with the DOMParser of the other tests, and written",

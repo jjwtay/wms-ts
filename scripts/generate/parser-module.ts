@@ -4,7 +4,7 @@ import path from "node:path";
 import { generate } from "@xmlez/xml-docs";
 
 import { usePackageImport } from "./package-import.ts";
-import { type GenerateTarget, TYPES_PACKAGE } from "./targets.ts";
+import type { GenerateTarget } from "./targets.ts";
 
 /**
  * The parser module of `target`, read from its types module on disk. Throws
@@ -24,5 +24,5 @@ export function generateParserModule(target: GenerateTarget, root: string): stri
     throw new Error(`${target.types} has annotation errors:\n  ${messages.join("\n  ")}`);
   }
   const relative = path.posix.relative(path.posix.dirname(target.parser), target.types);
-  return usePackageImport(code, relative.replace(/\.ts$/, ".js"), TYPES_PACKAGE);
+  return usePackageImport(code, relative.replace(/\.ts$/, ".js"), target.typesPackage);
 }

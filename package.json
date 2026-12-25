@@ -39,6 +39,7 @@
     "@xmlez/adapter-domparser": "^0.18.0",
     "@xmlez/adapter-fast-xml-parser": "^0.18.0",
     "@xmlez/adapter-sax": "^0.18.0",
+    "@xmlez/dtd": "^0.18.0",
     "@xmlez/xml-docs": "^0.18.0",
     "@xmlez/xsd-codegen": "^0.18.0",
     "oxfmt": "^0.83.0",

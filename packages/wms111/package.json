@@ -1,0 +1,48 @@
+{
+  "name": "@wms-ts/wms111",
+  "version": "0.10.0",
+  "description": "TypeScript types for WMS 1.1.1 and 1.1.0 capabilities, generated from the DTD of OGC.",
+  "keywords": [
+    "ogc",
+    "types",
+    "typescript",
+    "wms"
+  ],
+  "homepage": "https://jjwtay.github.io/wms-ts/packages/wms111",
+  "bugs": "https://github.com/jjwtay/wms-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/wms-ts.git",
+    "directory": "packages/wms111"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@wms-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@xmlez/adapter": ">=0.18.0 <1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

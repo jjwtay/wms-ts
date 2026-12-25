@@ -30,4 +30,8 @@ features:
     details: Types for every element of capabilities and service exceptions, with the operations that SLD adds.
     link: /packages/wms130
     linkText: "@wms-ts/wms130"
+  - title: WMS 1.1.1 and 1.1.0
+    details: Types for the capabilities of older servers. parseAnyCapabilities finds the version of a document.
+    link: /packages/wms111
+    linkText: "@wms-ts/wms111"
 ---

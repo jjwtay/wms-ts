@@ -1,7 +1,27 @@
 /** Shared public types of @wms-ts/parser. */
+import type { WMTMSCapabilities } from "@wms-ts/wms111";
+import type { WMSCapabilities } from "@wms-ts/wms130";
 import type { XmlReadReport } from "@xmlez/adapter";
 
-/** The options of {@link parseCapabilities}, {@link parseException} and {@link parseLayerDescriptions}. */
+/**
+ * Capabilities of any version that can be read; see {@link parseAnyCapabilities}. Compare
+ * `version` to get the types of that version.
+ */
+export type AnyCapabilities =
+  | {
+      /** The version that the document says it has. */
+      readonly version: "1.3.0";
+      /** The `<WMS_Capabilities>` root element. */
+      readonly capabilities: WMSCapabilities;
+    }
+  | {
+      /** The version that the document says it has. */
+      readonly version: "1.1.0" | "1.1.1";
+      /** The `<WMT_MS_Capabilities>` root element. */
+      readonly capabilities: WMTMSCapabilities;
+    };
+
+/** The options of {@link parseCapabilities}, {@link parseAnyCapabilities}, {@link parseException} and {@link parseLayerDescriptions}. */
 export interface ParseOptions {
   /**
    * What happens with content that does not fit the types. `"report"` leaves it

@@ -12,6 +12,7 @@ next.
 | Package                                         | What it is                                                                     | Status |
 | ----------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
 | [`@wms-ts/wms130`](packages/wms130)             | Types for capabilities and service exceptions                                  | Ready  |
+| [`@wms-ts/wms111`](packages/wms111)             | Types for the capabilities of WMS 1.1.1 and 1.1.0                              | Ready  |
 | [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses exceptions and answers to DescribeLayer | Ready  |
 | [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                                                    | Ready  |
 | [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                                          | Ready  |
@@ -37,22 +38,24 @@ const url = getMapUrl("https://example.com/wms", {
 });
 ```
 
-## Only WMS 1.3.0
+## Older versions
 
-Versions 1.0.0, 1.1.0 and 1.1.1 are defined by DTDs, not by XML Schemas, and are
-not supported. A server that offers only those cannot be used with these packages.
+Everything here is for WMS 1.3.0. Of versions 1.1.1 and 1.1.0, `@wms-ts/parser` reads and
+writes the capabilities, with `parseAnyCapabilities` and `buildAnyCapabilities`. There are
+no requests for them yet. Version 1.0.0 is not supported.
 
 ## How it is put together
 
 - `data/epsg/` holds the axis order of each EPSG code, which `npm run update:epsg` takes from
   [PROJ](https://proj.org), with the license of PROJ.
 - `schemas/` holds unmodified copies of the OGC schemas, laid out by their URL.
-  Those of the W3C do not say under which terms they can be copied, so
-  `npm run generate` downloads them.
+  Those of the W3C, and the DTD of WMS 1.1.1, do not say under which terms they can be
+  copied, so `npm run generate` downloads them.
 - `npm run generate` writes the types with
   [`@xmlez/xsd-codegen`](https://github.com/jjwtay/xmlez), into
-  `packages/wms130/src/generated/`, and the parsers from those types with
-  `@xmlez/xml-docs`, into `packages/parser/src/generated/`.
+  `packages/wms130/src/generated/` and `packages/wms111/src/generated/`, and the parsers from those types with
+  `@xmlez/xml-docs`, into `packages/parser/src/generated/`. `@xmlez/dtd` makes a schema of
+  the DTD first.
 
 ## Development
 

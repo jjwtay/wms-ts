@@ -38,8 +38,11 @@ The schemas in `schemas/<host>/<path>` are unmodified copies of the published
 files, laid out by their URL. To add a schema, save it at the path of its URL
 and add a target to `scripts/generate/targets.ts`.
 
-The schemas of XLink and of the `xml:` attributes, of the W3C, do not say under
-which terms they can be copied, so they are not in the repository. Generating
+A target can be a DTD too, which `@xmlez/dtd` converts to a schema. A DTD only has text:
+its target says which attributes are numbers or booleans.
+
+The schemas of XLink and of the `xml:` attributes, of the W3C, and the DTD of WMS 1.1.1
+do not say under which terms they can be copied, so they are not in the repository. Generating
 downloads them the first time and keeps them in `node_modules/.cache/`, so it
 needs the network once after each `npm ci`. The SHA-256 of each is pinned in
 `scripts/generate/downloaded-schemas.ts`, and generation fails when the published

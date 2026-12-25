@@ -1,10 +1,11 @@
-/** Generates a target's TypeScript types from its schema with `@xmlez/xsd-codegen`. */
+/** Generates a target's TypeScript types from its schema or DTD with `@xmlez/xsd-codegen`. */
 import path from "node:path";
 
 import { fastXmlParserAdapter } from "@xmlez/adapter-fast-xml-parser";
 import { generateTypesFromXsd } from "@xmlez/xsd-codegen";
 
 import { DOWNLOADED_SCHEMAS, downloadedSchema } from "./downloaded-schemas.ts";
+import { schemaOfDtd } from "./dtd-schema.ts";
 import type { GenerateTarget } from "./targets.ts";
 import { vendoredSchemaLoader } from "./vendored-schemas.ts";
 import { checkWarnings } from "./warnings.ts";
@@ -21,10 +22,13 @@ function schemaLoader(root: string): (location: string) => Promise<string> {
 
 /** The types module of `target`. Throws when its schema has a warning that is not known. */
 export async function generateTypesModule(target: GenerateTarget, root: string): Promise<string> {
-  const { code, diagnostics } = await generateTypesFromXsd(target.schema, {
-    adapter: fastXmlParserAdapter,
-    load: schemaLoader(root),
-  });
-  checkWarnings(target.schema, diagnostics, target.knownWarnings);
-  return code;
+  const { schema, attributeTypes, knownWarnings } = target;
+  const loader = schemaLoader(root);
+  const { location, load, diagnostics } =
+    attributeTypes === undefined
+      ? { location: schema, load: loader, diagnostics: [] }
+      : await schemaOfDtd(schema, loader, attributeTypes);
+  const generated = await generateTypesFromXsd(location, { adapter: fastXmlParserAdapter, load });
+  checkWarnings(schema, [...diagnostics, ...generated.diagnostics], knownWarnings);
+  return generated.code;
 }
