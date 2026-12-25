@@ -20,4 +20,5 @@ export type {
   GetLegendGraphicOptions,
   GetMapOptions,
   RequestOptions,
+  WmsVersion,
 } from "./types.js";

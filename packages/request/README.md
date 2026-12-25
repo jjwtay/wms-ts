@@ -1,6 +1,6 @@
 # @wms-ts/request
 
-Builds the URLs of WMS 1.3.0 requests. It does not fetch, and has no dependencies.
+Builds the URLs of WMS requests, of version 1.3.0 and also of 1.1.1 and 1.1.0. It does not fetch, and has no dependencies.
 
 ```sh
 npm install @wms-ts/request
@@ -92,6 +92,21 @@ The position can be that of a pointer event, which can be between two pixels: it
 rounded down. `featureInfoFormat` of [`@wms-ts/feature-info`](../feature-info) picks an
 `infoFormat` from those of the server.
 
-## Only WMS 1.3.0
+## Older versions
 
-Older versions have `SRS` for `CRS` and another axis order, and are not supported.
+Every request is of 1.3.0, unless it has another `version`. Use one only for a server that
+does not have 1.3.0. The other options stay the same:
+
+```ts
+getMapUrl(base, { ...map, version: "1.1.1" }); // SRS=EPSG:4326&BBOX=-10,40,5,50
+```
+
+`version` can be the one that `parseAnyCapabilities` of [`@wms-ts/parser`](../parser) gives.
+Versions 1.1.1 and 1.1.0 have:
+
+- `SRS`, and not `CRS`. Take a code that the capabilities have: `CRS:84` is only of 1.3.0.
+- A box with x before y for every system, so `axisOrder` is not needed or used.
+- `X` and `Y` for the pixel of `getFeatureInfoUrl`, from the same `i` and `j`.
+- Other names for `XML`, `INIMAGE` and `BLANK` as `exceptions`, which are written for you.
+
+Version 1.0.0 is not supported.

@@ -29,6 +29,9 @@ const { Service, Capability } = capabilities;
 console.log(Service.Title, Capability.Request.GetMap.Format);
 ```
 
+This reads WMS 1.3.0. Some servers only have an older version, which `parseAnyCapabilities`
+reads too: see [Older versions](/packages/parser#older-versions).
+
 ## List the layers
 
 Layers are in layers, and inherit from those around them. `resolveLayer` fills that

@@ -176,6 +176,12 @@ root?.Dimension; // with the values of Extent, for timeRangeOf
 findOperation(result.capabilities, "GetMap")?.url; // takes every version too
 ```
 
+For the map, pass the `version` of the result to `getMapUrl` of [`@wms-ts/request`](../request):
+
+```ts
+getMapUrl(url, { ...map, version: result.version });
+```
+
 - **`ScaleHint`** has the numbers that a server of 1.1.1 or 1.1.0 writes, and is not made into
   scale denominators. By the standard they are the diagonal of a pixel in meters, but some
   servers write scale denominators, and the document does not say which.

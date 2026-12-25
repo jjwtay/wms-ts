@@ -1,10 +1,11 @@
 import type { BaseUrl, DescribeLayerOptions } from "../types.js";
 import { notEmpty } from "./checks.js";
 import { list, requestUrl } from "./url.js";
+import { sldVersion } from "./versions.js";
 
 /**
  * The URL that asks which feature types or coverages layers are made of, and at
- * which WFS or WCS they are. The operation is of SLD 1.1.0, and a server that has
+ * which WFS or WCS they are. The operation is of SLD, and a server that has
  * it lists it in its capabilities.
  *
  * @param base - The URL of the operation, as the capabilities have it. Parameters in
@@ -21,6 +22,9 @@ import { list, requestUrl } from "./url.js";
  * ```
  */
 export function describeLayerUrl(base: BaseUrl, options: DescribeLayerOptions): string {
-  const query = { SLD_VERSION: "1.1.0", LAYERS: list(notEmpty("layers", options.layers)) };
+  const query = {
+    SLD_VERSION: sldVersion(options),
+    LAYERS: list(notEmpty("layers", options.layers)),
+  };
   return requestUrl(base, "DescribeLayer", query, options);
 }

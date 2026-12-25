@@ -4,7 +4,7 @@ layout: home
 hero:
   name: wms-ts
   text: Typed WMS for TypeScript
-  tagline: The documents and requests of WMS 1.3.0, with types generated from the OGC schemas.
+  tagline: The documents and requests of WMS 1.3.0, 1.1.1 and 1.1.0, with types generated from the OGC schemas.
   actions:
     - theme: brand
       text: Get started

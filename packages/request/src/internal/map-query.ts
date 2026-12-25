@@ -3,16 +3,19 @@ import { axisOrderOf } from "./axis-order.js";
 import { notEmpty, whole } from "./checks.js";
 import { dimensionQuery } from "./dimensions.js";
 import { UnknownAxisOrderError } from "./unknown-axis-order.js";
-import { encoded, list, optional, type Query } from "./url.js";
+import { encoded, list, type Query } from "./url.js";
+import { exceptionsText, isOld } from "./versions.js";
 
-/** The `BBOX`, in the axis order of the coordinate reference system. */
-function bboxText({ bbox, crs, axisOrder = axisOrderOf(crs) }: GetMapOptions): string {
+/** The `BBOX`: in the axis order of the coordinate reference system, or before 1.3.0 x first. */
+function bboxText(options: GetMapOptions): string {
+  const { bbox, crs } = options;
   const [west, south, east, north] = bbox;
   if (!bbox.every(Number.isFinite) || west >= east || south >= north) {
     throw new RangeError(
       `bbox has to be [west, south, east, north] with west < east and south < north, got [${bbox.join(", ")}]`,
     );
   }
+  const axisOrder = isOld(options) ? "east-north" : (options.axisOrder ?? axisOrderOf(crs));
   if (axisOrder === undefined) {
     throw new UnknownAxisOrderError(crs);
   }
@@ -39,18 +42,18 @@ function colorText(color: string): string {
 
 /** The parameters of a map, which GetMap and GetFeatureInfo have both. */
 export function mapQuery(options: GetMapOptions): Query {
-  const { layers, crs, width, height, format, transparent, bgcolor, exceptions } = options;
+  const { layers, crs, width, height, format, transparent, bgcolor } = options;
   return {
     LAYERS: list(notEmpty("layers", layers)),
     STYLES: stylesText(options),
-    CRS: encoded(crs),
+    [isOld(options) ? "SRS" : "CRS"]: encoded(crs),
     BBOX: bboxText(options),
     WIDTH: encoded(whole("width", width, 1)),
     HEIGHT: encoded(whole("height", height, 1)),
     FORMAT: encoded(format),
     TRANSPARENT: transparent === undefined ? undefined : transparent ? "TRUE" : "FALSE",
     BGCOLOR: bgcolor === undefined ? undefined : colorText(bgcolor),
-    EXCEPTIONS: optional(exceptions),
+    EXCEPTIONS: exceptionsText(options),
     ...dimensionQuery(options),
   };
 }

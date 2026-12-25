@@ -35,9 +35,9 @@ export function requestUrl(
   base: BaseUrl,
   request: string,
   query: Query,
-  { params = {} }: RequestOptions,
+  { params = {}, version = "1.3.0" }: RequestOptions,
 ): string {
-  const standard = { SERVICE: "WMS", VERSION: "1.3.0", REQUEST: request, ...query };
+  const standard = { SERVICE: "WMS", VERSION: version, REQUEST: request, ...query };
   const vendor = Object.entries(params).map(
     ([name, value]) => `${encoded(name)}=${encoded(value)}`,
   );

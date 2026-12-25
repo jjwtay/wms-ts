@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is in progress: the types, `parseAnyCapabilities` and the view of a layer, `rootLayerOf`, are there, and the requests are not. Milestone 8, WMS 1.0.0, follows it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, and waits for its release. Milestone 8, WMS 1.0.0, follows it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -121,7 +121,7 @@ Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwta
   - **Only the geographic box has a known axis order.** The axis order of a `BoundingBox` of 1.3.0 depends on its CRS, and the table is in `@wms-ts/request`. The view gives these boxes as written.
   - **Inheritance** is that of table 7 of the [1.1.1 standard](https://cite.ogc.org/te2/about/wms11/1.1.1/site/OGCTestData/wms/1.1.1/spec/wms1.1.1.html). `Style`, `SRS`, `Dimension` and `AuthorityURL` are added to the inherited ones. An `Extent` replaces the inherited one of the same name, and a `BoundingBox` that of the same `SRS`. `LatLonBoundingBox`, `Attribution`, `ScaleHint` and the attributes are inherited unless the layer has its own. The rest is not inherited.
 - **`findOperation` takes the older documents too.** Their `HTTP` has a list of `Get` and `Post`, in place of one of each.
-- **Requests.** The functions of `@wms-ts/request` get an option `version`, which is 1.3.0 by default. GetMap and GetFeatureInfo of 1.1.1 have `SRS` and `X`/`Y`. A box is always x before y there, so the axis table is not used.
+- **Requests.** The functions of `@wms-ts/request` have an option `version`, which is 1.3.0 by default. GetMap and GetFeatureInfo of 1.1.1 have `SRS` and `X`/`Y`. A box is always x before y there, so the axis table is not used.
 - **1.3.0 first.** The guides say to ask a server for 1.3.0, and to use 1.1.1 only when it does not have it.
 - **The DTDs have no copyright notice,** so they are downloaded and checked against pinned hashes, like the schemas of the W3C.
 
