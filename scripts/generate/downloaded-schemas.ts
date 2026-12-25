@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 import { vendoredSchemaPath } from "./vendored-schemas.ts";
 
@@ -20,6 +21,9 @@ export const DOWNLOADED_SCHEMAS: Readonly<Record<string, string>> = {
 };
 
 const TIMEOUT_MS = 30_000;
+
+/** How long to wait before each new try, in milliseconds. */
+const WAITS: readonly number[] = [1000, 4000, 10_000];
 
 function hashOf(content: Buffer): string {
   return createHash("sha256").update(content).digest("hex");
@@ -36,14 +40,39 @@ async function readIfPresent(file: string): Promise<Buffer | undefined> {
   }
 }
 
-async function get(location: string, download: typeof fetch): Promise<Buffer> {
+/** An answer of the server that is not the file. */
+class HttpError extends Error {
+  /** Whether the server can give another answer soon. */
+  readonly isTemporary: boolean;
+
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+    this.isTemporary = status === 429 || status >= 500;
+  }
+}
+
+async function getOnce(location: string, download: typeof fetch): Promise<Buffer> {
+  const response = await download(location, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!response.ok) {
+    throw new HttpError(response.status);
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/** Tries again after each of `waits`, unless the server says that there is no such file. */
+async function get(
+  location: string,
+  download: typeof fetch,
+  waits: readonly number[],
+): Promise<Buffer> {
   try {
-    const response = await download(location, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    return Buffer.from(await response.arrayBuffer());
+    return await getOnce(location, download);
   } catch (error) {
+    const [wait, ...others] = waits;
+    if (wait !== undefined && !(error instanceof HttpError && !error.isTemporary)) {
+      await setTimeout(wait);
+      return get(location, download, others);
+    }
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`Could not download ${location}: ${reason}`, { cause: error });
   }
@@ -51,21 +80,22 @@ async function get(location: string, download: typeof fetch): Promise<Buffer> {
 
 /**
  * The schema at the URL `location`, from `cacheDir` when it is there and
- * otherwise downloaded into it. Throws when the file does not have the hash
- * `sha256`.
+ * otherwise downloaded into it, with a new try after each of `waits`. Throws when
+ * the file does not have the hash `sha256`.
  */
 export async function downloadedSchema(
   location: string,
   sha256: string,
   cacheDir: string,
   download: typeof fetch = fetch,
+  waits: readonly number[] = WAITS,
 ): Promise<string> {
   const file = vendoredSchemaPath(location, cacheDir);
   const cached = await readIfPresent(file);
   if (cached !== undefined && hashOf(cached) === sha256) {
     return cached.toString("utf8");
   }
-  const content = await get(location, download);
+  const content = await get(location, download, waits);
   const actual = hashOf(content);
   if (actual !== sha256) {
     throw new Error(`${location} has changed: expected SHA-256 ${sha256}, got ${actual}`);

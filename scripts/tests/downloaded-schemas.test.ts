@@ -53,14 +53,39 @@ describe("downloadedSchema", () => {
     await expect(readFile(vendoredSchemaPath(LOCATION, cacheDir))).rejects.toThrow(/ENOENT/);
   });
 
+  it.each([
+    ["the server is busy", async () => new Response("", { status: 503 })],
+    ["there are too many requests", async () => new Response("", { status: 429 })],
+    ["the connection fails", () => Promise.reject(new TypeError("fetch failed"))],
+  ])("tries again when %s", async (_reason, fail) => {
+    const download = serve(SCHEMA).mockImplementationOnce(fail).mockImplementationOnce(fail);
+    expect(await downloadedSchema(LOCATION, sha256, cacheDir, download, [0, 0])).toBe(SCHEMA);
+    expect(download).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not try again when that cannot help", async () => {
+    const missing = serve("", 404);
+    await expect(downloadedSchema(LOCATION, sha256, cacheDir, missing, [0, 0])).rejects.toThrow(
+      "HTTP 404",
+    );
+    expect(missing).toHaveBeenCalledTimes(1);
+    const other = serve("<other/>");
+    await expect(downloadedSchema(LOCATION, sha256, cacheDir, other, [0, 0])).rejects.toThrow(
+      "has changed",
+    );
+    expect(other).toHaveBeenCalledTimes(1);
+  });
+
   it("says which schema could not be downloaded, and why", async () => {
-    await expect(downloadedSchema(LOCATION, sha256, cacheDir, serve("", 503))).rejects.toThrow(
+    const busy = serve("", 503);
+    await expect(downloadedSchema(LOCATION, sha256, cacheDir, busy, [0, 0])).rejects.toThrow(
       /Could not download https:\/\/example\.com\/wms\/a\.xsd: HTTP 503/,
     );
+    expect(busy).toHaveBeenCalledTimes(3);
     const offline = vi.fn<typeof fetch>(async () => {
       throw new TypeError("fetch failed");
     });
-    await expect(downloadedSchema(LOCATION, sha256, cacheDir, offline)).rejects.toThrow(
+    await expect(downloadedSchema(LOCATION, sha256, cacheDir, offline, [0, 0])).rejects.toThrow(
       /Could not download https:\/\/example\.com\/wms\/a\.xsd: fetch failed/,
     );
   });
