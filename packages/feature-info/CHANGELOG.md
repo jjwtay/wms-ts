@@ -1,5 +1,11 @@
 # @wms-ts/feature-info
 
+## 0.13.1
+
+### Patch Changes
+
+- cb476fe: `@gml-ts/parser` 0.9 is accepted too. Before, npm refused to install its newest version beside this package. Version 0.8 still works, and no code has to change.
+
 ## 0.13.0
 
 No changes in this release.
