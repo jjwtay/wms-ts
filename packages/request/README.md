@@ -46,17 +46,24 @@ WMS 1.3.0 wants a box in the axis order of the coordinate reference system:
 latitude first for `EPSG:4326`, longitude first for `CRS:84`. Always give the box as
 `[west, south, east, north]`: it is written in the right order.
 
-`axisOrderOf(crs)` knows the systems of the WMS standard and the EPSG codes that
-are common on maps. For another, `getMapUrl` throws an `UnknownAxisOrderError`, since
-a server that gets the wrong order draws another place. Say which it is:
+`axisOrderOf(crs)` knows the systems of the WMS standard and the projected and
+geographic 2D systems of the EPSG dataset: 7,896 codes. For another, `getMapUrl` throws
+an `UnknownAxisOrderError`, since a server that gets the wrong order draws another
+place. That is so for the systems of others, such as Esri, for codes that are newer than
+this package, and for a few of EPSG where the order is not clear: those with an axis to
+the south or west, such as `EPSG:2065`, and polar ones with the northing first, such as
+`EPSG:32661`. Say which it is:
 
 ```ts
-getMapUrl(base, { ...map, crs: "EPSG:2443", axisOrder: "north-east" });
+getMapUrl(base, { ...map, crs: "ESRI:54030", axisOrder: "east-north" });
 ```
 
 `axisOrder` also helps with a server that has the order wrong for a system that is
 known. Polar systems, such as `EPSG:3031`, have x first: give the box as
 `[minx, miny, maxx, maxy]`.
+
+The orders are derived from version 13.108 of the [EPSG dataset](https://epsg.org) of the
+IOGP, as [PROJ](https://proj.org) 9.9.1 has it.
 
 A box over the antimeridian, whose west is not less than its east, throws a
 `RangeError`. Ask for two maps.

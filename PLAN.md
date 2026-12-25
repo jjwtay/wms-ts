@@ -63,7 +63,7 @@ One repo with the same layout as `gpx-ts`, and four packages for the first relea
 
 ### What needs design, not generation
 
-- **Axis order:** WMS 1.3.0 uses the CRS’s own axis order, so `EPSG:4326` wants latitude first in `BBOX`. Take boxes as east/north, know the common codes, and require an explicit `axisOrder` for a CRS the package does not know. Never guess silently.
+- **Axis order:** WMS 1.3.0 uses the CRS’s own axis order, so `EPSG:4326` wants latitude first in `BBOX`. Take boxes as east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for a CRS the package does not know. Never guess silently.
 - **Layer inheritance:** Child layers inherit CRS, styles, bounding boxes and dimensions by different rules. Keep the parsed document faithful and resolve inheritance in a separate helper.
 - **Feature info:** The WMS standard leaves the response format open, so OGC publishes no response schema to generate from. `gml-ts` currently reads a MapServer `msGMLOutput` with three features as a single feature, so that wrapper needs its own reader.
 - **Older servers:** A 1.0.0, 1.1.0 or 1.1.1 response gets a clear unsupported-version error, not a generic parse failure.
