@@ -1,6 +1,6 @@
 /** Shared public types of @wms-ts/parser. */
 import type { WMTMSCapabilities } from "@wms-ts/wms111";
-import type { WMSCapabilities } from "@wms-ts/wms130";
+import type { Layer, WMSCapabilities } from "@wms-ts/wms130";
 import type { XmlReadReport } from "@xmlez/adapter";
 
 /**
@@ -20,6 +20,34 @@ export type AnyCapabilities =
       /** The `<WMT_MS_Capabilities>` root element. */
       readonly capabilities: WMTMSCapabilities;
     };
+
+/**
+ * The scales at which a layer of WMS 1.1.1 or 1.1.0 is of use, as the server writes them.
+ *
+ * By the standard, these are the diagonal of a pixel of the map in meters. Some servers
+ * write scale denominators, which are about 2,500 times as large, and the document does
+ * not say which it has.
+ */
+export interface ScaleHint {
+  /** The smallest value. It is not there when the server has no number for it. */
+  readonly min?: number;
+  /** The largest value, which can be `Infinity`. */
+  readonly max?: number;
+}
+
+/**
+ * A layer of any version, in the form that `@wms-ts/wms130` has for one of 1.3.0; see
+ * {@link rootLayerOf}. It can be used wherever a layer of 1.3.0 can.
+ */
+export interface AnyLayer extends Omit<Layer, "Layer"> {
+  /**
+   * Only for 1.1.1 and 1.1.0, which have no `MinScaleDenominator` and
+   * `MaxScaleDenominator`.
+   */
+  readonly ScaleHint?: ScaleHint;
+  /** The layers in this one. */
+  readonly Layer?: readonly AnyLayer[];
+}
 
 /** The options of {@link parseCapabilities}, {@link parseAnyCapabilities}, {@link parseException} and {@link parseLayerDescriptions}. */
 export interface ParseOptions {

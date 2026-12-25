@@ -9,14 +9,17 @@ export { parseCapabilities } from "./internal/parse-capabilities.js";
 export { parseException } from "./internal/parse-exception.js";
 export { parseLayerDescriptions } from "./internal/parse-layer-descriptions.js";
 export { resolveLayer } from "./internal/resolve-layer.js";
+export { rootLayerOf } from "./internal/root-layer.js";
 export { ServerExceptionError } from "./internal/server-exception.js";
 export { timeRangeOf } from "./internal/time-range.js";
 export { UnsupportedVersionError } from "./internal/unsupported-version.js";
 export type {
   AnyCapabilities,
+  AnyLayer,
   LayerDescription,
   Operation,
   OperationName,
   ParseOptions,
+  ScaleHint,
   TimeRange,
 } from "./types.js";

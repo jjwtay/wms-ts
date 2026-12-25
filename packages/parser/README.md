@@ -161,7 +161,26 @@ if (result.version === "1.3.0") {
 `buildAnyCapabilities(result, adapter)` writes a document again, in its own version.
 
 `parseCapabilities` reads 1.3.0 only, and does not bring in the parser of the older versions.
-`findOperation`, `resolveLayer` and `timeRangeOf` take capabilities of 1.3.0 only.
+
+The layers have other names and forms in the older versions. `rootLayerOf` gives them in
+the form of 1.3.0 for every version, with what each layer inherits:
+
+```ts
+import { findOperation, rootLayerOf } from "@wms-ts/parser";
+
+const root = rootLayerOf(result);
+root?.CRS; // from SRS, one code in each item
+root?.EX_GeographicBoundingBox; // from LatLonBoundingBox
+root?.Dimension; // with the values of Extent, for timeRangeOf
+
+findOperation(result.capabilities, "GetMap")?.url; // takes every version too
+```
+
+- **`ScaleHint`** has the numbers that a server of 1.1.1 or 1.1.0 writes, and is not made into
+  scale denominators. By the standard they are the diagonal of a pixel in meters, but some
+  servers write scale denominators, and the document does not say which.
+- **`BoundingBox`** is as written: with x before y in 1.1.1 and 1.1.0, and in the axis order
+  of the CRS in 1.3.0. Use `EX_GeographicBoundingBox` to place a layer on a map.
 
 A document of a version that is not read throws an `UnsupportedVersionError`, whose
 `version` is the one of the document. No function reads 1.0.0.

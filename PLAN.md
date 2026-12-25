@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is in progress: the types and `parseAnyCapabilities` are there, and the view of a layer and the requests are not. Milestone 8, WMS 1.0.0, follows it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is in progress: the types, `parseAnyCapabilities` and the view of a layer, `rootLayerOf`, are there, and the requests are not. Milestone 8, WMS 1.0.0, follows it. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -112,10 +112,10 @@ Planned on December 25, 2026. `@xmlez/dtd` ([xmlez #77](https://github.com/jjwta
 
 **Design:**
 
-- **A new function finds the version,** with the working name `parseAnyCapabilities`. It gives `{ version, capabilities }`, where `version` narrows the type, as `parseKml` of `@kml-ts/parser` does. `parseCapabilities` stays as it is, for 1.3.0 only, so that no user has to change code or gets a larger bundle.
+- **A new function finds the version,** `parseAnyCapabilities`. It gives `{ version, capabilities }`, where `version` narrows the type, as `parseKml` of `@kml-ts/parser` does. `parseCapabilities` stays as it is, for 1.3.0 only, so that no user has to change code or gets a larger bundle.
 - **The version is checked by hand.** The generated parsers do not check the `version` attribute, although the DTD fixes its value. It is always that of the document, and never that of the request: the GeoServer of NOAA answers a request of 1.0.0 or 1.1.0 with 1.1.1. A document is written back with its own version.
 - **Numbers and booleans.** A DTD only has text, so `queryable` would be `"0"` or `"1"`, and `"0"` counts as true in a condition. `scripts/generate/` changes the types in the converted schema, which is never edited by hand. A `true` is written as `1`, since the DTD has no `true`. The `type` of a `MetadataURL` is any text: servers write others than the two of the DTD. `ScaleHint` stays text: GeoServer writes `max="Infinity"`, which is no number in XML Schema, so the whole element would be dropped. The view of a layer makes numbers of it.
-- **One view of a layer.** A helper beside `resolveLayer` gives the same shape for all versions. The parsed documents stay faithful. It covers `SRS` and `CRS`, `LatLonBoundingBox` and `EX_GeographicBoundingBox`, `Extent` and `Dimension`, and `ScaleHint` and the scale denominators. What it has to get right:
+- **One view of a layer.** `rootLayerOf`, beside `resolveLayer`, gives the shape of 1.3.0 for all versions, so that code for layers of 1.3.0 takes them too. The parsed documents stay faithful. It covers `SRS` and `CRS`, `LatLonBoundingBox` and `EX_GeographicBoundingBox`, `Extent` and `Dimension`, and `ScaleHint` and the scale denominators. What it has to get right:
   - **`SRS` can be a list.** `<SRS>EPSG:4326 EPSG:3857</SRS>` is the only way in 1.1.0 to have more than one. It is deprecated in 1.1.1, but clients have to read both. The view splits it.
   - **`ScaleHint` is not converted.** By the standard, it is the diagonal of a pixel in meters. The GeoServer of NOAA writes scale denominators in it, which are about 2,500 times as large, and nothing in the document tells which it is. The view gives the numbers as written, apart from the scale denominators of 1.3.0.
   - **Only the geographic box has a known axis order.** The axis order of a `BoundingBox` of 1.3.0 depends on its CRS, and the table is in `@wms-ts/request`. The view gives these boxes as written.
@@ -193,6 +193,6 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
 - [ ] Is shared tooling extracted, now that there are five copies? Suggested: yes, starting with the files that are identical.
 - [ ] Is styling, milestone 6, still wanted?
 - [x] Is WMS 1.0.0 wanted? Yes, as the last step, milestone 8.
-- [ ] What is the function of milestone 7 that finds the version called?
+- [x] What is the function of milestone 7 that finds the version called? `parseAnyCapabilities`.
 - [x] Which app proves the library in milestone 5? The WMS demo of MapEZ.
 - [x] Is the npm scope `@wms-ts` free? Yes, and the packages are published in it.
