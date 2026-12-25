@@ -1,5 +1,15 @@
 # @wms-ts/parser
 
+## 0.9.0
+
+### Minor Changes
+
+- 00502e4: `timeRangeOf` gives the first and the last time of a dimension of time as dates.
+
+### Patch Changes
+
+- @wms-ts/wms130@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
