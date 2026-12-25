@@ -6,6 +6,7 @@ export const API_PACKAGES: readonly ApiPackageEntry[] = [
   { name: "@wms-ts/feature-info", slug: "feature-info", dir: "packages/feature-info" },
   { name: "@wms-ts/parser", slug: "parser", dir: "packages/parser" },
   { name: "@wms-ts/request", slug: "request", dir: "packages/request" },
+  { name: "@wms-ts/wms111", slug: "wms111", dir: "packages/wms111" },
   { name: "@wms-ts/wms130", slug: "wms130", dir: "packages/wms130" },
 ];
 

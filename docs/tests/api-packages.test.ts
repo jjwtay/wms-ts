@@ -24,6 +24,7 @@ describe("API_PACKAGES", () => {
       "@wms-ts/feature-info",
       "@wms-ts/parser",
       "@wms-ts/request",
+      "@wms-ts/wms111",
       "@wms-ts/wms130",
     ]);
     expectTypeOf(API_PACKAGES).toEqualTypeOf<

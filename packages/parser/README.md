@@ -1,8 +1,9 @@
 # @wms-ts/parser
 
-Parses and builds the capabilities of WMS 1.3.0, parses service exceptions and
+Parses and builds the capabilities of WMS 1.3.0, 1.1.1 and 1.1.0, parses service exceptions and
 the answers to DescribeLayer, and resolves what a layer inherits. The results are typed by
-[`@wms-ts/wms130`](../wms130).
+[`@wms-ts/wms130`](../wms130), and those of the older versions by
+[`@wms-ts/wms111`](../wms111).
 
 ```sh
 npm install @wms-ts/parser @xmlez/adapter-domparser
@@ -140,8 +141,27 @@ console.error(first?.code, first?.value);
 It also reads the exceptions of WMS 1.1.0 and 1.1.1, which have the same elements:
 servers such as ArcGIS answer requests of version 1.3.0 with them.
 
-## Only WMS 1.3.0
+## Older versions
 
-Capabilities of version 1.0.0, 1.1.0 or 1.1.1 throw an `UnsupportedVersionError`,
-whose `version` is the one of the document. Many servers have several versions, so
-ask for this one with `VERSION=1.3.0`.
+Ask a server for 1.3.0, with `VERSION=1.3.0`. One that does not have it answers with the
+version that it has. `parseAnyCapabilities` reads 1.3.0, 1.1.1 and 1.1.0, and says which
+it is:
+
+```ts
+import { parseAnyCapabilities } from "@wms-ts/parser";
+
+const result = parseAnyCapabilities(xml, domParserAdapter);
+if (result.version === "1.3.0") {
+  result.capabilities.Capability.Layer?.CRS; // the types of @wms-ts/wms130
+} else {
+  result.capabilities.Capability.Layer?.SRS; // the types of @wms-ts/wms111
+}
+```
+
+`buildAnyCapabilities(result, adapter)` writes a document again, in its own version.
+
+`parseCapabilities` reads 1.3.0 only, and does not bring in the parser of the older versions.
+`findOperation`, `resolveLayer` and `timeRangeOf` take capabilities of 1.3.0 only.
+
+A document of a version that is not read throws an `UnsupportedVersionError`, whose
+`version` is the one of the document. No function reads 1.0.0.
