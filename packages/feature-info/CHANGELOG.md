@@ -1,5 +1,11 @@
 # @wms-ts/feature-info
 
+## 0.6.0
+
+### Minor Changes
+
+- d38c1ac: Use `@xmlez/adapter` 0.16 and `@gml-ts/parser` 0.6. Update your adapter (`@xmlez/adapter-domparser` or `@xmlez/adapter-fast-xml-parser`) to 0.16, and `@gml-ts/parser` and `@gml-ts/geojson` to 0.6, at the same time. No code has to change: the types, and what is read and written, stay the same.
+
 ## 0.5.0
 
 No changes in this release.
