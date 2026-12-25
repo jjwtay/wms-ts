@@ -15,7 +15,7 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const SKILL = fileURLToPath(new URL("..", import.meta.url));
 const REPOSITORY = resolve(SKILL, "../../..");
-const PACKAGES = ["wms130", "parser", "request", "feature-info"];
+const PACKAGES = ["wms130", "wms111", "parser", "request", "feature-info"];
 const CHECKS = ["judge", "round-trip", "size"];
 const SPEED_ROUNDS = 3;
 const SPEED_TOOLS = [

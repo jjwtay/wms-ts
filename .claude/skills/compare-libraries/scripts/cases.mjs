@@ -1,6 +1,6 @@
 /**
  * The cases: what is asked of every library, and the right answer, worked out by hand from
- * the documents and from the text of WMS 1.3.0. Each `ask` gets the functions of a library, see
+ * the documents and from the texts of WMS 1.3.0, 1.1.1 and 1.0.0. Each `ask` gets the functions of a library, see
  * `tools.mjs`. A library that does not have the function, or gives `undefined`, does not have it.
  */
 import * as documents from "./documents.mjs";
@@ -43,26 +43,27 @@ const MAP = {
   format: "image/png",
 };
 /** What GetFeatureInfo asks, and the middle of the pixel: a library can take another map around it. */
-async function askedPoint(tool) {
-  const options = { ...MAP, height: 20, width: 20, infoFormat: "text/xml", i: 3, j: 4 };
-  const wanted = ["REQUEST", "LAYERS", "QUERY_LAYERS", "INFO_FORMAT"];
+const askedPoint = (version, more, column, row) => async (tool) => {
+  const size = { height: 20, width: 20 };
+  const options = { ...MAP, ...size, infoFormat: "text/xml", i: 3, j: 4, ...version };
+  const wanted = ["REQUEST", "LAYERS", "QUERY_LAYERS", "INFO_FORMAT", ...more];
   const all = await url("getFeatureInfo", options, [
     ...wanted,
     "BBOX",
     "WIDTH",
     "HEIGHT",
-    "I",
-    "J",
+    column,
+    row,
   ])(tool);
   if (all === undefined) {
     return undefined;
   }
   const [west, south, east, north] = all.BBOX.split(",").map(Number);
-  const x = west + ((Number(all.I) + 0.5) * (east - west)) / Number(all.WIDTH);
-  const y = north - ((Number(all.J) + 0.5) * (north - south)) / Number(all.HEIGHT);
+  const x = west + ((Number(all[column]) + 0.5) * (east - west)) / Number(all.WIDTH);
+  const y = north - ((Number(all[row]) + 0.5) * (north - south)) / Number(all.HEIGHT);
   const point = [x.toFixed(5), y.toFixed(5)];
   return { ...Object.fromEntries(wanted.map((name) => [name, all[name]])), point };
-}
+};
 const boxOf = (crs, expected) => ({
   ask: url("getMap", { ...MAP, crs }, ["CRS", "BBOX"]),
   expected: { CRS: crs, BBOX: expected },
@@ -144,6 +145,35 @@ export const CASES = {
       expected: true,
     },
     "WMS 1.1.1": { ask: names(documents.OLD), expected: ["roads"] },
+    "WMS 1.1.1, a list of codes in one SRS": {
+      ask: layer("child", (l) => l.crs, documents.OLD_TREE),
+      expected: ["EPSG:3857", "EPSG:4326"],
+    },
+    "WMS 1.1.1, SRS that is added": {
+      ask: layer("own", (l) => l.crs, documents.OLD_TREE),
+      expected: ["EPSG:25832", "EPSG:3857", "EPSG:4326"],
+    },
+    "WMS 1.1.1, geographic box that is inherited": {
+      ask: layer("child", (l) => l.geographic, documents.OLD_TREE),
+      expected: [5, 47, 15, 55],
+    },
+    "WMS 1.1.1, time that is inherited": {
+      ask: layer("child", (l) => l.time, documents.OLD_TREE),
+      expected: Date.UTC(2024, 0, 2),
+    },
+    "WMS 1.1.1, time that is replaced": {
+      ask: layer("own", (l) => l.time, documents.OLD_TREE),
+      expected: Date.UTC(2020, 0, 1),
+    },
+    "WMS 1.1.1, URL of GetMap after that for POST": {
+      ask: async (tool) => (await tool.capabilities(documents.OLD_TREE)).urls?.GetMap,
+      expected: "https://example.com/wms?map=a&op=GetMap&",
+    },
+    "WMS 1.0.0": { ask: names(documents.OLDEST), expected: ["roads"] },
+    "WMS 1.0.0, URL of GetMap": {
+      ask: async (tool) => (await tool.capabilities(documents.OLDEST)).urls?.GetMap,
+      expected: "https://example.com/wms?map=a&op=Map&",
+    },
   },
   requests: {
     // VERSION is optional in this request only.
@@ -191,7 +221,7 @@ export const CASES = {
       expected: { TIME: "2024-01-01T00:00:00.000Z" },
     },
     GetFeatureInfo: {
-      ask: askedPoint,
+      ask: askedPoint({}, [], "I", "J"),
       expected: {
         REQUEST: "GetFeatureInfo",
         LAYERS: "a,b",
@@ -219,6 +249,27 @@ export const CASES = {
         "BBOX",
       ]),
       expected: { VERSION: "1.1.1", SRS: "EPSG:4326", BBOX: "1,2,3,4" },
+    },
+    "GetMap of WMS 1.0.0": {
+      ask: url("getMap", { ...MAP, crs: "EPSG:4326", version: "1.0.0" }, [
+        "WMTVER",
+        "REQUEST",
+        "SRS",
+        "BBOX",
+      ]),
+      expected: { WMTVER: "1.0.0", REQUEST: "map", SRS: "EPSG:4326", BBOX: "1,2,3,4" },
+    },
+    "GetFeatureInfo of WMS 1.1.1": {
+      ask: askedPoint({ version: "1.1.1" }, ["VERSION", "SRS"], "X", "Y"),
+      expected: {
+        REQUEST: "GetFeatureInfo",
+        LAYERS: "a,b",
+        QUERY_LAYERS: "a,b",
+        INFO_FORMAT: "text/xml",
+        VERSION: "1.1.1",
+        SRS: "EPSG:3857",
+        point: ["1.35000", "3.55000"],
+      },
     },
   },
   "feature info": {

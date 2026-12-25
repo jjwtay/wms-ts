@@ -52,8 +52,8 @@ export async function loadWmsClient() {
     },
     getMap: ({ base, version = "1.3.0", ...options }) => getMapUrl(base, version, mapOf(options)),
     getCapabilities: ({ base }) => getCapabilitiesUrl(base, "1.3.0"),
-    getFeatureInfo: ({ base, i, j, infoFormat, ...options }) =>
-      getFeatureInfoUrl(base, "1.3.0", {
+    getFeatureInfo: ({ base, i, j, infoFormat, version = "1.3.0", ...options }) =>
+      getFeatureInfoUrl(base, version, {
         ...mapOf(options),
         queryLayers: options.layers,
         infoFormat,
