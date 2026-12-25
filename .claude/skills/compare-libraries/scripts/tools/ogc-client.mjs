@@ -3,6 +3,12 @@ import { flatten, legendsOf, intervalOf, timeOf, isNorthFirst } from "./shared.m
 const withoutServer = (url) => url.replace(/server\d+\.example/, "example");
 const urlOf = (endpoint, name) => endpoint.getOperationUrl(name) ?? undefined;
 
+/** The times of a list. It has another form for a period. */
+const datesOf = (values) =>
+  Array.isArray(values) && values.every((one) => one instanceof Date)
+    ? values.map((date) => date.getTime())
+    : undefined;
+
 export async function loadOgcClient() {
   const { enableFallbackWithoutWorker, WmsEndpoint } = await import("@camptocamp/ogc-client");
   enableFallbackWithoutWorker();
@@ -41,6 +47,7 @@ export async function loadOgcClient() {
                   ]),
                 ),
                 time: timeOf(layer.timeDimension?.defaultValue),
+                times: datesOf(layer.timeDimension?.values),
                 interval: intervalOf(layer.timeDimension?.values),
                 queryable: layer.queryable,
                 maxScale: layer.maxScaleDenominator,

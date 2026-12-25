@@ -25,6 +25,12 @@ export const TREE = document130(
     `<Layer><Name>007</Name><Title>Numbered</Title></Layer></Layer>`,
 );
 
+/** `child` has a list of times. */
+export const TIMES = TREE.replace(
+  "2024-01-01T00:00:00Z/2024-01-02T00:00:00Z/PT1H",
+  "2024-01-01T00:00:00Z,2024-01-02T00:00:00Z,2024-02-01T00:00:00Z",
+);
+
 /** The same, with a prefix for the elements of WMS. */
 export const PREFIXED = TREE.replaceAll(/<(\/?)(?![/?!]|sld:)/g, "<$1wms:").replace(
   "xmlns=",
@@ -60,6 +66,7 @@ export const OLDEST = `<?xml version="1.0"?><WMT_MS_Capabilities version="1.0.0"
 export const EXCEPTION = `<?xml version="1.0"?><ServiceExceptionReport version="1.3.0" xmlns="http://www.opengis.net/ogc"><ServiceException code="LayerNotDefined">No layer x</ServiceException></ServiceExceptionReport>`;
 export const EXCEPTION_WITHOUT_CODE = EXCEPTION.replace(' code="LayerNotDefined"', "");
 export const OLD_EXCEPTION = `<?xml version="1.0"?><ServiceExceptionReport version="1.1.1"><ServiceException code="LayerNotDefined">No layer x</ServiceException></ServiceExceptionReport>`;
+export const OLDEST_EXCEPTION = `<?xml version="1.0"?><WMTException version="1.0.0">No layer x</WMTException>`;
 export const TWO_EXCEPTIONS = EXCEPTION.replace(
   "</ServiceExceptionReport>",
   "<ServiceException>Try later</ServiceException></ServiceExceptionReport>",

@@ -124,6 +124,10 @@ export const CASES = {
       ask: layer("child", (l) => l.interval),
       expected: [Date.UTC(2024, 0, 1), Date.UTC(2024, 0, 2)],
     },
+    "a list of times, as dates": {
+      ask: layer("child", (l) => l.times, documents.TIMES),
+      expected: [Date.UTC(2024, 0, 1), Date.UTC(2024, 0, 2), Date.UTC(2024, 1, 1)],
+    },
     "queryable that is inherited": { ask: layer("child", (l) => l.queryable), expected: true },
     "queryable that is turned off": { ask: layer("own", (l) => l.queryable), expected: false },
     "scale that is inherited": { ask: layer("child", (l) => l.maxScale), expected: 50_000 },
@@ -170,6 +174,10 @@ export const CASES = {
       expected: "https://example.com/wms?map=a&op=GetMap&",
     },
     "WMS 1.0.0": { ask: names(documents.OLDEST), expected: ["roads"] },
+    "WMS 1.0.0, a list of codes in one SRS": {
+      ask: layer("roads", (l) => l.crs, documents.OLDEST),
+      expected: ["EPSG:3857", "EPSG:4326"],
+    },
     "WMS 1.0.0, URL of GetMap": {
       ask: async (tool) => (await tool.capabilities(documents.OLDEST)).urls?.GetMap,
       expected: "https://example.com/wms?map=a&op=Map&",
@@ -216,6 +224,10 @@ export const CASES = {
     "box in EPSG:31467": boxOf("EPSG:31467", "2,1,4,3"),
     "box in EPSG:2443, of Japan": boxOf("EPSG:2443", "2,1,4,3"),
     "box in EPSG:25832": boxOf("EPSG:25832", "1,2,3,4"),
+    "box in EPSG:4326, written as a URN": {
+      ask: url("getMap", { ...MAP, crs: "urn:ogc:def:crs:EPSG::4326" }, ["BBOX"]),
+      expected: { BBOX: "2,1,4,3" },
+    },
     "a time": {
       ask: url("getMap", { ...MAP, time: "2024-01-01T00:00:00.000Z" }, ["TIME"]),
       expected: { TIME: "2024-01-01T00:00:00.000Z" },
@@ -328,6 +340,10 @@ export const CASES = {
     },
     "an exception of WMS 1.1.1": {
       ask: async (tool) => /No layer x/.test(await tool.exception(documents.OLD_EXCEPTION)),
+      expected: true,
+    },
+    "an exception of WMS 1.0.0": {
+      ask: async (tool) => /No layer x/.test(await tool.exception(documents.OLDEST_EXCEPTION)),
       expected: true,
     },
     "an exception in place of capabilities": {
