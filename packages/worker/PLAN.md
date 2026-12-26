@@ -2,7 +2,7 @@
 
 Dec 25, 2026 · @JJ
 
-The design of milestone 9 of the [root plan](../../PLAN.md). Nothing is implemented yet. The code below shows the intended shape, and its names can still change.
+The design of milestone 9 of the [root plan](../../PLAN.md). Only the prototype is done. The code below shows the intended shape, and its names can still change.
 
 ## The problem
 
@@ -127,9 +127,10 @@ await kml.add(document); // sends "kml:add" and waits for the answer
 - **Options:** those of `GetMapOptions` in `@wms-ts/request` that make sense without a URL. `bbox` is west/south/east/north for every CRS, so the order of axes does not matter here.
 - **Added options:** `pixelRatio`, so that icons and outlines keep their size on dense screens; `cache: false`, for images that are not worth keeping; and a vertical flip.
 - **Output:** an `ImageBitmap`, or a `Blob` in the `format` asked for.
+- **One layer is not stacked:** its image is copied, unless the request has a background or a flip. Stacking is most of what the library adds.
 - **The image of a plugin stays its own.** The server only draws from it, and never closes, changes or transfers it. The plugin may have it in a cache.
 - **Edges:** a plugin has to consider features just outside the box, or icons and thick outlines are cut off where two images meet.
-- **Cancelling:** an `AbortSignal` cannot be sent to a worker, so the client sends a message when it is aborted. The worker cannot receive that during a long synchronous draw, so plugins draw in chunks and yield between them.
+- **Cancelling:** an `AbortSignal` cannot be sent to a worker, so the client sends a message when it is aborted. The worker cannot receive that during a long synchronous draw, so plugins draw in chunks and yield between them. The helper to yield uses a `MessageChannel`, for the reasons [below](#results-of-the-prototype).
 
 ### Time limits
 
@@ -195,17 +196,50 @@ A request that is wrong in itself, such as one with an unknown layer or CRS, alw
 
 ## What the map libraries need
 
-None of this has been tried yet. The prototype confirms it.
+Tried with the prototype: each showed the right image in the right place, and the new one after the data changed.
 
-- **Leaflet:** an image for each box, drawn on a canvas.
-- **Cesium:** bitmaps, probably flipped vertically. It may have no public way to refresh a single tile, in which case its adapter reloads the layer.
-- **ArcGIS API for JavaScript 3:** URLs of images. Its adapter makes object URLs of `Blob`s.
+- **Leaflet 1.9.4:** a `GridLayer` whose tiles are canvases, which take a bitmap with `transferFromImageBitmap`. The adapter keeps track of its tiles, and draws the new image in the same canvas.
+- **Cesium 1.148:** an imagery provider whose `requestImage` gives a bitmap. It **has to be flipped vertically**, or each tile is upside down. `EPSG:3857` and `EPSG:4326` both work. No public way to refresh was found: the adapter adds a new layer, and removes the old one when the new one has loaded. That requests every tile in view again, and the cache can answer those that did not change.
+- **ArcGIS API for JavaScript 3.46:** a `DynamicMapServiceLayer` whose `getImageUrl` gives the object URL of a `Blob`. Its own `refresh()` works.
+
+## Results of the prototype
+
+Dec 25, 2026, in headless Chromium 161 on Linux (WSL2), **without a GPU**. Medians in milliseconds, from the call until the image is drawn on the main thread. The dummy plugin draws one rectangle, so its time is mostly that of making and sending an image.
+
+| Request                              | 256×256 | 1920×1080 | 3840×2160 |
+| ------------------------------------ | ------- | --------- | --------- |
+| Plugin alone, without the library    | 0.2     | 7.0       | 20.5      |
+| One layer, not stacked, not cached   | 0.4     | 6.7       | 19.4      |
+| One layer, stacked, not cached       | 0.5     | 16.4      | 55.9      |
+| One layer, stacked and cached        | 0.7     | 20.2      | 75.0      |
+| Three layers, stacked and cached     | 1.1     | 31.6      | 113.3     |
+| **From the cache**                   | 0.1     | 6.3       | 26.1      |
+| One layer as a PNG `Blob`, not drawn | 1.0     | 17.4      | 66.7      |
+
+- **A message** there and back takes 0.1 ms.
+- **A screen of 54 small images** takes 1130 ms the first time, with a plugin that needs 20 ms for each, and 10 ms from the cache. The plugin is not called again.
+- **It is fast enough to pan**, for small images and for a whole screen of 1920×1080 from the cache: both fit in a frame of 16.7 ms. A whole screen of 3840×2160 does not, even from the cache.
+- **Copying** the cached image with `createImageBitmap` is faster than with a canvas: 6.3 ms against 10.7 ms at 1920×1080.
+- **The PNG is a best case**, since the picture is almost empty.
+
+How a plugin yields matters, for a draw of 300 ms in chunks of 5 ms that is aborted after 50 ms:
+
+| Yield with           | Aborting works | The whole draw takes |
+| -------------------- | -------------- | -------------------- |
+| Nothing              | No             | 300 ms               |
+| `scheduler.yield()`  | No             | 301 ms               |
+| `setTimeout`         | Yes            | 521 ms               |
+| **`MessageChannel`** | Yes            | 301 ms               |
+
+`scheduler.yield()` continues before messages that are waiting, so it does not help here.
+
+**Not measured:** a computer with a GPU, Firefox and Safari, a real plugin, and memory.
 
 ## Steps
 
 Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose code is thrown away.
 
-1. **Prototype.** Measure what the library itself adds, with a dummy plugin whose drawing takes an adjustable time: the round trip of a message, stacking, copying an image, and a hit in the cache. Do so for one image of the whole screen and for many small ones. Check the needs of the three map libraries.
+1. **Prototype.** (Done, on the branch `worker-prototype`.) Measure what the library itself adds, with a dummy plugin whose drawing takes an adjustable time: the round trip of a message, stacking, copying an image, and a hit in the cache. Do so for one image of the whole screen and for many small ones. Check the needs of the three map libraries.
    - Done when the numbers are in this plan, a hit does not call the plugin, and what the library adds is small enough to pan smoothly. Otherwise stop, and think again.
 2. **Core.** The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors with both values of `onLayerError`, time limits and cancelling.
    - Done when a real browser gets the right pixels from a real worker, for layers stacked in order, with the worker that the client makes and with one passed in; and when the default works in builds of Vite and webpack.
