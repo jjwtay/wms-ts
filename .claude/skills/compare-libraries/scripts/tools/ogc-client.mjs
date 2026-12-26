@@ -47,6 +47,7 @@ export async function loadOgcClient() {
                   ]),
                 ),
                 time: timeOf(layer.timeDimension?.defaultValue),
+                elevations: layer.elevationDimension?.values,
                 times: datesOf(layer.timeDimension?.values),
                 interval: intervalOf(layer.timeDimension?.values),
                 queryable: layer.queryable,

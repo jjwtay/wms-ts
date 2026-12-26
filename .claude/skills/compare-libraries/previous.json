@@ -3,12 +3,12 @@
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@wms-ts/wms130": "0.12.0",
-    "@wms-ts/wms111": "0.12.0",
-    "@wms-ts/wms100": "0.12.0",
-    "@wms-ts/parser": "0.12.0",
-    "@wms-ts/request": "0.12.0",
-    "@wms-ts/feature-info": "0.12.0",
+    "@wms-ts/wms130": "0.13.1",
+    "@wms-ts/wms111": "0.13.1",
+    "@wms-ts/wms100": "0.13.1",
+    "@wms-ts/parser": "0.13.1",
+    "@wms-ts/request": "0.13.1",
+    "@wms-ts/feature-info": "0.13.1",
     "@camptocamp/ogc-client": "2.0.2",
     "ol": "10.11.0",
     "@loaders.gl/ogc": "5.0.11",
@@ -32,7 +32,8 @@
       "capabilities: time that is inherited": "ok",
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "ok",
-      "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of times, as dates": "ok",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -63,7 +64,7 @@
       "requests: box in EPSG:31467": "ok",
       "requests: box in EPSG:2443, of Japan": "ok",
       "requests: box in EPSG:25832": "ok",
-      "requests: box in EPSG:4326, written as a URN": "by hand",
+      "requests: box in EPSG:4326, written as a URN": "ok",
       "requests: a time": "ok",
       "requests: GetFeatureInfo": "ok",
       "requests: GetLegendGraphic": "ok",
@@ -106,6 +107,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "ok",
       "capabilities: a list of times, as dates": "ok",
+      "capabilities: a list of elevations, as numbers": "ok",
       "capabilities: queryable that is inherited": "wrong",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -179,6 +181,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "wrong",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -252,6 +255,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "none",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "none",
@@ -325,6 +329,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -398,6 +403,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -471,6 +477,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "none",
       "capabilities: a list of times, as dates": "none",
+      "capabilities: a list of elevations, as numbers": "none",
       "capabilities: queryable that is inherited": "none",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "none",
@@ -550,20 +557,20 @@
     }
   },
   "size": {
-    "capabilities: wms-ts": 8549,
-    "capabilities: wms-ts, every version": 14051,
+    "capabilities: wms-ts": 8578,
+    "capabilities: wms-ts, every version": 14093,
     "capabilities: ol": 2830,
     "capabilities: loaders.gl": 11063,
     "capabilities: wms-capabilities": 2719,
     "capabilities: wms-client": 29799,
-    "requests: wms-ts": 3660,
+    "requests: wms-ts": 3819,
     "requests: ol": 2510,
     "requests: wms-client": 3289,
-    "feature info: wms-ts": 47973,
-    "feature info: wms-ts, GML 2": 12741,
+    "feature info: wms-ts": 29343,
+    "feature info: wms-ts, GML 2": 10145,
     "feature info: ol": 17098,
     "feature info: loaders.gl": 81245,
-    "all of it: wms-ts": 78871,
+    "all of it: wms-ts": 60281,
     "all of it: ogc-client, only WMS": 33026,
     "all of it: wms-client": 32515
   },
@@ -572,21 +579,21 @@
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 108,
-      "bestMs": 83
+      "medianMs": 105,
+      "bestMs": 88
     },
     "ogc-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 92,
-      "bestMs": 77
+      "medianMs": 91,
+      "bestMs": 78
     },
     "ol": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 4,
-      "medianMs": 457,
+      "runs": 3,
+      "medianMs": 488,
       "bestMs": 436
     },
     "loaders.gl": {
@@ -594,28 +601,28 @@
       "isComplete": true,
       "runs": 9,
       "medianMs": 153,
-      "bestMs": 140
+      "bestMs": 147
     },
     "wms-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 508,
-      "bestMs": 501
+      "medianMs": 514,
+      "bestMs": 506
     },
     "wms-capabilities": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 5,
-      "medianMs": 298,
-      "bestMs": 262
+      "runs": 4,
+      "medianMs": 362,
+      "bestMs": 333
     },
     "jsonix": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 8,
-      "medianMs": 180,
-      "bestMs": 166
+      "runs": 7,
+      "medianMs": 205,
+      "bestMs": 195
     }
   }
 }
