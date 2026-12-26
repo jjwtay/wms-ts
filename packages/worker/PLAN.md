@@ -20,11 +20,11 @@ Emulate a WMS server inside a web worker. Messages take the place of HTTP. A typ
 
 One package with three entry points:
 
-| Import                  | For                                  |
-| ----------------------- | ------------------------------------ |
-| `@wms-ts/worker`        | The client, on the main thread       |
-| `@wms-ts/worker/server` | The server, in the worker            |
-| `@wms-ts/worker/plugin` | The plugin interface and its helpers |
+| Import                  | For                                         |
+| ----------------------- | ------------------------------------------- |
+| `@wms-ts/worker`        | The client, on the main thread              |
+| `@wms-ts/worker/server` | The server, in the worker                   |
+| `@wms-ts/worker/plugin` | The plugin interface, and a helper to yield |
 
 The client and the server are built and released together, as a pair. The client instantiates the worker itself, or takes one that the caller made:
 
@@ -41,7 +41,7 @@ The option is there because each bundler has its own way to find a worker file t
 - **WMS only, without tiles.** A request can have any box, size and CRS: one image for the whole screen, or many small ones. A caller who wants tiles converts x/y/z to boxes, as Leaflet does for WMS. The same tile then gives the same request, which the cache answers. WMTS gets a repository of its own, `wmts-ts`.
 - **No map adapters.** Those for Leaflet, Cesium and the ArcGIS API for JavaScript 3 go in another repository. What they need from this package is [below](#what-the-map-libraries-need).
 - **No layers of its own**, apart from a small example. KML, drawn shapes and ship symbols are plugins in libraries of their own.
-- **No opinion on how often data changes.** A plugin decides when to redraw and what to cache for itself.
+- **No opinion on the data of a plugin.** How much there is, how often it changes, and how its shapes are found, simplified and drawn are up to the plugin, as is what it caches for itself. There is no spatial index here.
 - **No WMS requests over the network.** The server only loads the modules of plugins. A plugin can fetch its own data.
 
 ## Plugins
@@ -140,8 +140,8 @@ None of this has been tried yet. The prototype confirms it.
 
 Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose code is thrown away.
 
-1. **Prototype.** Compare three cases on the same polygons: drawing everything again as today, the whole screen with a spatial index, and repeated boxes with the cache. Check the needs of the three map libraries.
-   - Done when the numbers are in this plan, and panning is clearly better than today. Otherwise stop, and think again.
+1. **Prototype.** Measure what the library itself adds, with a dummy plugin whose drawing takes an adjustable time: the round trip of a message, stacking, copying an image, and a hit in the cache. Do so for one image of the whole screen and for many small ones. Check the needs of the three map libraries.
+   - Done when the numbers are in this plan, a hit does not call the plugin, and what the library adds is small enough to pan smoothly. Otherwise stop, and think again.
 2. **Core.** The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors and cancelling.
    - Done when a real browser gets the right pixels from a real worker, for layers stacked in order, with the worker that the client makes and with one passed in; and when the default works in builds of Vite and webpack.
 3. **Queries.** GetFeatureInfo.
@@ -150,14 +150,14 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
    - Done when a plugin in a module of its own loads in development and in the build of at least one bundler, and `buildCapabilities` writes the capabilities.
 5. **Cache.** The key, the memory limit, invalidating and merged events.
    - Done when tests cover a hit, a miss, an area that does not overlap, and a change during a draw.
-6. **Helpers for plugins.** A spatial index, drawing in chunks, and simplifying shapes for the scale.
-   - Done when the example plugin uses all three, and aborting stops a long draw.
+6. **A helper to yield.** Plugins that draw in chunks use it to let messages through, which cancelling depends on.
+   - Done when aborting stops a long draw of the example plugin.
 7. **Legends and DescribeLayer.**
 8. **Release.** README, a guide for callers, a guide for authors of plugins, and an example plugin. Remove `private`, and add the package to `docs/scripts/api/packages.ts`.
 
 ## Risks
 
-- **First draws stay expensive.** The cache does nothing for an area that was not drawn before, and a request for the whole screen misses on every pan. The spatial index and simplifying have to carry those.
+- **First draws are as fast as the plugin.** The cache does nothing for an area that was not drawn before, and a request for the whole screen misses on every pan. The guide for authors of plugins has to say so.
 - **One slow plugin blocks the others**, since all share a thread. Start with one worker, and keep the messages free of anything that rules out several.
 - **KML in a worker.** `DOMParser` does not exist there, so a plugin that parses XML needs another adapter, such as `@xmlez/adapter-sax`. Copying large objects between threads stalls as well, so such a plugin should also accept a URL or bytes.
 - **Loading plugins by URL.** Bundlers do not see a URL that is only known at run time, and a content security policy can block it.
@@ -166,5 +166,4 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
 
 - [x] Who instantiates the `Worker`? The client by default, and a caller can pass one in instead.
 - [ ] Which dependencies? `@wms-ts/wms130`, `@wms-ts/request` and `@wms-ts/parser` are needed for types only. Suggested: ordinary dependencies, imported with `import type`, so that nothing of them is in the bundle.
-- [ ] Is the spatial index a dependency or written here? Suggested: decide after the prototype.
 - [ ] Should a pan at the same scale reuse the pixels that overlap, and draw only the new strips? Suggested: not in the first release.
