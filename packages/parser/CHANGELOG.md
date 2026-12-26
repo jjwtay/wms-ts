@@ -1,5 +1,17 @@
 # @wms-ts/parser
 
+## 0.14.0
+
+### Minor Changes
+
+- 0e91341: `valuesOf` gives the values of a dimension that is not one of time, such as the elevation: numbers, intervals of numbers with their resolution, and text for anything else. No code has to change.
+
+### Patch Changes
+
+- @wms-ts/wms100@0.14.0
+  - @wms-ts/wms111@0.14.0
+  - @wms-ts/wms130@0.14.0
+
 ## 0.13.1
 
 ### Patch Changes
