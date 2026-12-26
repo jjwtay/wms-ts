@@ -1,5 +1,11 @@
 # @wms-ts/feature-info
 
+## 0.15.0
+
+### Minor Changes
+
+- e24eac3: `parseFeatureInfo` reads the GML in the `<FeatureInfoResponse>` of WMTS. Before, it took this element for that of ArcGIS Server, and gave no features without an error.
+
 ## 0.14.0
 
 No changes in this release.
