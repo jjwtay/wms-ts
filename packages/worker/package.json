@@ -1,0 +1,20 @@
+{
+  "name": "@wms-ts/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A WMS server in a web worker, whose layers are plugins, and its client. Planned.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/wms-ts.git",
+    "directory": "packages/worker"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  }
+}
