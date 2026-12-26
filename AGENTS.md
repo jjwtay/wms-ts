@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This repository houses the `@wms-ts` packages: typed documents and requests for the OGC Web Map Service (WMS) 1.3.0, 1.1.1, 1.1.0 and 1.0.0. The types and the core of the parser are generated from the OGC XML Schemas; a thin hand-written layer covers what a schema cannot say. It is the layer that a WMS client is built on, not a client of WMS servers: nothing here makes WMS requests over the network. `@wms-ts/worker`, which is planned, has a client only for the server that it runs in a web worker. Every package lives under `packages/*`.
+This repository houses the `@wms-ts` packages: typed documents and requests for the OGC Web Map Service (WMS) 1.3.0, 1.1.1, 1.1.0 and 1.0.0. The types and the core of the parser are generated from the OGC XML Schemas; a thin hand-written layer covers what a schema cannot say. It is the layer that a WMS client is built on, not a client of WMS servers: nothing here makes WMS requests over the network. `@wms-ts/worker` has a client only for the server that it runs in a web worker. Every package lives under `packages/*`.
 
 - **`@wms-ts/wms130`** (`packages/wms130`): types for capabilities and service exceptions. Generated, types only.
 - **`@wms-ts/wms111`** (`packages/wms111`): types for the capabilities of 1.1.1 and 1.1.0. Generated from the DTD of 1.1.1, types only.
@@ -10,7 +10,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions and answers to DescribeLayer, and resolves what a layer inherits. Generated core, hand-written API.
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
-- **`@wms-ts/worker`** (`packages/worker`): planned, with no code yet. A WMS server in a web worker, whose layers are plugins, and its client. Hand-written.
+- **`@wms-ts/worker`** (`packages/worker`): in progress, and `private` until its milestone is done. A WMS server in a web worker, whose layers are plugins, and its client. Hand-written, with tests that run in a browser. It has the types of the DOM, so the root `tsconfig.json` leaves it out.
 
 [PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. A package with a large design has a `PLAN.md` of its own, which the root plan links to: [that of `@wms-ts/worker`](packages/worker/PLAN.md). A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
 
@@ -32,7 +32,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 │   ├── wms100/               # Types: WMS 1.0.0 capabilities
 │   ├── request/              # Request URLs
 │   ├── feature-info/         # GetFeatureInfo responses
-│   ├── worker/               # Planned: WMS server in a web worker (no code so far)
+│   ├── worker/               # WMS server in a web worker, and its client (in progress)
 │   └── parser/               # Parser and builder
 │       ├── src/
 │       │   ├── index.ts      # Public API entry point (re-exports only)
@@ -90,7 +90,7 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 - **Never Guess the Axis Order:** The versions before 1.3.0 have x first for every CRS. WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from `data/epsg/axis-orders.txt`, an extract of the SQL files of PROJ. Never edit it by hand: `npm run update:epsg -- <version of PROJ>` writes it.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
-- **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies. No package makes WMS requests over the network; `@wms-ts/worker` will only load the modules of its plugins.
+- **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies. No package makes WMS requests over the network; `@wms-ts/worker` only loads the modules of its plugins and image cache, and only its example of a proxy, which is not published, asks a server.
 - **DescribeLayer Is Read by Hand:** Its schema brings in all of SLD, so `parseLayerDescriptions` has no generated parser. Keep its reports and errors like those of the generated ones.
 - **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML.
 - **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-sax` and `@xmlez/adapter-fast-xml-parser`. `sax` needs Node.js 22, and our packages support 20: recommend it, and never require it.
