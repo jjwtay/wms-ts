@@ -11,7 +11,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
-[PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
+[PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. [ROADMAP.md](ROADMAP.md) has the plans that go beyond this repository, such as WMTS and a map server in a web worker. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
 
 ## Tech Stack & Tooling
 
@@ -49,6 +49,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 ├── package.json              # Root workspace configuration & shared devDependencies
 ├── tsconfig.base.json        # Shared TypeScript compiler settings
 ├── PLAN.md                   # Scope, milestones and open decisions
+├── ROADMAP.md                # Plans that go beyond this repository
 └── AGENTS.md
 ```
 
