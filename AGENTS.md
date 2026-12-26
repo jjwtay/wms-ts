@@ -8,6 +8,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/wms111`** (`packages/wms111`): types for the capabilities of 1.1.1 and 1.1.0. Generated from the DTD of 1.1.1, types only.
 - **`@wms-ts/wms100`** (`packages/wms100`): types for the capabilities of 1.0.0. Generated from its DTD with what servers add to it, types only.
 - **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions and answers to DescribeLayer, and resolves what a layer inherits. Generated core, hand-written API.
+- **`@wms-ts/epsg`** (`packages/epsg`): the axis order, the unit and the short name of the systems of EPSG. Generated tables, hand-written API.
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
@@ -29,6 +30,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 │   ├── wms130/               # Types: WMS 1.3.0 capabilities and exceptions
 │   ├── wms111/               # Types: WMS 1.1.1 and 1.1.0 capabilities
 │   ├── wms100/               # Types: WMS 1.0.0 capabilities
+│   ├── epsg/                 # Axis orders, units and names of the EPSG systems
 │   ├── request/              # Request URLs
 │   ├── feature-info/         # GetFeatureInfo responses
 │   └── parser/               # Parser and builder
@@ -42,7 +44,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 │       ├── package.json
 │       └── tsconfig.json
 ├── .changeset/               # Pending release notes (changesets) and their configuration
-├── data/epsg/                # The axis order of each EPSG code, with the license of PROJ; written by `npm run update:epsg`
+├── data/epsg/                # The axis order and the unit of each EPSG code, with the license of PROJ; written by `npm run update:epsg`
 ├── schemas/                  # Unmodified copies of the XML Schemas, as <host>/<path> of their URL (those of the W3C are downloaded)
 ├── scripts/                  # Repository tooling: `generate.ts` and its modules, with tests
 ├── docs/                     # Documentation site (VitePress), deployed to GitHub Pages
@@ -86,12 +88,12 @@ Every feature, bug fix, or refactor **must** follow the **Red-Green-Refactor** c
 
 - **1.3.0 First:** `parseCapabilities` reads 1.3.0 only, and must not bring in the parser of an older version. `parseAnyCapabilities` reads 1.1.1 and 1.1.0 too, whose types come from the DTD of 1.1.1: `@xmlez/dtd` converts it, and `scripts/generate/targets.ts` has the types of the attributes that are not text. It reads 1.0.0 with types and a parser of its own: `CHANGES_1_0_0` in `targets.ts` adds what servers use and its DTD does not have. Capabilities of a version that a function does not read get a clear unsupported-version error, not a generic parse failure. Service exceptions of the older versions are read all the same, since servers answer requests of 1.3.0 with them. So is the DescribeLayer document of 1.1.1, which GeoServer gives for every version.
 - **Both Capabilities Schemas:** The types are generated from `sld_capabilities.xsd`, which imports `capabilities_1_3_0.xsd`. The base schema alone drops `sld:GetLegendGraphic` and `sld:DescribeLayer`.
-- **Never Guess the Axis Order:** The versions before 1.3.0 have x first for every CRS. WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The table is generated from `data/epsg/axis-orders.txt`, an extract of the SQL files of PROJ. Never edit it by hand: `npm run update:epsg -- <version of PROJ>` writes it.
+- **Never Guess the Axis Order:** The versions before 1.3.0 have x first for every CRS. WMS 1.3.0 uses the axis order of the CRS itself, so `EPSG:4326` wants latitude first in `BBOX`, and `CRS:84` longitude. Take boxes as west/south/east/north, know the codes of the EPSG dataset, and require an explicit `axisOrder` for any other CRS. The tables of `@wms-ts/epsg`, also that of the units, are generated from `data/epsg/`, extracts of the SQL files of PROJ. Never edit them by hand: `npm run update:epsg -- <version of PROJ>` writes them.
 - **The Parsed Document Is Faithful:** It has what the XML has. Child layers inherit CRS, styles, bounding boxes and dimensions by different rules; a separate helper resolves them.
 - **Report What Is Dropped:** Vendor elements (INSPIRE, MapServer, GeoServer) that the types do not know are reported to `onReport`, never lost silently.
-- **No Fetching:** `@wms-ts/request` returns URLs, and has no runtime dependencies.
+- **No Fetching:** `@wms-ts/request` returns URLs. Its only runtime dependency is `@wms-ts/epsg`, which has none.
 - **DescribeLayer Is Read by Hand:** Its schema brings in all of SLD, so `parseLayerDescriptions` has no generated parser. Keep its reports and errors like those of the generated ones.
-- **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML.
+- **Feature Info Has No Schema:** The standard leaves the format open. GML is read with `@gml-ts/parser`, as a peer dependency so that an application has one copy. MapServer's `msGMLOutput` needs a reader of its own, because `gml-ts` reads all its features as one, and so does the `FeatureInfoResponse` of ArcGIS Server, which is not GML. WMTS has an element with the same name: only the namespace tells them apart.
 - **Browsers Come First:** Document `@xmlez/adapter-domparser` as the default adapter, and test with it as well as with `@xmlez/adapter-sax` and `@xmlez/adapter-fast-xml-parser`. `sax` needs Node.js 22, and our packages support 20: recommend it, and never require it.
 - **Fixtures:** Add a document of a real server or of another project, unmodified, only when its license allows redistribution, with that license beside it. Otherwise write one.
 
@@ -151,7 +153,7 @@ npm run check
 # Regenerate the types and parsers from the schemas
 npm run generate
 
-# Take the axis orders of the EPSG dataset from a release of PROJ, before `npm run generate`
+# Take the axis orders and units of the EPSG dataset from a release of PROJ, before `npm run generate`
 npm run update:epsg -- 9.9.1
 
 # Check that the generated modules are up to date

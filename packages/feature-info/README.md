@@ -25,6 +25,9 @@ for (const { feature, parents } of featuresOf(document)) {
 
 There are no features when nothing is at the pixel.
 
+The answers of WMTS servers are read too: most give the same GML, with or without the
+`<FeatureInfoResponse>` of that standard around it.
+
 In Node.js 22 or later, use `saxAdapter` of `@xmlez/adapter-sax` instead, and in Node.js 20
 `fastXmlParserAdapter` of `@xmlez/adapter-fast-xml-parser`.
 
@@ -72,6 +75,7 @@ if (info && infoFormat) {
 | `<msGMLOutput>` of MapServer                     | Is read, as a collection of layers with features       |
 | `<ServiceExceptionReport>`                       | Throws the `ServiceExceptionError` of `@gml-ts/parser` |
 | `<FeatureInfoResponse>` of ArcGIS Server         | Is read, see [below](#arcgis-server)                   |
+| `<FeatureInfoResponse>` of WMTS                  | The GML in it is read                                  |
 | Other XML, such as the `text/xml` of QGIS Server | Throws an `UnsupportedFeatureInfoError`                |
 | Plain text, HTML or JSON                         | Is not for this package; what is not XML throws        |
 

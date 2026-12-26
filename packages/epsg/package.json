@@ -1,0 +1,46 @@
+{
+  "name": "@wms-ts/epsg",
+  "version": "0.14.0",
+  "description": "The axis order, the unit and the short name of the coordinate reference systems of EPSG.",
+  "keywords": [
+    "axis-order",
+    "coordinate-reference-system",
+    "epsg",
+    "ogc",
+    "typescript"
+  ],
+  "homepage": "https://jjwtay.github.io/wms-ts/packages/epsg",
+  "bugs": "https://github.com/jjwtay/wms-ts/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjwtay/wms-ts.git",
+    "directory": "packages/epsg"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@wms-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

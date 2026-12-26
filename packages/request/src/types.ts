@@ -1,10 +1,5 @@
 /** Shared public types of @wms-ts/request. */
-
-/**
- * The order in which a coordinate reference system has its axes: `"east-north"`
- * for x or longitude first, `"north-east"` for northing or latitude first.
- */
-export type AxisOrder = "east-north" | "north-east";
+import type { AxisOrder } from "@wms-ts/epsg";
 
 /**
  * A box as `[west, south, east, north]`, in the units of the coordinate reference

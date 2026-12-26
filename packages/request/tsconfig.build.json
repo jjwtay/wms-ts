@@ -9,5 +9,10 @@
     "sourceMap": true,
     "types": []
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../epsg/tsconfig.build.json"
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 /**
  * Generates the types of each kind of WMS document from its schema, and its
- * parser from those types. Also the axis order of the EPSG codes, from
+ * parser from those types. Also the axis order and the unit of the EPSG codes, from
  * `data/epsg/`.
  *
  * Run `npm run generate` after changing a schema or updating `@xmlez/*`. With
@@ -16,6 +16,7 @@ import { emit } from "./generate/output.ts";
 import { generateParserModule } from "./generate/parser-module.ts";
 import { TARGETS } from "./generate/targets.ts";
 import { generateTypesModule } from "./generate/types-module.ts";
+import { generateUnitModule, UNIT_MODULE } from "./generate/unit-module.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const check = process.argv.includes("--check");
@@ -39,6 +40,7 @@ for (const target of TARGETS) {
 }
 
 await update(AXIS_ORDER_MODULE, await generateAxisOrderModule(root));
+await update(UNIT_MODULE, await generateUnitModule(root));
 
 if (check && stale.length > 0) {
   console.error("Run `npm run generate` to update the generated modules.");

@@ -17,6 +17,7 @@ next.
 | [`@wms-ts/parser`](packages/parser)             | Parses and builds capabilities, parses exceptions and answers to DescribeLayer | Ready  |
 | [`@wms-ts/request`](packages/request)           | Builds the URLs of requests                                                    | Ready  |
 | [`@wms-ts/feature-info`](packages/feature-info) | Reads the responses to GetFeatureInfo                                          | Ready  |
+| [`@wms-ts/epsg`](packages/epsg)                 | The axis order, the unit and the short name of the systems of EPSG             | Ready  |
 
 ```ts
 import { parseCapabilities, resolveLayer } from "@wms-ts/parser";
@@ -47,7 +48,7 @@ map: see [Older versions](packages/parser#older-versions) of `@wms-ts/parser`.
 
 ## How it is put together
 
-- `data/epsg/` holds the axis order of each EPSG code, which `npm run update:epsg` takes from
+- `data/epsg/` holds the axis order and the unit of each EPSG code, which `npm run update:epsg` takes from
   [PROJ](https://proj.org), with the license of PROJ.
 - `schemas/` holds unmodified copies of the OGC schemas, laid out by their URL.
   Those of the W3C, and the DTDs of WMS 1.1.1 and 1.0.0, do not say under which terms they can be

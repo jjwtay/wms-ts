@@ -4,7 +4,7 @@
  *     npm run update:epsg -- 9.9.1
  *
  * Then look at the difference, run `npm run generate`, and write the versions in the
- * README of `@wms-ts/request`.
+ * README of `@wms-ts/epsg`.
  */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,6 +15,9 @@ import { axisOrderExtract } from "./generate/axis-order-extract.ts";
 import { AXIS_ORDER_EXTRACT } from "./generate/axis-order-module.ts";
 import { axisOrdersOf } from "./generate/axis-orders.ts";
 import { downloadFile } from "./generate/downloaded-schemas.ts";
+import { unitExtract } from "./generate/unit-extract.ts";
+import { UNIT_EXTRACT } from "./generate/unit-module.ts";
+import { unitsOf } from "./generate/units.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const version = process.argv[2] ?? "";
@@ -43,15 +46,21 @@ const [license, about, ...tables] = await Promise.all(
     "data/sql/axis.sql",
     "data/sql/geodetic_crs.sql",
     "data/sql/projected_crs.sql",
+    "data/sql/unit_of_measure.sql",
   ].map(fileOfProj),
 );
 if (license === undefined || about === undefined) {
   throw new Error("Unreachable: every file is there, or the download has thrown");
 }
 const dataset = `${metadata(about, "EPSG.VERSION")} (${metadata(about, "EPSG.DATE")})`;
-const orders = axisOrdersOf(tables.join("\n"));
+const sql = tables.join("\n");
+const orders = axisOrdersOf(sql);
+const units = unitsOf(sql);
 const source = `EPSG dataset ${dataset} of the IOGP, as PROJ ${version} has it`;
 const extract = path.join(root, AXIS_ORDER_EXTRACT);
 await writeFile(extract, axisOrderExtract(orders, source));
+await writeFile(path.join(root, UNIT_EXTRACT), unitExtract(units, source));
 await writeFile(path.join(path.dirname(extract), "LICENSE-PROJ.txt"), license);
-console.log(`Wrote the order of ${orders.size} codes, of the ${source}`);
+console.log(
+  `Wrote the order of ${orders.size} codes and the unit of ${units.codes.size}, of the ${source}`,
+);

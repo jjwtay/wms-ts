@@ -1,0 +1,3132 @@
+# Source: EPSG dataset v13.108 (2026-11-30) of the IOGP, as PROJ 9.9.1 has it
+# metre = 1
+# Clarke's link = 0.201166195164
+# Gold Coast foot = 0.3047997101815088
+# US survey foot = 0.30480060960121924
+# foot = 0.3048
+# Clarke's foot = 0.3047972654
+# link = 0.201168
+# British chain (Sears 1922 truncated) = 20.116756
+# Clarke's yard = 0.9143917962
+# kilometre = 1000
+# Indian yard = 0.9143985307444408
+# British chain (Benoit 1895 B) = 20.116782494375872
+# British yard (Sears 1922) = 0.9143984146160287
+# German legal metre = 1.0000135965
+# British chain (Sears 1922) = 20.116765121552632
+# British foot (Sears 1922) = 0.3047994715386762
+# degree (supplier to define representation) = 111319.49079327346
+# grad = 100187.5417139461
+2000-2065 metre
+2066 Clarke's link
+2067-2135 metre
+2136 Gold Coast foot
+2137-2154 metre
+2155 US survey foot
+2156-2158 metre
+2159-2160 Gold Coast foot
+2161-2180 metre
+2188-2193 metre
+2194 US survey foot
+2195-2203 metre
+2204 US survey foot
+2205-2221 metre
+2222-2224 foot
+2225-2250 US survey foot
+2251-2253 foot
+2254-2255 US survey foot
+2256 foot
+2257-2264 US survey foot
+2265-2266 foot
+2267-2268 US survey foot
+2269-2270 foot
+2271-2272 US survey foot
+2273 foot
+2274-2279 US survey foot
+2280-2282 foot
+2283-2289 US survey foot
+2290-2292 metre
+2294-2313 metre
+2314 Clarke's foot
+2315-2866 metre
+2867-2869 foot
+2870-2895 US survey foot
+2896-2898 foot
+2899-2900 US survey foot
+2901 foot
+2902-2908 US survey foot
+2909-2910 foot
+2911-2912 US survey foot
+2913-2914 foot
+2915-2920 US survey foot
+2921-2923 foot
+2924-2930 US survey foot
+2931-2963 metre
+2964-2968 US survey foot
+2969-2973 metre
+2975-2991 metre
+2992 foot
+2993 metre
+2994 foot
+2995-3079 metre
+3080 foot
+3081-3088 metre
+3089 US survey foot
+3090 metre
+3091 US survey foot
+3092-3101 metre
+3102 US survey foot
+3103-3138 metre
+3139-3140 link
+3141-3166 metre
+3167 British chain (Sears 1922 truncated)
+3168-3358 metre
+3359 foot
+3360 metre
+3361 foot
+3362 metre
+3363 US survey foot
+3364 metre
+3365 US survey foot
+3366-3403 metre
+3404 US survey foot
+3405-3406 metre
+3407 Clarke's foot
+3408-3416 metre
+3417-3438 US survey foot
+3439-3440 metre
+3441-3446 US survey foot
+3447-3450 metre
+3451-3459 US survey foot
+3460-3478 metre
+3479 foot
+3480 metre
+3481 foot
+3482 metre
+3483 foot
+3484 metre
+3485 US survey foot
+3486 metre
+3487 US survey foot
+3488-3489 metre
+3490 US survey foot
+3491 metre
+3492 US survey foot
+3493 metre
+3494 US survey foot
+3495 metre
+3496 US survey foot
+3497 metre
+3498 US survey foot
+3499 metre
+3500 US survey foot
+3501 metre
+3502 US survey foot
+3503 metre
+3504 US survey foot
+3505 metre
+3506 US survey foot
+3507 metre
+3508 US survey foot
+3509 metre
+3510 US survey foot
+3511 metre
+3512 US survey foot
+3513-3514 metre
+3515 US survey foot
+3516 metre
+3517 US survey foot
+3518 metre
+3519 US survey foot
+3520 metre
+3521 US survey foot
+3522 metre
+3523 US survey foot
+3524 metre
+3525 US survey foot
+3526 metre
+3527 US survey foot
+3528 metre
+3529 US survey foot
+3530 metre
+3531 US survey foot
+3532 metre
+3533 US survey foot
+3534 metre
+3535 US survey foot
+3536 metre
+3537 US survey foot
+3538 metre
+3539 US survey foot
+3540 metre
+3541 US survey foot
+3542 metre
+3543 US survey foot
+3544 metre
+3545 US survey foot
+3546 metre
+3547 US survey foot
+3548 metre
+3549 US survey foot
+3550 metre
+3551 US survey foot
+3552 metre
+3553 US survey foot
+3554-3559 metre
+3560-3570 US survey foot
+3571-3581 metre
+3582 US survey foot
+3583 metre
+3584 US survey foot
+3585 metre
+3586 US survey foot
+3587 metre
+3588 foot
+3589 metre
+3590 foot
+3591-3592 metre
+3593 foot
+3594-3597 metre
+3598 US survey foot
+3599 metre
+3600 US survey foot
+3601-3604 metre
+3605 foot
+3606-3607 metre
+3608 US survey foot
+3609 metre
+3610 US survey foot
+3611 metre
+3612 US survey foot
+3613 metre
+3614 US survey foot
+3615 metre
+3616 US survey foot
+3617 metre
+3618 US survey foot
+3619 metre
+3620 US survey foot
+3621 metre
+3622 US survey foot
+3623 metre
+3624 US survey foot
+3625 metre
+3626 US survey foot
+3627 metre
+3628 US survey foot
+3629 metre
+3630 US survey foot
+3631 metre
+3632 US survey foot
+3633 metre
+3634 foot
+3635 metre
+3636 foot
+3637-3639 metre
+3640 US survey foot
+3641 metre
+3642 US survey foot
+3643 metre
+3644 foot
+3645 metre
+3646 foot
+3647 metre
+3648 foot
+3649 metre
+3650 US survey foot
+3651 metre
+3652 US survey foot
+3653 metre
+3654 US survey foot
+3655 metre
+3656 foot
+3657 metre
+3658 US survey foot
+3659 metre
+3660 US survey foot
+3661 metre
+3662 US survey foot
+3663 metre
+3664 US survey foot
+3665-3667 metre
+3668 US survey foot
+3669 metre
+3670 US survey foot
+3671 metre
+3672 US survey foot
+3673 metre
+3674 US survey foot
+3675 metre
+3676 foot
+3677 US survey foot
+3678 metre
+3679 foot
+3680 US survey foot
+3681 metre
+3682 foot
+3683 US survey foot
+3684-3685 metre
+3686 US survey foot
+3687 metre
+3688 US survey foot
+3689 metre
+3690 US survey foot
+3691 metre
+3692 US survey foot
+3693-3695 metre
+3696 US survey foot
+3697 metre
+3698 US survey foot
+3699 metre
+3700 US survey foot
+3701-3727 metre
+3728-3739 US survey foot
+3740-3752 metre
+3753-3760 US survey foot
+3761-3791 metre
+3793-3802 metre
+3812 metre
+3814-3816 metre
+3819 degree (supplier to define representation)
+3821 degree (supplier to define representation)
+3824 degree (supplier to define representation)
+3825-3829 metre
+3832-3852 metre
+3854 metre
+3857 metre
+3873-3885 metre
+3889 degree (supplier to define representation)
+3890-3893 metre
+3906 degree (supplier to define representation)
+3907-3912 metre
+3920 metre
+3942-3950 metre
+3968-3970 metre
+3973-3976 metre
+3978-3979 metre
+3985-3989 metre
+3991-3992 US survey foot
+3993-3997 metre
+4001-4016 degree (supplier to define representation)
+4018-4025 degree (supplier to define representation)
+4026 metre
+4027-4034 degree (supplier to define representation)
+4036 degree (supplier to define representation)
+4037-4038 metre
+4041-4047 degree (supplier to define representation)
+4048-4051 metre
+4052-4055 degree (supplier to define representation)
+4056-4063 metre
+4071 metre
+4075 degree (supplier to define representation)
+4081 degree (supplier to define representation)
+4082-4083 metre
+4087-4088 metre
+4093-4096 metre
+4120-4124 degree (supplier to define representation)
+4127-4139 degree (supplier to define representation)
+4141-4171 degree (supplier to define representation)
+4173-4176 degree (supplier to define representation)
+4178-4184 degree (supplier to define representation)
+4188-4216 degree (supplier to define representation)
+4217 US survey foot
+4218-4225 degree (supplier to define representation)
+4227 degree (supplier to define representation)
+4229-4233 degree (supplier to define representation)
+4236-4259 degree (supplier to define representation)
+4261-4286 degree (supplier to define representation)
+4288-4289 degree (supplier to define representation)
+4292-4293 degree (supplier to define representation)
+4295 degree (supplier to define representation)
+4297-4304 degree (supplier to define representation)
+4306-4319 degree (supplier to define representation)
+4322 degree (supplier to define representation)
+4324 degree (supplier to define representation)
+4326 degree (supplier to define representation)
+4390-4398 metre
+4399-4413 US survey foot
+4414-4415 metre
+4417 metre
+4418-4433 US survey foot
+4434 metre
+4437 metre
+4438-4439 US survey foot
+4455-4457 US survey foot
+4462 metre
+4463 degree (supplier to define representation)
+4467 metre
+4470 degree (supplier to define representation)
+4471 metre
+4474 metre
+4475 degree (supplier to define representation)
+4483 degree (supplier to define representation)
+4484-4489 metre
+4490 degree (supplier to define representation)
+4491-4554 metre
+4555 degree (supplier to define representation)
+4558 degree (supplier to define representation)
+4559 metre
+4568-4589 metre
+4600-4633 degree (supplier to define representation)
+4635-4646 degree (supplier to define representation)
+4647 metre
+4652-4656 metre
+4657-4765 degree (supplier to define representation)
+4766-4800 metre
+4801-4806 degree (supplier to define representation)
+4807 grad
+4808-4809 degree (supplier to define representation)
+4810-4811 grad
+4812 metre
+4813-4815 degree (supplier to define representation)
+4816 grad
+4817-4818 degree (supplier to define representation)
+4819 grad
+4820 degree (supplier to define representation)
+4821 grad
+4822 metre
+4823-4824 degree (supplier to define representation)
+4826 metre
+4839 metre
+4855-4880 metre
+4901-4902 grad
+4903-4904 degree (supplier to define representation)
+5013 degree (supplier to define representation)
+5014-5018 metre
+5041-5042 metre
+5048 metre
+5069-5072 metre
+5105-5130 metre
+5132 degree (supplier to define representation)
+5167-5188 metre
+5221 metre
+5223-5225 metre
+5228-5229 degree (supplier to define representation)
+5233 degree (supplier to define representation)
+5234-5235 metre
+5243 metre
+5246 degree (supplier to define representation)
+5247 metre
+5252 degree (supplier to define representation)
+5253-5259 metre
+5264 degree (supplier to define representation)
+5266 metre
+5269-5275 metre
+5292-5311 metre
+5316 metre
+5320-5321 metre
+5324 degree (supplier to define representation)
+5325 metre
+5329-5331 metre
+5337 metre
+5340 degree (supplier to define representation)
+5343-5349 metre
+5354 degree (supplier to define representation)
+5355-5357 metre
+5360 degree (supplier to define representation)
+5361-5362 metre
+5365 degree (supplier to define representation)
+5367 metre
+5371 degree (supplier to define representation)
+5373 degree (supplier to define representation)
+5381 degree (supplier to define representation)
+5382-5383 metre
+5387-5389 metre
+5393 degree (supplier to define representation)
+5396 metre
+5451 degree (supplier to define representation)
+5456-5463 metre
+5464 degree (supplier to define representation)
+5466 metre
+5467 degree (supplier to define representation)
+5469 metre
+5472 Clarke's yard
+5479-5482 metre
+5489 degree (supplier to define representation)
+5490 metre
+5513-5516 metre
+5518-5520 metre
+5523 metre
+5524 degree (supplier to define representation)
+5527 degree (supplier to define representation)
+5530-5539 metre
+5546 degree (supplier to define representation)
+5550-5552 metre
+5559 metre
+5561 degree (supplier to define representation)
+5562-5583 metre
+5588 foot
+5589 Clarke's foot
+5593 degree (supplier to define representation)
+5596 metre
+5623-5625 US survey foot
+5627 metre
+5629 metre
+5631-5639 metre
+5641 metre
+5643-5644 metre
+5646 US survey foot
+5649-5653 metre
+5654-5655 US survey foot
+5659 metre
+5663-5680 metre
+5681 degree (supplier to define representation)
+5682-5685 metre
+5700 metre
+5825 metre
+5836-5837 metre
+5839 metre
+5842 metre
+5844 metre
+5858 metre
+5875-5877 metre
+5879-5880 metre
+5886 degree (supplier to define representation)
+5887 metre
+5890 metre
+5896-5899 metre
+5921-5940 metre
+6050-6125 metre
+6128-6129 foot
+6135 degree (supplier to define representation)
+6141 foot
+6200-6202 US survey foot
+6204 metre
+6207 degree (supplier to define representation)
+6210-6211 metre
+6244-6275 metre
+6307 metre
+6311 degree (supplier to define representation)
+6312 metre
+6316 metre
+6318 degree (supplier to define representation)
+6322 degree (supplier to define representation)
+6325 degree (supplier to define representation)
+6328-6348 metre
+6350-6356 metre
+6362 metre
+6365 degree (supplier to define representation)
+6366-6372 metre
+6381-6387 metre
+6391 foot
+6393-6404 metre
+6405 foot
+6406 metre
+6407 foot
+6408 metre
+6409 foot
+6410 metre
+6411 US survey foot
+6412 metre
+6413 US survey foot
+6414-6415 metre
+6416 US survey foot
+6417 metre
+6418 US survey foot
+6419 metre
+6420 US survey foot
+6421 metre
+6422 US survey foot
+6423 metre
+6424 US survey foot
+6425 metre
+6426 US survey foot
+6427 metre
+6428 US survey foot
+6429 metre
+6430 US survey foot
+6431 metre
+6432 US survey foot
+6433 metre
+6434 US survey foot
+6435 metre
+6436 US survey foot
+6437 metre
+6438 US survey foot
+6439-6440 metre
+6441 US survey foot
+6442 metre
+6443 US survey foot
+6444 metre
+6445 US survey foot
+6446 metre
+6447 US survey foot
+6448 metre
+6449 US survey foot
+6450 metre
+6451 US survey foot
+6452 metre
+6453 US survey foot
+6454 metre
+6455 US survey foot
+6456 metre
+6457 US survey foot
+6458 metre
+6459 US survey foot
+6460 metre
+6461 US survey foot
+6462 metre
+6463 US survey foot
+6464 metre
+6465 US survey foot
+6466 metre
+6467 US survey foot
+6468 metre
+6469 US survey foot
+6470 metre
+6471 US survey foot
+6472 metre
+6473 US survey foot
+6474 metre
+6475 US survey foot
+6476 metre
+6477 US survey foot
+6478 metre
+6479 US survey foot
+6480-6483 metre
+6484 US survey foot
+6485 metre
+6486 US survey foot
+6487 metre
+6488 US survey foot
+6489 metre
+6490 US survey foot
+6491 metre
+6492 US survey foot
+6493 metre
+6494 foot
+6495 metre
+6496 foot
+6497-6498 metre
+6499 foot
+6500 metre
+6501 US survey foot
+6502 metre
+6503 US survey foot
+6504 metre
+6505 US survey foot
+6506 metre
+6507 US survey foot
+6508-6509 metre
+6510 US survey foot
+6511-6514 metre
+6515 foot
+6516 metre
+6517 US survey foot
+6518 metre
+6519 US survey foot
+6520 metre
+6521 US survey foot
+6522 metre
+6523 US survey foot
+6524 metre
+6525 US survey foot
+6526 metre
+6527 US survey foot
+6528 metre
+6529 US survey foot
+6530 metre
+6531 US survey foot
+6532 metre
+6533 US survey foot
+6534 metre
+6535 US survey foot
+6536 metre
+6537 US survey foot
+6538 metre
+6539 US survey foot
+6540 metre
+6541 US survey foot
+6542 metre
+6543 US survey foot
+6544 metre
+6545 foot
+6546 metre
+6547 foot
+6548 metre
+6549 US survey foot
+6550 metre
+6551 US survey foot
+6552 metre
+6553 US survey foot
+6554 metre
+6555 US survey foot
+6556 metre
+6557 foot
+6558 metre
+6559 foot
+6560 metre
+6561 foot
+6562 metre
+6563 US survey foot
+6564 metre
+6565 US survey foot
+6566-6567 metre
+6568 US survey foot
+6569 metre
+6570 foot
+6571 metre
+6572 US survey foot
+6573 metre
+6574 US survey foot
+6575 metre
+6576 US survey foot
+6577 metre
+6578 US survey foot
+6579-6581 metre
+6582 US survey foot
+6583 metre
+6584 US survey foot
+6585 metre
+6586 US survey foot
+6587 metre
+6588 US survey foot
+6589 metre
+6590 US survey foot
+6591-6592 metre
+6593 US survey foot
+6594 metre
+6595 US survey foot
+6596 metre
+6597 US survey foot
+6598 metre
+6599 US survey foot
+6600 metre
+6601 US survey foot
+6602 metre
+6603 US survey foot
+6604 metre
+6605 US survey foot
+6606 metre
+6607 US survey foot
+6608 metre
+6609 US survey foot
+6610-6611 metre
+6612 US survey foot
+6613 metre
+6614 US survey foot
+6615 metre
+6616 US survey foot
+6617 metre
+6618 US survey foot
+6619-6624 metre
+6625-6627 US survey foot
+6628-6632 metre
+6633 US survey foot
+6634-6637 metre
+6646 metre
+6668 degree (supplier to define representation)
+6669-6692 metre
+6703 metre
+6706 degree (supplier to define representation)
+6707-6709 metre
+6720-6723 metre
+6732-6738 metre
+6783 degree (supplier to define representation)
+6784 metre
+6785 foot
+6786 metre
+6787 foot
+6788 metre
+6789 foot
+6790 metre
+6791 foot
+6792 metre
+6793 foot
+6794 metre
+6795 foot
+6796 metre
+6797 foot
+6798 metre
+6799 foot
+6800 metre
+6801 foot
+6802 metre
+6803 foot
+6804 metre
+6805 foot
+6806 metre
+6807 foot
+6808 metre
+6809 foot
+6810 metre
+6811 foot
+6812 metre
+6813 foot
+6814 metre
+6815 foot
+6816 metre
+6817 foot
+6818 metre
+6819 foot
+6820 metre
+6821 foot
+6822 metre
+6823 foot
+6824 metre
+6825 foot
+6826 metre
+6827 foot
+6828 metre
+6829 foot
+6830 metre
+6831 foot
+6832 metre
+6833 foot
+6834 metre
+6835 foot
+6836 metre
+6837 foot
+6838 metre
+6839 foot
+6840 metre
+6841 foot
+6842 metre
+6843 foot
+6844 metre
+6845 foot
+6846 metre
+6847 foot
+6848 metre
+6849 foot
+6850 metre
+6851 foot
+6852 metre
+6853 foot
+6854 metre
+6855 foot
+6856 metre
+6857 foot
+6858 metre
+6859 foot
+6860 metre
+6861 foot
+6862 metre
+6863 foot
+6867 metre
+6868 foot
+6870 metre
+6875-6876 metre
+6879 metre
+6880 US survey foot
+6881-6883 degree (supplier to define representation)
+6884 metre
+6885 foot
+6886 metre
+6887 foot
+6892 degree (supplier to define representation)
+6894 degree (supplier to define representation)
+6915 metre
+6922 metre
+6923 US survey foot
+6924 metre
+6925 US survey foot
+6931-6933 metre
+6956-6959 metre
+6962 metre
+6966 US survey foot
+6980 degree (supplier to define representation)
+6983 degree (supplier to define representation)
+6984 metre
+6987 degree (supplier to define representation)
+6990 degree (supplier to define representation)
+6991 metre
+6996 metre
+6997 US survey foot
+7005-7007 metre
+7035 degree (supplier to define representation)
+7037 degree (supplier to define representation)
+7039 degree (supplier to define representation)
+7041 degree (supplier to define representation)
+7057-7070 US survey foot
+7073 degree (supplier to define representation)
+7074-7082 metre
+7084 degree (supplier to define representation)
+7086 degree (supplier to define representation)
+7088 degree (supplier to define representation)
+7109-7118 metre
+7119-7127 foot
+7128 US survey foot
+7131 metre
+7132 US survey foot
+7133 degree (supplier to define representation)
+7136 degree (supplier to define representation)
+7139 degree (supplier to define representation)
+7142 metre
+7257 metre
+7258 US survey foot
+7259 metre
+7260 US survey foot
+7261 metre
+7262 US survey foot
+7263 metre
+7264 US survey foot
+7265 metre
+7266 US survey foot
+7267 metre
+7268 US survey foot
+7269 metre
+7270 US survey foot
+7271 metre
+7272 US survey foot
+7273 metre
+7274 US survey foot
+7275 metre
+7276 US survey foot
+7277 metre
+7278 US survey foot
+7279 metre
+7280 US survey foot
+7281 metre
+7282 US survey foot
+7283 metre
+7284 US survey foot
+7285 metre
+7286 US survey foot
+7287 metre
+7288 US survey foot
+7289 metre
+7290 US survey foot
+7291 metre
+7292 US survey foot
+7293 metre
+7294 US survey foot
+7295 metre
+7296 US survey foot
+7297 metre
+7298 US survey foot
+7299 metre
+7300 US survey foot
+7301 metre
+7302 US survey foot
+7303 metre
+7304 US survey foot
+7305 metre
+7306 US survey foot
+7307 metre
+7308 US survey foot
+7309 metre
+7310 US survey foot
+7311 metre
+7312 US survey foot
+7313 metre
+7314 US survey foot
+7315 metre
+7316 US survey foot
+7317 metre
+7318 US survey foot
+7319 metre
+7320 US survey foot
+7321 metre
+7322 US survey foot
+7323 metre
+7324 US survey foot
+7325 metre
+7326 US survey foot
+7327 metre
+7328 US survey foot
+7329 metre
+7330 US survey foot
+7331 metre
+7332 US survey foot
+7333 metre
+7334 US survey foot
+7335 metre
+7336 US survey foot
+7337 metre
+7338 US survey foot
+7339 metre
+7340 US survey foot
+7341 metre
+7342 US survey foot
+7343 metre
+7344 US survey foot
+7345 metre
+7346 US survey foot
+7347 metre
+7348 US survey foot
+7349 metre
+7350 US survey foot
+7351 metre
+7352 US survey foot
+7353 metre
+7354 US survey foot
+7355 metre
+7356 US survey foot
+7357 metre
+7358 US survey foot
+7359 metre
+7360 US survey foot
+7361 metre
+7362 US survey foot
+7363 metre
+7364 US survey foot
+7365 metre
+7366 US survey foot
+7367 metre
+7368 US survey foot
+7369 metre
+7370 US survey foot
+7373 degree (supplier to define representation)
+7374-7376 metre
+7528-7586 metre
+7587-7645 US survey foot
+7683 degree (supplier to define representation)
+7686 degree (supplier to define representation)
+7692-7696 metre
+7755-7787 metre
+7791-7795 metre
+7798 degree (supplier to define representation)
+7799-7801 metre
+7803-7805 metre
+7825-7831 metre
+7844 degree (supplier to define representation)
+7845-7859 metre
+7877-7878 metre
+7881 degree (supplier to define representation)
+7882-7883 metre
+7886 degree (supplier to define representation)
+7887 metre
+7899 metre
+7991-7992 metre
+8013-8032 metre
+8035-8036 US survey foot
+8042-8043 degree (supplier to define representation)
+8044-8045 metre
+8058-8059 metre
+8065-8068 foot
+8082-8083 metre
+8086 degree (supplier to define representation)
+8088 metre
+8090 metre
+8091 US survey foot
+8092 metre
+8093 US survey foot
+8095 metre
+8096 US survey foot
+8097 metre
+8098 US survey foot
+8099 metre
+8100 US survey foot
+8101 metre
+8102 US survey foot
+8103 metre
+8104 US survey foot
+8105 metre
+8106 US survey foot
+8107 metre
+8108 US survey foot
+8109 metre
+8110 US survey foot
+8111 metre
+8112 US survey foot
+8113 metre
+8114 US survey foot
+8115 metre
+8116 US survey foot
+8117 metre
+8118 US survey foot
+8119 metre
+8120 US survey foot
+8121 metre
+8122 US survey foot
+8123 metre
+8124 US survey foot
+8125 metre
+8126 US survey foot
+8127 metre
+8128 US survey foot
+8129 metre
+8130 US survey foot
+8131 metre
+8132 US survey foot
+8133 metre
+8134 US survey foot
+8135 metre
+8136 US survey foot
+8137 metre
+8138 US survey foot
+8139 metre
+8140 US survey foot
+8141 metre
+8142 US survey foot
+8143 metre
+8144 US survey foot
+8145 metre
+8146 US survey foot
+8147 metre
+8148 US survey foot
+8149 metre
+8150 US survey foot
+8151 metre
+8152 US survey foot
+8153 metre
+8154 US survey foot
+8155 metre
+8156 US survey foot
+8157 metre
+8158 US survey foot
+8159 metre
+8160 US survey foot
+8161 metre
+8162 US survey foot
+8163 metre
+8164 US survey foot
+8165 metre
+8166 US survey foot
+8167 metre
+8168 US survey foot
+8169 metre
+8170 US survey foot
+8171 metre
+8172 US survey foot
+8173 metre
+8177 US survey foot
+8179 metre
+8180 US survey foot
+8181 metre
+8182 US survey foot
+8184 metre
+8185 US survey foot
+8187 metre
+8189 US survey foot
+8191 metre
+8193 US survey foot
+8196 metre
+8197 US survey foot
+8198 metre
+8200 US survey foot
+8201 metre
+8202 US survey foot
+8203 metre
+8204 US survey foot
+8205 metre
+8206 US survey foot
+8207 metre
+8208 US survey foot
+8209 metre
+8210 US survey foot
+8212 metre
+8213 US survey foot
+8214 metre
+8216 US survey foot
+8218 metre
+8220 US survey foot
+8222 metre
+8224 US survey foot
+8225 metre
+8226 US survey foot
+8232 degree (supplier to define representation)
+8237 degree (supplier to define representation)
+8240 degree (supplier to define representation)
+8246 degree (supplier to define representation)
+8249 degree (supplier to define representation)
+8252 degree (supplier to define representation)
+8255 degree (supplier to define representation)
+8311 metre
+8312 foot
+8313 metre
+8314 foot
+8315 metre
+8316 foot
+8317 metre
+8318 foot
+8319 metre
+8320 foot
+8321 metre
+8322 foot
+8323 metre
+8324 foot
+8325 metre
+8326 foot
+8327 metre
+8328 foot
+8329 metre
+8330 foot
+8331 metre
+8332 foot
+8333 metre
+8334 foot
+8335 metre
+8336 foot
+8337 metre
+8338 foot
+8339 metre
+8340 foot
+8341 metre
+8342 foot
+8343 metre
+8344 foot
+8345 metre
+8346 foot
+8347 metre
+8348 foot
+8351 degree (supplier to define representation)
+8352-8353 metre
+8379 metre
+8380 US survey foot
+8381 metre
+8382 US survey foot
+8383 metre
+8384 US survey foot
+8385 metre
+8387 US survey foot
+8391 metre
+8395 metre
+8427-8428 degree (supplier to define representation)
+8431 degree (supplier to define representation)
+8433 metre
+8441 metre
+8455-8456 metre
+8518-8529 US survey foot
+8531 US survey foot
+8533-8536 US survey foot
+8538-8540 US survey foot
+8545 degree (supplier to define representation)
+8677-8679 metre
+8682 metre
+8685 degree (supplier to define representation)
+8686-8687 metre
+8692-8693 metre
+8694 degree (supplier to define representation)
+8699 degree (supplier to define representation)
+8818 degree (supplier to define representation)
+8826 metre
+8836-8840 metre
+8857-8859 metre
+8860 degree (supplier to define representation)
+8888 degree (supplier to define representation)
+8900 degree (supplier to define representation)
+8902 degree (supplier to define representation)
+8903 metre
+8907 degree (supplier to define representation)
+8908-8910 metre
+8949 degree (supplier to define representation)
+8950-8951 metre
+8972-9000 degree (supplier to define representation)
+9003 degree (supplier to define representation)
+9006 degree (supplier to define representation)
+9009 degree (supplier to define representation)
+9012 degree (supplier to define representation)
+9014 degree (supplier to define representation)
+9017 degree (supplier to define representation)
+9019 degree (supplier to define representation)
+9039-9040 metre
+9053-9057 degree (supplier to define representation)
+9059-9069 degree (supplier to define representation)
+9072 degree (supplier to define representation)
+9075 degree (supplier to define representation)
+9140 degree (supplier to define representation)
+9141 metre
+9148 degree (supplier to define representation)
+9149-9150 metre
+9153 degree (supplier to define representation)
+9154-9159 metre
+9184 degree (supplier to define representation)
+9191 metre
+9205-9218 metre
+9221-9222 metre
+9248 degree (supplier to define representation)
+9249-9250 metre
+9251 degree (supplier to define representation)
+9252 metre
+9253 degree (supplier to define representation)
+9254 metre
+9265 metre
+9271-9273 metre
+9284-9285 metre
+9294 degree (supplier to define representation)
+9295-9297 metre
+9299 degree (supplier to define representation)
+9300 metre
+9309 degree (supplier to define representation)
+9311 metre
+9333 degree (supplier to define representation)
+9354 metre
+9356-9360 metre
+9364 degree (supplier to define representation)
+9367 metre
+9372 degree (supplier to define representation)
+9373 metre
+9377 metre
+9380 degree (supplier to define representation)
+9384 degree (supplier to define representation)
+9387 metre
+9391 metre
+9403 degree (supplier to define representation)
+9404-9407 metre
+9453 degree (supplier to define representation)
+9456 metre
+9470 degree (supplier to define representation)
+9473 metre
+9474-9475 degree (supplier to define representation)
+9476-9482 metre
+9487-9494 metre
+9498 metre
+9547 degree (supplier to define representation)
+9549 metre
+9674 metre
+9678 metre
+9680 metre
+9696 degree (supplier to define representation)
+9697-9699 metre
+9702 degree (supplier to define representation)
+9709 metre
+9712-9713 metre
+9716 metre
+9739 degree (supplier to define representation)
+9741 metre
+9748-9749 US survey foot
+9755 degree (supplier to define representation)
+9758 degree (supplier to define representation)
+9761 metre
+9763 degree (supplier to define representation)
+9766 metre
+9777 degree (supplier to define representation)
+9779 degree (supplier to define representation)
+9782 degree (supplier to define representation)
+9784 degree (supplier to define representation)
+9793-9794 metre
+9821-9865 metre
+9866 degree (supplier to define representation)
+9869 metre
+9871 degree (supplier to define representation)
+9874-9875 metre
+9880 metre
+9939 degree (supplier to define representation)
+9943 metre
+9945 metre
+9947 metre
+9964 degree (supplier to define representation)
+9967 metre
+9969 degree (supplier to define representation)
+9972 metre
+9974 degree (supplier to define representation)
+9977 metre
+9990 degree (supplier to define representation)
+10158 degree (supplier to define representation)
+10160 metre
+10175 degree (supplier to define representation)
+10178 degree (supplier to define representation)
+10183 metre
+10185 degree (supplier to define representation)
+10188 metre
+10191 degree (supplier to define representation)
+10194 metre
+10196 degree (supplier to define representation)
+10199 metre
+10204 degree (supplier to define representation)
+10207 metre
+10209 degree (supplier to define representation)
+10212 metre
+10214 degree (supplier to define representation)
+10217 metre
+10219 degree (supplier to define representation)
+10222 metre
+10224 degree (supplier to define representation)
+10227 metre
+10229 degree (supplier to define representation)
+10235 metre
+10237 degree (supplier to define representation)
+10240 metre
+10249 degree (supplier to define representation)
+10250 metre
+10252 degree (supplier to define representation)
+10254 metre
+10256 degree (supplier to define representation)
+10258 metre
+10260 degree (supplier to define representation)
+10262 metre
+10265 degree (supplier to define representation)
+10266 metre
+10268 degree (supplier to define representation)
+10270 metre
+10272 degree (supplier to define representation)
+10275 metre
+10277 degree (supplier to define representation)
+10280 metre
+10284 degree (supplier to define representation)
+10285-10291 metre
+10299 degree (supplier to define representation)
+10305 degree (supplier to define representation)
+10306 metre
+10307 degree (supplier to define representation)
+10310 degree (supplier to define representation)
+10312 degree (supplier to define representation)
+10314-10317 metre
+10328 degree (supplier to define representation)
+10329 metre
+10345-10346 degree (supplier to define representation)
+10414 degree (supplier to define representation)
+10448-10465 metre
+10468 degree (supplier to define representation)
+10471 metre
+10475 degree (supplier to define representation)
+10477 metre
+10480 metre
+10481 US survey foot
+10516 US survey foot
+10571 degree (supplier to define representation)
+10592 metre
+10594 metre
+10596 metre
+10598 metre
+10601 metre
+10603 metre
+10606 degree (supplier to define representation)
+10622 US survey foot
+10623 degree (supplier to define representation)
+10626 metre
+10628 degree (supplier to define representation)
+10632 metre
+10636 degree (supplier to define representation)
+10639 degree (supplier to define representation)
+10641 metre
+10665 metre
+10671 degree (supplier to define representation)
+10673 degree (supplier to define representation)
+10674 metre
+10690 degree (supplier to define representation)
+10699 metre
+10702 metre
+10725 degree (supplier to define representation)
+10726-10729 metre
+10731-10733 metre
+10736 degree (supplier to define representation)
+10739 degree (supplier to define representation)
+10744-10745 metre
+10758 degree (supplier to define representation)
+10759 metre
+10762 degree (supplier to define representation)
+10773 metre
+10781 degree (supplier to define representation)
+10785 degree (supplier to define representation)
+10788 metre
+10791 degree (supplier to define representation)
+10792-10795 metre
+10800 degree (supplier to define representation)
+10801-10802 metre
+10807 degree (supplier to define representation)
+10820 metre
+10831 degree (supplier to define representation)
+10833 metre
+10836-10837 metre
+10849 degree (supplier to define representation)
+10851 metre
+10857 metre
+10860 degree (supplier to define representation)
+10863 metre
+10875 degree (supplier to define representation)
+10880 degree (supplier to define representation)
+10883 degree (supplier to define representation)
+10886 degree (supplier to define representation)
+10892 degree (supplier to define representation)
+10898 degree (supplier to define representation)
+10899 metre
+10910 degree (supplier to define representation)
+10911-10916 US survey foot
+10917 metre
+10921-10926 metre
+10941 degree (supplier to define representation)
+10942-10949 metre
+10952 degree (supplier to define representation)
+10956 degree (supplier to define representation)
+10959 degree (supplier to define representation)
+10968 degree (supplier to define representation)
+10979 metre
+10980-10987 foot
+10993 degree (supplier to define representation)
+10995 metre
+11009 degree (supplier to define representation)
+11012-11027 metre
+11033 degree (supplier to define representation)
+11037 degree (supplier to define representation)
+11043 degree (supplier to define representation)
+11047 degree (supplier to define representation)
+11053 degree (supplier to define representation)
+11057 degree (supplier to define representation)
+11063 degree (supplier to define representation)
+11070 degree (supplier to define representation)
+11076 degree (supplier to define representation)
+11079 degree (supplier to define representation)
+11087 degree (supplier to define representation)
+11093 degree (supplier to define representation)
+11099 degree (supplier to define representation)
+11108 degree (supplier to define representation)
+11114-11118 metre
+11119 degree (supplier to define representation)
+11128 degree (supplier to define representation)
+11134 degree (supplier to define representation)
+11141-11148 metre
+11163 degree (supplier to define representation)
+11189 degree (supplier to define representation)
+11199 degree (supplier to define representation)
+11215 degree (supplier to define representation)
+11219 metre
+11226 degree (supplier to define representation)
+11266-11272 metre
+11277-11284 metre
+11296-11300 metre
+11303-11306 metre
+11307 degree (supplier to define representation)
+11341 metre
+11360 metre
+11361 foot
+11362 metre
+11363 foot
+11364 metre
+11365 foot
+11366 metre
+11367 foot
+11368 metre
+11369 foot
+11370 metre
+11371 foot
+11372 metre
+11373 foot
+11374 metre
+11375 foot
+11376 metre
+11377 foot
+11390 metre
+11393 degree (supplier to define representation)
+11461 degree (supplier to define representation)
+11464 metre
+11466 degree (supplier to define representation)
+11469 metre
+11473 degree (supplier to define representation)
+11474-11476 metre
+11547 degree (supplier to define representation)
+11899 metre
+12193 metre
+12195 metre
+12197 metre
+12278 degree (supplier to define representation)
+12281 degree (supplier to define representation)
+12284 degree (supplier to define representation)
+12287 degree (supplier to define representation)
+12461-12466 metre
+12499-12500 metre
+12504 metre
+12523 degree (supplier to define representation)
+12525 metre
+12615 metre
+20002 metre
+20004-20032 metre
+20033 degree (supplier to define representation)
+20041 degree (supplier to define representation)
+20042 metre
+20046 degree (supplier to define representation)
+20047-20049 metre
+20050 foot
+20064-20092 metre
+20135-20138 metre
+20248-20258 metre
+20348-20358 metre
+20436-20440 metre
+20499 metre
+20538-20539 metre
+20790-20791 metre
+20822-20824 metre
+20904-20932 metre
+20934-20936 metre
+21004-21032 metre
+21035-21037 metre
+21095-21097 metre
+21100 metre
+21148-21150 metre
+21207-21264 metre
+21291-21292 metre
+21307-21364 metre
+21413-21423 metre
+21453-21463 metre
+21473-21483 metre
+21500 metre
+21605 metre
+21606 foot
+21607 metre
+21608 foot
+21609 metre
+21610 foot
+21611 metre
+21612 foot
+21613 metre
+21614 foot
+21615 metre
+21616 foot
+21617 metre
+21618 foot
+21619 metre
+21620 foot
+21621 metre
+21622 foot
+21623 metre
+21624 foot
+21625 metre
+21626 foot
+21627 metre
+21628 foot
+21633 metre
+21634 foot
+21635 metre
+21636 foot
+21637 metre
+21638 foot
+21639 metre
+21640 foot
+21641 metre
+21642 foot
+21773 metre
+21774 foot
+21780-21782 metre
+21817-21818 metre
+21891-21894 metre
+21896-21899 metre
+21929 US survey foot
+21937 metre
+21938 foot
+21939 metre
+21940 foot
+21941 metre
+21942 foot
+21943 metre
+21944 foot
+21945 metre
+21946 foot
+21947 metre
+21948 foot
+21949 metre
+21950 foot
+21951 metre
+21952 foot
+21953 metre
+21954 foot
+21955 metre
+21956 foot
+21957 metre
+21958 foot
+21959 metre
+21960 foot
+21961 metre
+21962 foot
+21963 metre
+21964 foot
+21965 metre
+21966 foot
+21967 metre
+21968 foot
+21969 metre
+21970 foot
+21971 metre
+21972 foot
+21973 metre
+21974 foot
+21975 metre
+21976 foot
+21977 metre
+21978 foot
+21979 metre
+21980 foot
+21981 metre
+21982 foot
+21983 metre
+21984 foot
+21985 metre
+21986 foot
+21987 metre
+21988 foot
+21989 metre
+21990 foot
+21999-22000 US survey foot
+22031 US survey foot
+22032-22033 metre
+22034 US survey foot
+22069 metre
+22070 foot
+22071 metre
+22072 foot
+22075 metre
+22076 foot
+22077 metre
+22078 foot
+22079 metre
+22080 foot
+22081 metre
+22082 foot
+22083 metre
+22084 foot
+22085 metre
+22086 foot
+22087 metre
+22088 foot
+22089 metre
+22090 foot
+22091-22093 metre
+22094 foot
+22095 metre
+22096 foot
+22097 metre
+22098 foot
+22099 metre
+22100 foot
+22104 US survey foot
+22105 metre
+22106 foot
+22107 metre
+22108 foot
+22109 metre
+22110 foot
+22114 US survey foot
+22115 metre
+22116 foot
+22117 metre
+22118 foot
+22119 metre
+22120 foot
+22121 metre
+22122 foot
+22123 metre
+22124 foot
+22125 metre
+22126 foot
+22127 metre
+22128 foot
+22129 metre
+22130 foot
+22131 metre
+22132 foot
+22133 metre
+22134 foot
+22135 metre
+22136 foot
+22137 metre
+22138 foot
+22139 metre
+22140 foot
+22144 US survey foot
+22145 metre
+22146 foot
+22147 metre
+22148 foot
+22149 US survey foot
+22151 metre
+22152 foot
+22153 metre
+22154 foot
+22155 metre
+22156 foot
+22157 metre
+22158 foot
+22159 metre
+22160 foot
+22161 metre
+22162 foot
+22163 metre
+22164 foot
+22165 metre
+22166 foot
+22167 metre
+22168 foot
+22169 metre
+22170 foot
+22171-22177 metre
+22179 metre
+22180 foot
+22181-22187 metre
+22189 metre
+22190 foot
+22191-22197 metre
+22199 metre
+22200 foot
+22205 metre
+22206 foot
+22207-22223 metre
+22224 foot
+22225 metre
+22226 foot
+22227 metre
+22228 foot
+22229-22232 metre
+22234-22237 metre
+22238 foot
+22239-22241 metre
+22242 foot
+22243-22251 metre
+22252 foot
+22253 metre
+22254 foot
+22255 metre
+22256 foot
+22257 metre
+22258 foot
+22259 metre
+22260 foot
+22262-22265 metre
+22267 metre
+22268 foot
+22269 metre
+22270 foot
+22271 metre
+22272 foot
+22273 metre
+22274 foot
+22275 metre
+22277 metre
+22279 metre
+22281 metre
+22283 metre
+22285 metre
+22287 metre
+22289 metre
+22291 metre
+22293 metre
+22295 metre
+22296 foot
+22297 metre
+22298 foot
+22300 kilometre
+22303 metre
+22304 foot
+22305 metre
+22306 foot
+22307-22323 metre
+22324 foot
+22325 metre
+22326 foot
+22327 metre
+22328 foot
+22332-22333 metre
+22334 foot
+22335 metre
+22336 foot
+22337-22339 metre
+22340 foot
+22341 metre
+22342 foot
+22343 metre
+22344 foot
+22345 metre
+22346 foot
+22348-22357 metre
+22359 metre
+22360 foot
+22361 metre
+22362 foot
+22363 metre
+22364 foot
+22365 metre
+22366 foot
+22367 metre
+22368 foot
+22369 metre
+22370 foot
+22371 metre
+22372 foot
+22373 metre
+22374 foot
+22375 metre
+22376 foot
+22377 metre
+22378 foot
+22379 metre
+22380 foot
+22381 metre
+22382 foot
+22383 metre
+22384 foot
+22385 metre
+22386 foot
+22387 metre
+22388 foot
+22389 metre
+22390 foot
+22391-22392 metre
+22397 metre
+22398 foot
+22399 metre
+22400 foot
+22405 metre
+22406 foot
+22407-22423 metre
+22424 foot
+22425 metre
+22426 foot
+22427 metre
+22428 foot
+22429 metre
+22430 foot
+22435 metre
+22436 foot
+22437 metre
+22438 foot
+22439 metre
+22440 foot
+22441 metre
+22442 foot
+22443 metre
+22444 foot
+22445 metre
+22446 foot
+22447 metre
+22448 foot
+22449 metre
+22450 foot
+22451 metre
+22452 foot
+22453 metre
+22454 foot
+22455 metre
+22456 foot
+22457 metre
+22458 foot
+22459 metre
+22460 foot
+22462-22465 metre
+22467 metre
+22468 foot
+22469 metre
+22470 foot
+22471 metre
+22472 foot
+22473 metre
+22474 foot
+22475 metre
+22476 foot
+22477 metre
+22478 foot
+22479 metre
+22480 foot
+22481 metre
+22482 foot
+22483 metre
+22484 foot
+22485 metre
+22486 foot
+22487 metre
+22488 foot
+22489 metre
+22490 foot
+22491 metre
+22492 foot
+22493 metre
+22494 foot
+22495 metre
+22496 foot
+22497 metre
+22498 foot
+22505 metre
+22506 foot
+22507 metre
+22508 foot
+22509 metre
+22510 foot
+22511 metre
+22512 foot
+22513 metre
+22514 foot
+22515 metre
+22516 foot
+22517 metre
+22518 foot
+22519 metre
+22520 foot
+22521-22525 metre
+22527 metre
+22528 foot
+22531 metre
+22532 foot
+22533 metre
+22534 foot
+22535 metre
+22536 foot
+22537 metre
+22538 foot
+22539 metre
+22540 foot
+22543 metre
+22544 foot
+22545 metre
+22546 foot
+22547 metre
+22548 foot
+22549 metre
+22550 foot
+22551 metre
+22552 foot
+22553 metre
+22554 foot
+22555 metre
+22556 foot
+22557 metre
+22558 foot
+22559 metre
+22560 foot
+22561 metre
+22562 foot
+22563 metre
+22564 foot
+22565 metre
+22566 foot
+22567 metre
+22568 foot
+22569 metre
+22570 foot
+22571 metre
+22572 foot
+22573 metre
+22574 foot
+22575 metre
+22576 foot
+22577 metre
+22578 foot
+22579 metre
+22580 foot
+22581 metre
+22582 foot
+22583 metre
+22584 foot
+22585 metre
+22586 foot
+22587 metre
+22588 foot
+22589 metre
+22590 foot
+22591 metre
+22592 foot
+22593 metre
+22594 foot
+22595 metre
+22596 foot
+22597 metre
+22598 foot
+22599 metre
+22600 foot
+22603 metre
+22604 foot
+22605 metre
+22606 foot
+22607-22623 metre
+22624 foot
+22625 metre
+22626 foot
+22627 metre
+22628 foot
+22631 metre
+22632 foot
+22633 metre
+22634 foot
+22635 metre
+22636 foot
+22637 metre
+22638 foot
+22639 metre
+22641-22646 metre
+22648-22657 metre
+22659 metre
+22660 foot
+22661 metre
+22662 foot
+22663 metre
+22664 foot
+22665 metre
+22666 foot
+22667 metre
+22668 foot
+22669 metre
+22670 foot
+22671 metre
+22672 foot
+22673 metre
+22674 foot
+22675 metre
+22676 foot
+22677 metre
+22678 foot
+22679 metre
+22680 foot
+22681 metre
+22682 foot
+22683 metre
+22684 foot
+22685 metre
+22686 foot
+22687 metre
+22688 foot
+22689 metre
+22690 foot
+22691 metre
+22692 foot
+22693 metre
+22694 foot
+22695 metre
+22696 foot
+22697 metre
+22698 foot
+22700 metre
+22705 metre
+22706 foot
+22707-22723 metre
+22724 foot
+22725 metre
+22726 foot
+22727 metre
+22728 foot
+22729 metre
+22730 foot
+22735 metre
+22736 foot
+22737 metre
+22738 foot
+22739 metre
+22741 metre
+22742 foot
+22743 metre
+22744 foot
+22745 metre
+22746 foot
+22747 metre
+22748 foot
+22749 metre
+22750 foot
+22751 metre
+22752 foot
+22753 metre
+22754 foot
+22755 metre
+22756 foot
+22757 metre
+22758 foot
+22759 metre
+22760 foot
+22762-22765 metre
+22767 metre
+22768 foot
+22770-22771 metre
+22772 foot
+22773 metre
+22774 foot
+22775 metre
+22776 foot
+22777 metre
+22778 foot
+22780-22781 metre
+22782 foot
+22783 metre
+22784 foot
+22785 metre
+22786 foot
+22787 metre
+22788 foot
+22789 metre
+22790 foot
+22791 metre
+22792 foot
+22793 metre
+22794 foot
+22795 metre
+22796 foot
+22797 metre
+22798 foot
+22801 metre
+22802 foot
+22803 metre
+22804 foot
+22805 metre
+22806 foot
+22807-22823 metre
+22824 foot
+22825 metre
+22826 foot
+22832 metre
+22839 metre
+22840 foot
+22841 metre
+22842 foot
+22843 metre
+22844 foot
+22845 metre
+22846 foot
+22847 metre
+22848 foot
+22849 metre
+22850 foot
+22851 metre
+22852 foot
+22853 metre
+22854 foot
+22855 metre
+22856 foot
+22857 metre
+22858 foot
+22859 metre
+22860 foot
+22861 metre
+22862 foot
+22863 metre
+22864 foot
+22865 metre
+22866 foot
+22867 metre
+22868 foot
+22869 metre
+22870 foot
+22871 metre
+22872 foot
+22873 metre
+22874 foot
+22875 metre
+22876 foot
+22877 metre
+22878 foot
+22879 metre
+22880 foot
+22881 metre
+22882 foot
+22885 metre
+22886 foot
+22887 metre
+22888 foot
+22889 metre
+22890 foot
+22891 metre
+22892 foot
+22893 metre
+22894 foot
+22895 metre
+22896 foot
+22897 metre
+22898 foot
+22901 metre
+22902 foot
+22903 metre
+22904 foot
+22905 metre
+22906 foot
+22907 metre
+22908 foot
+22909 metre
+22910 foot
+22911 metre
+22912 foot
+22913 metre
+22914 foot
+22915 metre
+22916 foot
+22917 metre
+22918 foot
+22919 metre
+22920 foot
+22921 metre
+22922 foot
+22923 metre
+22924 foot
+22925 metre
+22926 foot
+22927 metre
+22928 foot
+22933 metre
+22934 foot
+22935 metre
+22936 foot
+22937 metre
+22938 foot
+22939 metre
+22940 foot
+22941 metre
+22942 foot
+22943 metre
+22944 foot
+22945 metre
+22946 foot
+22947 metre
+22948 foot
+22949 metre
+22950 foot
+22951 metre
+22952 foot
+22953 metre
+22954 foot
+22955 metre
+22956 foot
+22957 metre
+22958 foot
+22959 metre
+22960 foot
+22961 metre
+22962 foot
+22963 metre
+22964 foot
+22965 metre
+22966 foot
+22967 metre
+22968 foot
+22969 metre
+22970 foot
+22971 metre
+22972 foot
+22973 metre
+22974 foot
+22975 metre
+22976 foot
+22977 metre
+22978 foot
+22979 metre
+22980 foot
+22981 metre
+22982 foot
+22983 metre
+22984 foot
+22985 metre
+22986 foot
+22987 metre
+22988 foot
+22989 metre
+22990 foot
+22991-22995 metre
+22996 foot
+22997 metre
+22998 foot
+22999 metre
+23000 foot
+23005 metre
+23006 foot
+23007 metre
+23008 foot
+23009 metre
+23010 foot
+23011 metre
+23012 foot
+23013 metre
+23014 foot
+23015 metre
+23016 foot
+23017 metre
+23018 foot
+23019 metre
+23020 foot
+23021 metre
+23022 foot
+23023 metre
+23024 foot
+23025 metre
+23026 foot
+23028-23039 metre
+23040 foot
+23041 metre
+23042 foot
+23043 metre
+23044 foot
+23045 metre
+23046 foot
+23047 metre
+23048 foot
+23049 metre
+23050 foot
+23051 metre
+23052 foot
+23053 metre
+23054 foot
+23055 metre
+23056 foot
+23057 metre
+23058 foot
+23059 metre
+23060 foot
+23061 metre
+23062 foot
+23063 metre
+23064 foot
+23065 metre
+23066 foot
+23067 metre
+23068 foot
+23069 metre
+23070 foot
+23071 metre
+23072 foot
+23073 metre
+23074 foot
+23075 metre
+23076 foot
+23077 metre
+23078 foot
+23079 metre
+23080 foot
+23081 metre
+23082 foot
+23083 metre
+23084 foot
+23085 metre
+23086 foot
+23087 metre
+23088 foot
+23090-23091 metre
+23092 foot
+23093 metre
+23094 foot
+23095 metre
+23097 metre
+23098 foot
+23099 metre
+23100 foot
+23105 metre
+23106 foot
+23107 metre
+23108 foot
+23109 metre
+23110 foot
+23111 metre
+23112 foot
+23113 metre
+23114 foot
+23115 metre
+23116 foot
+23117 metre
+23118 foot
+23119 metre
+23120 foot
+23121 metre
+23122 foot
+23123 metre
+23124 foot
+23125 metre
+23126 foot
+23127 metre
+23128 foot
+23129 metre
+23130 foot
+23135 metre
+23136 foot
+23137 metre
+23138 foot
+23139 metre
+23140 foot
+23141 metre
+23142 foot
+23143 metre
+23144 foot
+23145 metre
+23146 foot
+23147 metre
+23148 foot
+23149 metre
+23150 foot
+23151 metre
+23152 foot
+23153 metre
+23154 foot
+23155 metre
+23156 foot
+23157 metre
+23158 foot
+23159 metre
+23160 foot
+23161 metre
+23162 foot
+23163 metre
+23164 foot
+23165 metre
+23166 foot
+23167 metre
+23168 foot
+23169 metre
+23170 foot
+23171 metre
+23172 foot
+23173 metre
+23174 foot
+23175 metre
+23176 foot
+23177 metre
+23178 foot
+23179 metre
+23180 foot
+23181 metre
+23182 foot
+23183 metre
+23184 foot
+23185 metre
+23186 foot
+23187 metre
+23188 foot
+23189 metre
+23190 foot
+23201 metre
+23202 foot
+23203 metre
+23204 foot
+23205 metre
+23206 foot
+23207 metre
+23208 foot
+23209 metre
+23210 foot
+23211 metre
+23212 foot
+23213 metre
+23214 foot
+23215 metre
+23216 foot
+23217 metre
+23218 foot
+23219 metre
+23220 foot
+23221 metre
+23222 foot
+23223 metre
+23224 foot
+23225 metre
+23226 foot
+23227 metre
+23228 foot
+23231 metre
+23232 foot
+23233 metre
+23234 foot
+23235 metre
+23236 foot
+23239-23241 metre
+23242 foot
+23243 metre
+23244 foot
+23245 metre
+23246 foot
+23247 metre
+23248 foot
+23249 metre
+23250 foot
+23251 metre
+23252 foot
+23253 metre
+23254 foot
+23255 metre
+23256 foot
+23257 metre
+23258 foot
+23259 metre
+23260 foot
+23261 metre
+23262 foot
+23263 metre
+23264 foot
+23265 metre
+23266 foot
+23267 metre
+23268 foot
+23269 metre
+23270 foot
+23271 metre
+23272 foot
+23273 metre
+23274 foot
+23275 metre
+23276 foot
+23277 metre
+23278 foot
+23279 metre
+23280 foot
+23281 metre
+23282 foot
+23283 metre
+23284 foot
+23285 metre
+23286 foot
+23287 metre
+23288 foot
+23289 metre
+23290 foot
+23291 metre
+23292 foot
+23293 metre
+23294 foot
+23295 metre
+23296 foot
+23297 metre
+23298 foot
+23299 metre
+23300 foot
+23301-23333 US survey foot
+23335 metre
+23336 foot
+23337 metre
+23338 foot
+23339 metre
+23340 foot
+23341 metre
+23342 foot
+23343 metre
+23344 foot
+23345 metre
+23346 foot
+23347 metre
+23348 foot
+23349 metre
+23350 foot
+23351 metre
+23352 foot
+23353 metre
+23354 foot
+23355 metre
+23356 foot
+23357 metre
+23358 foot
+23359 metre
+23360 foot
+23361 metre
+23362 foot
+23363 metre
+23364 foot
+23365 metre
+23366 foot
+23367 metre
+23368 foot
+23369 metre
+23370 foot
+23371 metre
+23372 foot
+23373 metre
+23374 foot
+23375 metre
+23376 foot
+23377 metre
+23378 foot
+23379 metre
+23380 foot
+23381 metre
+23382 foot
+23383 metre
+23384 foot
+23385 metre
+23386 foot
+23387 metre
+23388 foot
+23389 metre
+23390 foot
+23395 metre
+23396 foot
+23397 metre
+23398 foot
+23399 metre
+23400 foot
+23403 metre
+23404 foot
+23405 metre
+23406 foot
+23407 metre
+23408 foot
+23409 metre
+23410 foot
+23411 metre
+23412 foot
+23413 metre
+23414 foot
+23415 metre
+23416 foot
+23417 metre
+23418 foot
+23419 metre
+23420 foot
+23421 metre
+23422 foot
+23423 metre
+23424 foot
+23425 metre
+23426 foot
+23427 metre
+23428 foot
+23429 metre
+23430 foot
+23433 metre
+23435 metre
+23436 foot
+23437 metre
+23438 foot
+23439 metre
+23440 foot
+23441 metre
+23442 foot
+23443 metre
+23444 foot
+23445 metre
+23446 foot
+23447 metre
+23448 foot
+23449 metre
+23450 foot
+23451 metre
+23452 foot
+23453 metre
+23454 foot
+23455 metre
+23456 foot
+23457 metre
+23458 foot
+23459 metre
+23460 foot
+23461 metre
+23462 foot
+23463 metre
+23464 foot
+23465 metre
+23466 foot
+23467 metre
+23468 foot
+23469 metre
+23470 foot
+23471 metre
+23472 foot
+23473 metre
+23474 foot
+23475 metre
+23476 foot
+23477 metre
+23478 foot
+23479 metre
+23480 foot
+23481 metre
+23482 foot
+23483 metre
+23484 foot
+23485 metre
+23486 foot
+23487 metre
+23488 foot
+23489 metre
+23490 foot
+23491 metre
+23492 foot
+23493 metre
+23494 foot
+23495 metre
+23496 foot
+23497 metre
+23498 foot
+23499 metre
+23500 foot
+23503 metre
+23504 foot
+23505 metre
+23506 foot
+23507 metre
+23508 foot
+23509 metre
+23510 foot
+23511 metre
+23512 foot
+23513 metre
+23514 foot
+23515 metre
+23516 foot
+23517 metre
+23518 foot
+23519 metre
+23520 foot
+23521 metre
+23522 foot
+23523 metre
+23524 foot
+23525 metre
+23526 foot
+23527 metre
+23528 foot
+23529 metre
+23530 foot
+23533 metre
+23534 foot
+23535 metre
+23536 foot
+23537 metre
+23538 foot
+23539 metre
+23540 foot
+23541 metre
+23542 foot
+23543 metre
+23544 foot
+23545 metre
+23546 foot
+23547 metre
+23548 foot
+23549 metre
+23550 foot
+23551 metre
+23552 foot
+23553 metre
+23554 foot
+23555 metre
+23556 foot
+23557 metre
+23558 foot
+23559 metre
+23560 foot
+23561 metre
+23562 foot
+23563 metre
+23564 foot
+23565 metre
+23566 foot
+23567 metre
+23568 foot
+23569 metre
+23570 foot
+23571 metre
+23572 foot
+23573 metre
+23574 foot
+23575 metre
+23576 foot
+23577 metre
+23578 foot
+23579 metre
+23580 foot
+23581 metre
+23582 foot
+23583 metre
+23584 foot
+23585 metre
+23586 foot
+23587 metre
+23588 foot
+23589 metre
+23590 foot
+23593 metre
+23594 foot
+23595 metre
+23596 foot
+23597 metre
+23598 foot
+23599 metre
+23600 foot
+23603 metre
+23604 foot
+23605 metre
+23606 foot
+23607 metre
+23608 foot
+23609 metre
+23610 foot
+23611 metre
+23612 foot
+23613 metre
+23614 foot
+23615 metre
+23616 foot
+23617 metre
+23618 foot
+23619 metre
+23620 foot
+23621 metre
+23622 foot
+23623 metre
+23624 foot
+23625 metre
+23626 foot
+23627 metre
+23628 foot
+23629 metre
+23630 foot
+23700 metre
+23830-23853 metre
+23866-23872 metre
+23877-23884 metre
+23886-23894 metre
+23901-23924 metre
+23946-23948 metre
+23959-23960 metre
+24047-24048 metre
+24100 Clarke's foot
+24101 metre
+24102 foot
+24103 metre
+24104 foot
+24105 metre
+24106 foot
+24107 metre
+24108 foot
+24109 metre
+24110 foot
+24111 metre
+24112 foot
+24113 metre
+24114 foot
+24115 metre
+24116 foot
+24117 metre
+24118 foot
+24119 metre
+24120 foot
+24121 metre
+24122 foot
+24123 metre
+24124 foot
+24125 metre
+24126 foot
+24127 metre
+24128 foot
+24131 metre
+24132 foot
+24133 metre
+24134 foot
+24135 metre
+24136 foot
+24137 metre
+24138 foot
+24139 metre
+24140 foot
+24141 metre
+24142 foot
+24143 metre
+24144 foot
+24145 metre
+24146 foot
+24147 metre
+24148 foot
+24149 metre
+24150 foot
+24151 metre
+24152 foot
+24153 metre
+24154 foot
+24155 metre
+24156 foot
+24157 metre
+24158 foot
+24159 metre
+24160 foot
+24161 metre
+24162 foot
+24163 metre
+24164 foot
+24165 metre
+24166 foot
+24167 metre
+24168 foot
+24169 metre
+24170 foot
+24171 metre
+24172 foot
+24173 metre
+24174 foot
+24175 metre
+24176 foot
+24177 metre
+24178 foot
+24179 metre
+24180 foot
+24181 metre
+24182 foot
+24183 metre
+24184 foot
+24185 metre
+24186 foot
+24187 metre
+24188 foot
+24189 metre
+24190 foot
+24191 metre
+24192 foot
+24193 metre
+24194 foot
+24195 metre
+24196 foot
+24197 metre
+24198 foot
+24200 metre
+24237 metre
+24238 foot
+24239 metre
+24240 foot
+24241 metre
+24242 foot
+24243 metre
+24244 foot
+24245 metre
+24246 foot
+24247 metre
+24248 foot
+24249 metre
+24250 foot
+24255 metre
+24256 foot
+24261 metre
+24262 foot
+24263 metre
+24264 foot
+24265 metre
+24266 foot
+24267 metre
+24268 foot
+24269 metre
+24270 foot
+24271 metre
+24272 foot
+24273 metre
+24274 foot
+24275 metre
+24276 foot
+24277 metre
+24278 foot
+24279 metre
+24280 foot
+24281 metre
+24282 foot
+24283 metre
+24284 foot
+24285 metre
+24286 foot
+24287 metre
+24288 foot
+24289 metre
+24290 foot
+24293 metre
+24294 foot
+24295 metre
+24296 foot
+24297 metre
+24298 foot
+24299 metre
+24300 foot
+24305-24307 metre
+24308 foot
+24309 metre
+24310 foot
+24311-24313 metre
+24342-24347 metre
+24370-24374 Indian yard
+24375-24381 metre
+24382 Indian yard
+24383 metre
+24500 metre
+24547-24548 metre
+24571 British chain (Benoit 1895 B)
+24600 metre
+24718-24720 metre
+24817-24821 metre
+24877-24882 metre
+24891-24893 metre
+25000 metre
+25231 metre
+25299-25300 metre
+25307-25322 metre
+25391-25395 metre
+25700 metre
+25828-25838 metre
+25884 metre
+25932 metre
+26001-26003 metre
+26191-26195 metre
+26237 metre
+26331-26332 metre
+26391-26393 metre
+26432 metre
+26591-26592 metre
+26632 metre
+26692 metre
+26701-26722 metre
+26729-26760 US survey foot
+26766-26787 US survey foot
+26791-26799 US survey foot
+26801-26803 US survey foot
+26811-26813 US survey foot
+26814-26815 metre
+26819-26826 metre
+26830-26837 metre
+26841-26846 metre
+26847-26870 US survey foot
+26891-26899 metre
+26901-26923 metre
+26929-26946 metre
+26948-26998 metre
+27037-27040 metre
+27120 metre
+27200 metre
+27205-27232 metre
+27258-27260 metre
+27291-27292 British yard (Sears 1922)
+27391-27398 metre
+27429 metre
+27492-27493 metre
+27500 metre
+27561-27564 metre
+27571-27574 metre
+27581-27584 metre
+27591-27594 metre
+27700-27707 metre
+28191-28193 metre
+28232 metre
+28348-28358 metre
+28402-28432 metre
+28462-28492 metre
+28600 metre
+28991-28992 metre
+29100-29101 metre
+29118-29122 metre
+29168-29172 metre
+29177-29185 metre
+29187-29195 metre
+29220-29221 metre
+29333 metre
+29371 German legal metre
+29373 German legal metre
+29375 German legal metre
+29377 German legal metre
+29379 German legal metre
+29381 German legal metre
+29383 German legal metre
+29385 German legal metre
+29635-29636 metre
+29700-29702 metre
+29738-29739 metre
+29849-29850 metre
+29871 British chain (Sears 1922)
+29872 British foot (Sears 1922)
+29873-29874 metre
+29900-29903 metre
+30161-30179 metre
+30200 Clarke's link
+30339-30340 metre
+30491-30494 metre
+30729-30732 metre
+30791-30792 metre
+30800 metre
+31028 metre
+31121 metre
+31154 metre
+31170-31171 metre
+31251-31259 metre
+31265-31268 metre
+31275-31279 metre
+31281-31297 metre
+31300 metre
+31370 metre
+31461-31469 metre
+31528-31529 metre
+31600 metre
+31700 metre
+31838-31839 metre
+31900-31901 metre
+31965-32000 metre
+32001-32003 US survey foot
+32005-32031 US survey foot
+32033-32058 US survey foot
+32061-32062 metre
+32064-32067 US survey foot
+32074-32077 US survey foot
+32081-32086 metre
+32098 metre
+32099 US survey foot
+32100 metre
+32104 metre
+32107-32130 metre
+32133-32159 metre
+32161 metre
+32164-32167 US survey foot
+32180-32199 metre
+32201-32260 metre
+32301-32360 metre
+32401-32460 metre
+32501-32560 metre
+32600-32663 metre
+32664-32667 US survey foot
+32700-32761 metre
+32766 metre
