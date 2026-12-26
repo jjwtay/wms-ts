@@ -6,6 +6,8 @@ Dec 24, 2026 · @JJ
 
 Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, since 0.12.0. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
+Plans that go beyond this repository, such as WMTS and a map server in a web worker, are in [ROADMAP.md](ROADMAP.md).
+
 ## Recommendation
 
 Build `wms-ts`. Do not start a separate XSD library, because `@xmlez/xsd` and `@xmlez/xsd-codegen` already are one.
