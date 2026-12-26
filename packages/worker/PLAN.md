@@ -2,7 +2,7 @@
 
 Dec 25, 2026 · @JJ
 
-The design of milestone 9 of the [root plan](../../PLAN.md). Only the prototype is done. The code below shows the intended shape, and its names can still change.
+The design of milestone 9 of the [root plan](../../PLAN.md). The prototype and steps 2 and 4 are done: the [README](README.md) has the API that there is. What is below for the other steps shows the intended shape, and its names can still change.
 
 ## The problem
 
@@ -43,7 +43,7 @@ There is one worker for each client. Any number of maps can use a client, and sh
 ## Scope
 
 - **WMS only, without tiles.** A request can have any box, size and CRS: one image for the whole screen, or many small ones. A caller who wants tiles converts x/y/z to boxes, as Leaflet does for WMS. The same tile then gives the same request, which the cache answers. WMTS gets a repository of its own, `wmts-ts`.
-- **No map adapters.** Those for Leaflet, Cesium and the ArcGIS API for JavaScript 3 go in another repository. What they need from this package is [below](#what-the-map-libraries-need).
+- **No map adapters.** Those for Leaflet, Cesium and the ArcGIS API for JavaScript 3 go in another repository. What they need from this package is [below](#what-map-libraries-need).
 - **No layers of its own**, apart from a small example. KML, drawn shapes and ship symbols are plugins in libraries of their own.
 - **No opinion on the data of a plugin.** How much there is, how often it changes, and how its shapes are found, simplified and drawn are up to the plugin, as is what it caches for itself. There is no spatial index here.
 - **No WMS requests over the network.** The server only loads the modules of plugins. A plugin can fetch its own data.
@@ -51,17 +51,18 @@ There is one worker for each client. Any number of maps can use a client, and sh
 ## Plugins
 
 ```ts
-interface LayerPlugin<Message = never, Info = never> {
+interface LayerPlugin<Contract> {
   /** The layers for the capabilities, as types of `@wms-ts/wms130`. */
   layers(): readonly Layer[];
   render(request: RenderRequest, signal: AbortSignal): Promise<ImageBitmap | OffscreenCanvas>;
-  featureInfo?(request: InfoRequest, signal: AbortSignal): Promise<readonly Info[]>;
+  /** Still to come, as are the two after it. */
+  featureInfo?(request: InfoRequest, signal: AbortSignal): Promise<readonly unknown[]>;
   legendGraphic?(request: LegendRequest): Promise<ImageBitmap | OffscreenCanvas>;
   describeLayer?(layer: string): LayerDescription;
   /** Every message sent to all plugins, and those sent to this one. */
-  onMessage?(message: unknown): void;
+  onMessage?(message: PluginMessage): void;
   /** Answers a request sent to this plugin. */
-  onRequest?(message: Message): Promise<unknown>;
+  onRequest?(message: RequestMessage<Contract>): Promise<RequestAnswer<Contract>>;
   dispose?(): void;
 }
 
@@ -71,12 +72,13 @@ interface PluginHost {
   /** The layers or their styles are not the same any more: rebuild the capabilities. */
   layersChanged(): void;
   /** Send a message to every listener on the main thread. */
-  postMessage(message: unknown): void;
+  send(message: Contract["events"]): void;
 }
 ```
 
 - **Loading:** `client.addLayer({ url, options })` makes the server load the plugin with a dynamic `import()`. The client resolves a relative URL against the page before it sends it.
 - **Capabilities:** the server keeps an `@wms-ts/wms130` object, rebuilds it when a layer is added, removed or changed, raises its `updateSequence`, and notifies the client. A change of data alone does not change the capabilities.
+- **Contract:** one interface has the options, messages, requests and events of a plugin, and gives both sides their types.
 - **Instances:** each `addLayer` makes an instance of its own, with its own data. The same plugin can be added more than once.
 - **Names:** the plugin names its layers. One that can be added twice takes a name in its options. When a name is taken, `addLayer` fails with an error that has the name, and the layers that are there stay as they are.
 - **CRS:** a plugin lists what it can draw in the `CRS` of its layers, as WMS has it. The type cannot require one, so `addLayer` checks that every named layer has or inherits at least one. The server rejects any other CRS with `InvalidCRS` without calling the plugin, and never reprojects.
@@ -126,6 +128,7 @@ await kml.add(document); // sends "kml:add" and waits for the answer
 
 - **Options:** those of `GetMapOptions` in `@wms-ts/request` that make sense without a URL. `bbox` is west/south/east/north for every CRS, so the order of axes does not matter here.
 - **Added options:** `pixelRatio`, so that icons and outlines keep their size on dense screens; `cache: false`, for images that are not worth keeping; and a vertical flip.
+- **Background:** transparent by default, since the images go over a map. WMS has `FALSE`.
 - **Output:** an `ImageBitmap`, or a `Blob` in the `format` asked for.
 - **One layer is not stacked:** its image is copied, unless the request has a background or a flip. Stacking is most of what the library adds.
 - **The image of a plugin stays its own.** The server only draws from it, and never closes, changes or transfers it. The plugin may have it in a cache.
@@ -194,13 +197,9 @@ Errors have the codes of WMS 1.3.0 where it has one: `LayerNotDefined`, `StyleNo
 
 A request that is wrong in itself, such as one with an unknown layer or CRS, always fails.
 
-## What the map libraries need
+## What map libraries need
 
-Tried with the prototype: each showed the right image in the right place, and the new one after the data changed.
-
-- **Leaflet 1.9.4:** a `GridLayer` whose tiles are canvases, which take a bitmap with `transferFromImageBitmap`. The adapter keeps track of its tiles, and draws the new image in the same canvas.
-- **Cesium 1.148:** an imagery provider whose `requestImage` gives a bitmap. It **has to be flipped vertically**, or each tile is upside down. `EPSG:3857` and `EPSG:4326` both work. No public way to refresh was found: the adapter adds a new layer, and removes the old one when the new one has loaded. That requests every tile in view again, and the cache can answer those that did not change.
-- **ArcGIS API for JavaScript 3.46:** a `DynamicMapServiceLayer` whose `getImageUrl` gives the object URL of a `Blob`. Its own `refresh()` works.
+Layers for map libraries are not part of this work. Two options are there for them: `flipY`, since WebGL wants textures upside down, as Cesium does, and a `Blob`, for those that take the URL of an image, as the ArcGIS API for JavaScript 3 does.
 
 ## Results of the prototype
 
@@ -241,15 +240,15 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
 
 1. **Prototype.** (Done, on the branch `worker-prototype`.) Measure what the library itself adds, with a dummy plugin whose drawing takes an adjustable time: the round trip of a message, stacking, copying an image, and a hit in the cache. Do so for one image of the whole screen and for many small ones. Check the needs of the three map libraries.
    - Done when the numbers are in this plan, a hit does not call the plugin, and what the library adds is small enough to pan smoothly. Otherwise stop, and think again.
-2. **Core.** The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors with both values of `onLayerError`, time limits and cancelling.
+2. **Core.** (Done.) The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors with both values of `onLayerError`, time limits and cancelling.
    - Done when a real browser gets the right pixels from a real worker, for layers stacked in order, with the worker that the client makes and with one passed in; and when the default works in builds of Vite and webpack.
 3. **Queries.** GetFeatureInfo.
    - Done when overlapping features of two plugins come back typed, the topmost first, and a layer that is not queryable gives its error.
-4. **Plugins.** Dynamic `import()`, instances, adding and removing, checks of names and CRS, capabilities and styles that follow, messages in both directions, and the client half.
+4. **Plugins.** (Done, with step 2.) Dynamic `import()`, instances, adding and removing, checks of names and CRS, capabilities and styles that follow, messages in both directions, and the client half.
    - Done when a plugin in a module of its own loads in development and in the build of at least one bundler, and `buildCapabilities` writes the capabilities.
 5. **Cache.** The key, the memory limit, invalidating and merged events.
    - Done when tests cover a hit, a miss, an area that does not overlap, and a change during a draw.
-6. **A helper to yield.** Plugins that draw in chunks use it to let messages through, which cancelling depends on.
+6. **A helper to yield.** (Done, with step 2.) Plugins that draw in chunks use it to let messages through, which cancelling depends on.
    - Done when aborting stops a long draw of the example plugin.
 7. **Legends and DescribeLayer.**
 8. **Release.** README, a guide for callers, a guide for authors of plugins, and an example plugin. Remove `private`, and add the package to `docs/scripts/api/packages.ts`.
@@ -264,5 +263,5 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
 ## Open decisions
 
 - [x] Who instantiates the `Worker`? The client by default, and a caller can pass one in instead.
-- [ ] Which dependencies? `@wms-ts/wms130`, `@wms-ts/request` and `@wms-ts/parser` are needed for types only. Suggested: ordinary dependencies, imported with `import type`, so that nothing of them is in the bundle.
+- [ ] Which dependencies? `@wms-ts/parser` will be needed too, for the type of the answer of DescribeLayer. So far `@wms-ts/wms130` and `@wms-ts/request` are ordinary dependencies, imported with `import type`, so that nothing of them is in the bundle.
 - [ ] Should a pan at the same scale reuse the pixels that overlap, and draw only the new strips? Suggested: not in the first release.

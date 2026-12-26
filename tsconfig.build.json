@@ -18,6 +18,9 @@
     },
     {
       "path": "packages/feature-info/tsconfig.build.json"
+    },
+    {
+      "path": "packages/worker/tsconfig.build.json"
     }
   ]
 }

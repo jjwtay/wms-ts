@@ -2,7 +2,7 @@
   "name": "@wms-ts/worker",
   "version": "0.0.0",
   "private": true,
-  "description": "A WMS server in a web worker, whose layers are plugins, and its client. Planned.",
+  "description": "A WMS server in a web worker, whose layers are plugins, and its client.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,7 +13,42 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/server.js",
+    "./src/server.ts"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@wms-ts/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "@wms-ts/source": "./src/plugin.ts",
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    },
+    "./server": {
+      "@wms-ts/source": "./src/server.ts",
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node ../../scripts/source-condition.ts strip",
+    "postpack": "node ../../scripts/source-condition.ts restore"
+  },
+  "dependencies": {
+    "@wms-ts/request": "0.14.0",
+    "@wms-ts/wms130": "0.14.0"
+  },
   "engines": {
     "node": ">=20"
   }
