@@ -2,7 +2,7 @@
 
 Dec 25, 2026 · @JJ
 
-The design of milestone 9 of the [root plan](../../PLAN.md). The prototype and steps 2 and 4 are done: the [README](README.md) has the API that there is. What is below for the other steps shows the intended shape, and its names can still change.
+The design of milestone 9 of the [root plan](../../PLAN.md). The prototype and steps 2, 4, 5 and 6 are done: the [README](README.md) has the API that there is. What is below for the other steps shows the intended shape, and its names can still change.
 
 ## The problem
 
@@ -46,7 +46,7 @@ There is one worker for each client. Any number of maps can use a client, and sh
 - **No map adapters.** Those for Leaflet, Cesium and the ArcGIS API for JavaScript 3 go in another repository. What they need from this package is [below](#what-map-libraries-need).
 - **No layers of its own**, apart from a small example. KML, drawn shapes and ship symbols are plugins in libraries of their own.
 - **No opinion on the data of a plugin.** How much there is, how often it changes, and how its shapes are found, simplified and drawn are up to the plugin, as is what it caches for itself. There is no spatial index here.
-- **No WMS requests over the network.** The server only loads the modules of plugins. A plugin can fetch its own data.
+- **No WMS requests over the network.** The server only loads the modules of plugins and of a cache. A plugin can fetch its own data, as the example of a proxy does.
 
 ## Plugins
 
@@ -150,13 +150,17 @@ await client.getMap({ ...request, timeoutMs: 1000 });
 
 ## Cache
 
-**The server caches finished images only, never those of a single plugin.** Only a plugin knows whether keeping its own drawing is worthwhile.
+**The server caches finished images only, never those of a single plugin.** Only a plugin knows whether keeping its own drawing is worthwhile. That goes for slow caches too, such as one on disk for the images of a server on the web.
 
-- **Key:** everything that affects the image: the layers in order, styles, box, size, CRS, dimensions, background, transparency, format, pixel ratio and flip. The box is rounded to a small fraction of a pixel, so that floating-point noise does not cause a miss.
-- **Limit:** by memory, dropping what was used longest ago. An uncompressed image of 1920×1080 takes about 8 MB, and four times that at a pixel ratio of 2.
-- **Invalidating:** `invalidate` drops every image that has the layer and overlaps the box, and notifies the client with the layer and the box. A feature that moved needs its old and its new bounds, with room for its icon.
-- **Bursts:** changes in quick succession are merged into fewer events.
-- **Changes during a draw:** an image whose layer is invalidated in its area while it is being drawn is not cached. The client is notified all the same, and can ask again.
+- **An interface:** a cache has `get`, `set`, `delete` and `entries`, as a `Map` does. The client can give the URL of a module that makes one, which the worker loads with a dynamic `import()`, as it does a plugin. The default is a small LRU cache of this package, up to 256 MiB, so that there is no dependency.
+- **It only keeps images.** The server makes the keys, decides what is still right, and copies. So no cache can give an image that is outdated.
+- **It answers at once.** Only rendering is asynchronous.
+- **It cannot break a map.** Maps do not wait for it to load. When it fails, the client gets an error, and the server goes on without it for good, since it may not have dropped what is outdated.
+- **Key:** everything that affects the image: the layers in order, styles, box, size, CRS, dimensions, background, transparency, format, pixel ratio and flip. The box is rounded to about a hundredth of a pixel, so that floating-point noise does not cause a miss.
+- **Invalidating:** `invalidate` drops every image that has the layer and overlaps the box, and notifies the client with the layer and the box. It goes for the layers inside of the layer, and for the one around it. When it cannot be known whether an image is affected, it is dropped: for a box in another CRS, and for an image of the default style. A feature that moved needs its old and its new bounds, with room for its icon.
+- **No restraints:** each `invalidate` is one event, at once. It is up to plugins to call it sensibly, and to apps to throttle or debounce their requests.
+- **Changes during a draw:** an image whose layer is invalidated in its area while it is being drawn is not cached. The client is notified all the same, and later requests draw a new one.
+- **The same request at the same time** shares one drawing. Each has its own time limit and can be aborted on its own; the drawing stops when nobody waits for it any more. With `cache: false`, nothing is shared.
 - **Refreshing:** the client only learns what is outdated. The caller decides which of its images to request again, and can show the old one until the new one is there, so that nothing flickers.
 
 **Known cost:** when one request has a layer that changes often and one that is expensive to draw, each change draws both. The documentation recommends requesting fast layers as a separate map layer. The expensive plugin can also cache its own output.
@@ -246,12 +250,12 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
    - Done when overlapping features of two plugins come back typed, the topmost first, and a layer that is not queryable gives its error.
 4. **Plugins.** (Done, with step 2.) Dynamic `import()`, instances, adding and removing, checks of names and CRS, capabilities and styles that follow, messages in both directions, and the client half.
    - Done when a plugin in a module of its own loads in development and in the build of at least one bundler, and `buildCapabilities` writes the capabilities.
-5. **Cache.** The key, the memory limit, invalidating and merged events.
+5. **Cache.** (Done.) The interface and the LRU cache, the key, invalidating, shared drawings, and an example of a plugin that is a proxy for a WMS server on the web.
    - Done when tests cover a hit, a miss, an area that does not overlap, and a change during a draw.
 6. **A helper to yield.** (Done, with step 2.) Plugins that draw in chunks use it to let messages through, which cancelling depends on.
    - Done when aborting stops a long draw of the example plugin.
 7. **Legends and DescribeLayer.**
-8. **Release.** README, a guide for callers, a guide for authors of plugins, and an example plugin. Remove `private`, and add the package to `docs/scripts/api/packages.ts`.
+8. **Release.** README, a guide for callers, and a guide for authors of plugins. Remove `private`, and add the package to `docs/scripts/api/packages.ts`.
 
 ## Risks
 

@@ -7,6 +7,7 @@ export type {
   AddLayerOptions,
   ClientEvents,
   ClientPlugin,
+  ImageCacheOptions,
   WmsWorkerClientOptions,
 } from "./internal/client.js";
 export type { WmsWorkerErrorCode } from "./internal/error.js";

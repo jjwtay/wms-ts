@@ -8,10 +8,11 @@ const busy = (ms: number): void => {
 
 /** Fills its image with a color, in the ways that its options ask for. */
 export default definePlugin<SquareContract>((host, options): LayerPlugin<SquareContract> => {
-  const { name, crs = ["EPSG:3857"], behavior = "draw", half = false } = options;
+  const { name, crs = ["EPSG:3857"], behavior = "draw", half = false, children = [] } = options;
   let { color } = options;
   let styles = ["day", "night"];
   let aborted = 0;
+  let drawn = 0;
   const heard: string[] = [];
   return {
     layers: () => [
@@ -20,24 +21,26 @@ export default definePlugin<SquareContract>((host, options): LayerPlugin<SquareC
         Name: name,
         Title: name,
         CRS: crs,
+        ...(children.length > 0 && {
+          Layer: children.map((child) => ({ kind: "Layer", Name: child, Title: child })),
+        }),
         Style: styles.map((style) => ({ kind: "Style", Name: style, Title: style })),
       },
     ],
     async render(request, signal) {
+      drawn += 1;
+      signal.addEventListener("abort", () => (aborted += 1));
       if (behavior === "throw") throw new Error("no ink");
       if (behavior === "hang") {
-        signal.addEventListener("abort", () => (aborted += 1));
         await new Promise(() => {});
       }
+      if (behavior === "later") await new Promise((resolve) => setTimeout(resolve, 150));
       if (behavior === "busy") busy(400);
       if (behavior === "chunks") {
         for (let i = 0; i < 400; i += 1) {
           busy(5);
           await yieldToMessages();
-          if (signal.aborted) {
-            aborted += 1;
-            throw signal.reason;
-          }
+          signal.throwIfAborted();
         }
       }
       const width = behavior === "wrong size" ? request.width + 1 : request.width;
@@ -51,16 +54,23 @@ export default definePlugin<SquareContract>((host, options): LayerPlugin<SquareC
     onMessage(message) {
       heard.push(message.type);
       if (message.type === "square:color") {
-        color = (message as SquareContract["messages"]).color;
+        ({ color } = message as Extract<SquareContract["messages"], { type: "square:color" }>);
         host.invalidate({ layer: name, crs: "EPSG:3857", bbox: [0, 0, 1, 1] });
         host.send({ type: "square:colored", color });
+      }
+      if (message.type === "square:invalidate") {
+        const { area } = message as Extract<
+          SquareContract["messages"],
+          { type: "square:invalidate" }
+        >;
+        host.invalidate(area);
       }
       if (message.type === "square:throw") throw new Error("bad message");
     },
     onRequest(message) {
       switch (message.type) {
         case "square:heard":
-          return { heard, aborted };
+          return { heard, aborted, drawn };
         case "square:styles":
           styles = [...message.styles];
           host.layersChanged();

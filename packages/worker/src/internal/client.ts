@@ -14,7 +14,49 @@ import { Emitter } from "./emitter.js";
 import { fromData, WmsWorkerError } from "./error.js";
 import { type LayerHandle, type OpenHandle, openHandle } from "./layer-handle.js";
 import { checkedTimeout, mapRequest } from "./map-request.js";
-import type { MapAnswer, OnLayerError, ServerEvent } from "./protocol.js";
+import type { CacheConfig, MapAnswer, OnLayerError, ServerEvent } from "./protocol.js";
+
+/** Where a client keeps finished images: in the cache of this package, or in one of your own. */
+export type ImageCacheOptions =
+  | {
+      /**
+       * How much memory the images can take. When it is full, those are dropped that were used
+       * longest ago. An image takes 4 bytes for each pixel, or its size as a `Blob`.
+       *
+       * @defaultValue 256 MiB: about 1000 images of 256 × 256, or 32 of 1920 × 1080.
+       */
+      readonly maxBytes?: number;
+    }
+  | {
+      /**
+       * The URL of a module whose default export makes an `ImageCache`; see `defineImageCache`
+       * of `@wms-ts/worker/plugin`. It is relative to the page, and runs with its rights.
+       */
+      readonly url: string | URL;
+      /** What it gets as its options. It is copied to the worker. */
+      readonly options?: unknown;
+    };
+
+const DEFAULT_MAX_BYTES = 256 * 1024 * 1024;
+
+function cacheConfig(cache: ImageCacheOptions | false): CacheConfig {
+  if (cache === false) {
+    return false;
+  }
+  if ("url" in cache) {
+    return { url: pageUrl(cache.url), options: cache.options };
+  }
+  const { maxBytes = DEFAULT_MAX_BYTES } = cache;
+  if (!(maxBytes >= 0)) {
+    throw new RangeError(`maxBytes has to be a number from 0, got ${maxBytes}`);
+  }
+  return { maxBytes };
+}
+
+/** A URL of the page for the worker, whose own base is another one. */
+function pageUrl(url: string | URL): string {
+  return new URL(url, document.baseURI).href;
+}
 
 /** The options of a {@link WmsWorkerClient}. */
 export interface WmsWorkerClientOptions {
@@ -40,6 +82,12 @@ export interface WmsWorkerClientOptions {
    * @defaultValue None: there is no limit.
    */
   readonly timeoutMs?: number;
+  /**
+   * Where finished images are kept, or `false` to keep none.
+   *
+   * @defaultValue The cache of this package, with its defaults.
+   */
+  readonly cache?: ImageCacheOptions | false;
   /**
    * The title of the service in the capabilities.
    *
@@ -93,6 +141,7 @@ export type ClientPlugin<T> = (client: WmsWorkerClient) => T | Promise<T>;
 export class WmsWorkerClient {
   readonly #connection: Connection;
   readonly #ownWorker: Worker | undefined;
+  readonly #hasCache: boolean;
   readonly #onLayerError: OnLayerError;
   readonly #timeoutMs: number | undefined;
   readonly #events = new Emitter<ClientEvents>();
@@ -108,11 +157,13 @@ export class WmsWorkerClient {
       throw new Error("@wms-ts/worker needs a browser with OffscreenCanvas");
     }
     const { worker, onLayerError = "fail", timeoutMs, title = "WMS in a web worker" } = options;
+    const cache = cacheConfig(options.cache ?? {});
+    this.#hasCache = cache !== false;
     this.#timeoutMs = checkedTimeout(timeoutMs);
     this.#onLayerError = onLayerError;
     const running = worker ?? defaultWorker();
     this.#ownWorker = worker === undefined ? running : undefined;
-    this.#connection = new Connection(running, title, (event) => this.#receive(event));
+    this.#connection = new Connection(running, { title, cache }, (event) => this.#receive(event));
   }
 
   /**
@@ -133,8 +184,7 @@ export class WmsWorkerClient {
     // Listeners to all plugins do not know the contract of each.
     this.#plugins.set(plugin, opened as unknown as OpenHandle<AnyContract>);
     try {
-      const { href } = new URL(url, document.baseURI);
-      await this.#connection.call({ kind: "addLayer", plugin, url: href, options });
+      await this.#connection.call({ kind: "addLayer", plugin, url: pageUrl(url), options });
     } catch (error) {
       forget();
       throw error;
@@ -176,7 +226,7 @@ export class WmsWorkerClient {
       timeoutMs === undefined ? undefined : performance.timeOrigin + performance.now() + timeoutMs;
     // Only the worker has the layers that are done, so with "draw-rest" it keeps the time.
     const answer = await this.#connection.call(
-      { kind: "getMap", request: { ...request, deadline } },
+      { kind: "getMap", request: { ...request, cache: options.cache ?? this.#hasCache, deadline } },
       {
         signal: options.signal,
         timeoutMs: this.#onLayerError === "fail" ? timeoutMs : undefined,

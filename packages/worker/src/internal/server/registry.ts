@@ -2,6 +2,7 @@
 import type { Layer } from "@wms-ts/wms130";
 
 import type { LayerPlugin } from "../../plugin-types.js";
+import type { OutdatedArea } from "../../types.js";
 import { WmsWorkerError } from "../error.js";
 
 /** A layer that can be asked for, with what it inherits. */
@@ -9,6 +10,8 @@ export interface NamedLayer {
   readonly plugin: LayerPlugin;
   readonly crs: ReadonlySet<string>;
   readonly styles: ReadonlySet<string>;
+  /** Its own name, and those of the layers inside of it. */
+  readonly within: ReadonlySet<string>;
 }
 
 interface Entry {
@@ -18,6 +21,14 @@ interface Entry {
 }
 
 const NOTHING: ReadonlySet<string> = new Set();
+
+/** The names of `layers`, and of those inside of them. */
+function namesIn(layers: readonly Layer[]): readonly string[] {
+  return layers.flatMap(({ Name, Layer = [] }) => [
+    ...(Name === undefined ? [] : [Name]),
+    ...namesIn(Layer),
+  ]);
+}
 
 /** Adds the layers that have a name to `named`, with the CRS and styles of those around them. */
 function collect(
@@ -37,7 +48,7 @@ function collect(
       if (named.has(name)) {
         throw duplicate(name);
       }
-      named.set(name, { plugin, crs, styles });
+      named.set(name, { plugin, crs, styles, within: new Set(namesIn([layer])) });
     }
     collect(plugin, layer.Layer ?? [], named, { crs, styles });
   }
@@ -50,8 +61,11 @@ function duplicate(name: string): WmsWorkerError {
 export class Registry {
   readonly #entries = new Map<number, Entry>();
 
-  /** Reads the layers of a plugin, which is new or has others now. Changes nothing if it throws. */
-  set(id: number, plugin: LayerPlugin): void {
+  /**
+   * Reads the layers of a plugin, which is new or has others now. Changes nothing if it throws.
+   * Gives the layers and styles that are gone.
+   */
+  set(id: number, plugin: LayerPlugin): readonly OutdatedArea[] {
     const layers = plugin.layers();
     const named = new Map<string, NamedLayer>();
     collect(plugin, layers, named, { crs: NOTHING, styles: NOTHING });
@@ -62,11 +76,32 @@ export class Registry {
         throw duplicate(taken);
       }
     }
+    const before = this.#entries.get(id)?.named ?? new Map<string, NamedLayer>();
     this.#entries.set(id, { plugin, layers, named });
+    return [...before].flatMap(([layer, { styles }]): readonly OutdatedArea[] => {
+      const now = named.get(layer);
+      return now === undefined
+        ? [{ layer }]
+        : [...styles].filter((style) => !now.styles.has(style)).map((style) => ({ layer, style }));
+    });
   }
 
-  delete(id: number): void {
+  /** Gives the layers that are gone. */
+  delete(id: number): readonly OutdatedArea[] {
+    const named = this.#entries.get(id)?.named ?? new Map<string, NamedLayer>();
     this.#entries.delete(id);
+    return [...named.keys()].map((layer) => ({ layer }));
+  }
+
+  /** The name of a layer and those inside of it, or only the name when there is no such layer. */
+  within(name: string): ReadonlySet<string> {
+    return this.#named(name)?.within ?? new Set([name]);
+  }
+
+  #named(name: string): NamedLayer | undefined {
+    return [...this.#entries.values()]
+      .map(({ named }) => named.get(name))
+      .find((found) => found !== undefined);
   }
 
   plugin(id: number): LayerPlugin | undefined {
@@ -83,9 +118,7 @@ export class Registry {
 
   /** The layer, when it has this style and CRS. */
   find(name: string, style: string, crs: string): NamedLayer {
-    const layer = [...this.#entries.values()]
-      .map(({ named }) => named.get(name))
-      .find((found) => found !== undefined);
+    const layer = this.#named(name);
     if (layer === undefined) {
       throw new WmsWorkerError("LayerNotDefined", `There is no layer "${name}"`, name);
     }

@@ -5,6 +5,12 @@ import type { ErrorData } from "./error.js";
 /** What GetMap does when a layer fails. */
 export type OnLayerError = "fail" | "draw-rest";
 
+/** Where finished images are kept, with all defaults filled in. */
+export type CacheConfig =
+  | false
+  | { readonly maxBytes: number }
+  | { readonly url: string; readonly options: unknown };
+
 export interface MapRequest extends Omit<GetMapOptions, "signal" | "timeoutMs"> {
   readonly onLayerError: OnLayerError;
   /** When it has to be done, in milliseconds since 1970: threads do not share another clock. */
@@ -30,7 +36,7 @@ export type Call =
   | { readonly kind: "request"; readonly plugin: number; readonly message: PluginMessage };
 
 export type ToServer =
-  | { readonly kind: "start"; readonly title: string }
+  | { readonly kind: "start"; readonly title: string; readonly cache: CacheConfig }
   | (Call & { readonly id: number })
   | { readonly kind: "abort"; readonly id: number }
   /** Without `plugin`, to every one of them. */

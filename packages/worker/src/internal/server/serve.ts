@@ -1,11 +1,12 @@
 /** The server in the worker: answers what the client asks. */
 import type { PluginHost } from "../../plugin-types.js";
-import type { PluginMessage } from "../../types.js";
+import type { OutdatedArea, PluginMessage } from "../../types.js";
 import { asWorkerError, toData, WmsWorkerError } from "../error.js";
 import type { Call, ToClient, ToServer } from "../protocol.js";
 import { capabilitiesOf } from "./capabilities.js";
-import { getMap } from "./get-map.js";
+import { ImageStore } from "./image-store.js";
 import { loadPlugin } from "./load-plugin.js";
+import { MapServer } from "./map-server.js";
 import { Registry } from "./registry.js";
 
 /** What the server uses of the global scope of a worker. */
@@ -20,6 +21,10 @@ export interface ServerScope {
 class Server {
   readonly #scope: ServerScope;
   readonly #registry = new Registry();
+  readonly #store = new ImageStore((error) =>
+    this.#post({ kind: "failure", error: toData(error) }),
+  );
+  readonly #maps = new MapServer(this.#registry, this.#store);
   readonly #running = new Map<number, AbortController>();
   #title = "";
   #updateSequence = 0;
@@ -32,6 +37,7 @@ class Server {
     switch (data.kind) {
       case "start":
         this.#title = data.title;
+        void this.#store.open(data.cache);
         this.#post({ kind: "ready" });
         break;
       case "abort":
@@ -77,7 +83,7 @@ class Server {
       case "getCapabilities":
         return capabilitiesOf(this.#title, this.#updateSequence, this.#registry.layers());
       case "getMap":
-        return getMap(this.#registry, call.request, abort);
+        return this.#maps.getMap(call.request, abort.signal);
       case "request": {
         const plugin = this.#registry.plugin(call.plugin);
         if (plugin === undefined) {
@@ -95,37 +101,44 @@ class Server {
   async #add(id: number, url: string, options: unknown): Promise<void> {
     const plugin = await loadPlugin(url, this.#hostOf(id), options);
     try {
-      this.#registry.set(id, plugin);
+      this.#changed(this.#registry.set(id, plugin));
     } catch (error) {
       plugin.dispose?.();
       throw asWorkerError(error, "PluginFailed", `The plugin ${url} has no layers to give`);
     }
-    this.#changed();
   }
 
   #remove(id: number): void {
     const plugin = this.#registry.plugin(id);
     if (plugin !== undefined) {
-      this.#registry.delete(id);
-      this.#changed();
+      this.#changed(this.#registry.delete(id));
       plugin.dispose?.();
     }
   }
 
-  #changed(): void {
+  /** Says that images are not right any more, once nothing gives them any more. */
+  #invalidate(area: OutdatedArea): void {
+    this.#maps.invalidate(area);
+    this.#post({ kind: "outdated", area });
+  }
+
+  /** @param gone - The layers and styles that there were before. */
+  #changed(gone: readonly OutdatedArea[]): void {
+    for (const area of gone) {
+      this.#invalidate(area);
+    }
     this.#updateSequence += 1;
     this.#post({ kind: "capabilities", updateSequence: String(this.#updateSequence) });
   }
 
   #hostOf(id: number): PluginHost {
     return {
-      invalidate: (area) => this.#post({ kind: "outdated", area }),
+      invalidate: (area) => this.#invalidate(area),
       layersChanged: () => {
         const plugin = this.#registry.plugin(id);
         // While it is still loading, its layers have not been read yet.
         if (plugin !== undefined) {
-          this.#registry.set(id, plugin);
-          this.#changed();
+          this.#changed(this.#registry.set(id, plugin));
         }
       },
       send: (message) => this.#post({ kind: "message", plugin: id, message }),

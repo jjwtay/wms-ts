@@ -98,6 +98,13 @@ export interface GetMapOptions extends Pick<
    */
   readonly flipY?: boolean;
   /**
+   * Whether the image can come from the cache and be kept there, and whether the same request
+   * at the same time shares one drawing. Without it, this request always draws its own.
+   *
+   * @defaultValue `true`, unless the client has no cache.
+   */
+  readonly cache?: boolean;
+  /**
    * How long the request can take, in milliseconds.
    *
    * @defaultValue That of the client.

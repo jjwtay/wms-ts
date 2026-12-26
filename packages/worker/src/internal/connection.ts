@@ -1,6 +1,6 @@
 /** The main thread's end of the worker: matches answers to what was asked. */
 import { fromData, messageOf, WmsWorkerError } from "./error.js";
-import type { Call, ServerEvent, ToClient, ToServer } from "./protocol.js";
+import type { CacheConfig, Call, ServerEvent, ToClient, ToServer } from "./protocol.js";
 
 interface Pending {
   readonly resolve: (value: unknown) => void;
@@ -33,7 +33,11 @@ export class Connection {
   /** Why nothing can be asked any more. */
   #ended: WmsWorkerError | undefined;
 
-  constructor(worker: Worker, title: string, onEvent: (event: ServerEvent) => void) {
+  constructor(
+    worker: Worker,
+    start: { readonly title: string; readonly cache: CacheConfig },
+    onEvent: (event: ServerEvent) => void,
+  ) {
     this.#worker = worker;
     this.#onEvent = onEvent;
     const { signal } = this.#listening;
@@ -41,7 +45,7 @@ export class Connection {
       signal,
     });
     worker.addEventListener("error", (event) => this.#fail(event), { signal });
-    this.post({ kind: "start", title });
+    this.post({ kind: "start", ...start });
   }
 
   post(message: ToServer): void {

@@ -2,7 +2,7 @@
 
 A WMS server that runs in a web worker, and its client. Plugins draw the layers, off the main thread. It makes no requests to WMS servers on the web.
 
-**Not published yet:** caching, GetFeatureInfo, legends and DescribeLayer are still to come. [PLAN.md](PLAN.md) has the steps.
+**Not published yet:** GetFeatureInfo, legends and DescribeLayer are still to come. [PLAN.md](PLAN.md) has the steps.
 
 ## The client
 
@@ -32,6 +32,8 @@ The image is an `ImageBitmap`, or a `Blob` when there is a `format`. It is trans
 | `timeoutMs`          | How long a map can take. A request can have its own                                                   | No limit     |
 | `worker`             | A `Worker` of yours that runs `@wms-ts/worker/server`, when the client does not find that file itself | A new worker |
 | `title`              | The title in the capabilities                                                                         |              |
+
+The option `cache` is [below](#the-image-cache).
 
 `getCapabilities()` gives the capabilities as the types of [`@wms-ts/wms130`](../wms130), with the layers that there are now.
 
@@ -116,6 +118,49 @@ const square =
 const squares = await client.use(square("squares"));
 squares.paint("#0000ff");
 ```
+
+### Examples
+
+[`examples/wms-proxy.ts`](examples/wms-proxy.ts) has the layers of a WMS server on the web, so that one map can have those and your own. That server has to allow requests of your page (CORS). It reads XML with `@xmlez/adapter-sax`, since a worker has no `DOMParser`.
+
+## The image cache
+
+Finished images are kept, and given again for the same request. When the same request comes while its image is still being drawn, both get the one drawing. An image that misses a layer is not kept.
+
+```ts
+new WmsWorkerClient(); // up to 256 MiB, and drops what was used longest ago
+new WmsWorkerClient({ cache: { maxBytes: 64_000_000 } });
+new WmsWorkerClient({ cache: { url: "/my-cache.js", options: {} } }); // your own
+new WmsWorkerClient({ cache: false }); // none
+
+await client.getMap({ ...map, cache: false }); // always draws its own
+```
+
+An image takes 4 bytes for each pixel, so 256 MiB are about 1000 images of 256 × 256, or 32 of 1920 × 1080.
+
+When a plugin calls `host.invalidate`, the images of that area are dropped, and the client gets an `outdated` event at once, for each call. Nothing is held back or merged. A plugin does well to call it only as often as it makes sense for its data, and an app to throttle or debounce what it asks for again. Ask for a layer that changes often in a map of its own, so that the others do not have to be drawn with it.
+
+### Your own cache
+
+The default export of a module, which only keeps images: the server decides which are still right, and deletes the others. A `Map` would do. This one uses the package [`lru-cache`](https://www.npmjs.com/package/lru-cache):
+
+```ts
+import { type CachedImage, defineImageCache } from "@wms-ts/worker/plugin";
+import { LRUCache } from "lru-cache";
+
+export default defineImageCache(
+  () =>
+    new LRUCache<string, CachedImage>({
+      maxSize: 64_000_000,
+      sizeCalculation: ({ bytes }) => bytes,
+      dispose: ({ image }) => {
+        if (image instanceof ImageBitmap) image.close(); // frees its memory at once
+      },
+    }),
+);
+```
+
+It has to answer at once, and not with a promise. Maps do not wait for it to load. When it cannot be loaded or throws an error, the client gets an `error` event with the code `CacheFailed`, and maps are drawn without a cache from then on.
 
 ## Errors
 

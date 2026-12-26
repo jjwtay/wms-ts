@@ -9,6 +9,7 @@
  * - `InvalidLayer`: a layer of a plugin cannot be used, such as one without a CRS.
  * - `PluginNotLoaded`: the module of a plugin could not be loaded, or failed to start.
  * - `PluginFailed`: a plugin threw an error, or gave something that cannot be used.
+ * - `CacheFailed`: the image cache could not be loaded or threw an error. Maps go on without it.
  * - `Timeout`: the request took longer than its `timeoutMs`.
  * - `WorkerFailed`: the worker could not be started, or had an error that nothing caught.
  * - `Closed`: the client was closed, or the plugin removed.
@@ -22,6 +23,7 @@ export type WmsWorkerErrorCode =
   | "InvalidLayer"
   | "PluginNotLoaded"
   | "PluginFailed"
+  | "CacheFailed"
   | "Timeout"
   | "WorkerFailed"
   | "Closed";
