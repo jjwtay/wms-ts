@@ -31,8 +31,8 @@ export type ImageCacheOptions =
     }
   | {
       /**
-       * The URL of a module whose default export makes an `ImageCache`; see `defineImageCache`
-       * of `@wms-ts/worker/plugin`. It is relative to the page, and runs with its rights.
+       * The URL of a module whose default export is a class that implements `ImageCache` of
+       * `@wms-ts/worker/plugin`, or a function that makes one. It is relative to the page, and runs with its rights.
        */
       readonly url: string | URL;
       /** What it gets as its options. It is copied to the worker. */

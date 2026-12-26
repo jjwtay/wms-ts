@@ -23,6 +23,8 @@ export interface CachedImage {
  * an `error` event, and the server goes on without the cache.
  */
 export interface ImageCache {
+  /** What takes time, such as opening a store. The cache is not used until it is done. */
+  readonly init?: () => void | Promise<void>;
   /** The image that was kept with this key, if it still is. */
   readonly get: (key: string) => CachedImage | undefined;
   /**
@@ -36,7 +38,10 @@ export interface ImageCache {
   readonly entries: () => Iterable<readonly [string, CachedImage]>;
 }
 
-/** Makes a cache. The default export of the module of a cache is one. */
+/**
+ * Makes a cache. The default export of the module of a cache is one, or a class whose constructor
+ * takes the `options`.
+ */
 export type ImageCacheFactory<Options = unknown> = (
   options: Options,
 ) => ImageCache | Promise<ImageCache>;

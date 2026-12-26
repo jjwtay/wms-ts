@@ -1,8 +1,8 @@
-import type { CachedImage, ImageCache, ImageCacheFactory } from "../../cache-types.js";
+import type { CachedImage, ImageCache } from "../../cache-types.js";
 import { asWorkerError, type WmsWorkerError } from "../error.js";
 import type { CacheConfig } from "../protocol.js";
-import { importFactory } from "./import-factory.js";
 import { free, lruCache } from "./lru-cache.js";
+import { makeInstance } from "./make-instance.js";
 
 /**
  * The cache as the server uses it. One that fails cannot be trusted to have dropped what is not
@@ -26,9 +26,8 @@ export class ImageStore {
       return;
     }
     try {
-      // That the function makes a cache can only be seen when it is used.
-      const factory = (await importFactory(config.url)) as ImageCacheFactory;
-      this.#cache = await factory(config.options);
+      // That it is a cache can only be seen when it is used.
+      this.#cache = (await makeInstance(config.url, config.options)) as ImageCache;
     } catch (error) {
       this.#fail(error);
     }

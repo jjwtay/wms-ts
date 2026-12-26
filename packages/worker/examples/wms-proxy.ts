@@ -11,7 +11,14 @@ import type { Layer } from "@wms-ts/wms130";
 // `DOMParser` is not there in a worker.
 import { saxAdapter as adapter } from "@xmlez/adapter-sax";
 
-import { definePlugin, type PluginContract } from "../src/plugin.js";
+import type {
+  InfoRequest,
+  LayerPlugin,
+  PluginContract,
+  PluginHost,
+  PluginImage,
+  RenderRequest,
+} from "../src/plugin.js";
 
 export interface WmsProxyContract extends PluginContract {
   readonly options: {
@@ -57,47 +64,71 @@ function renamed(layer: Layer, prefix: string, canQuery: boolean): Layer {
   };
 }
 
-export default definePlugin<WmsProxyContract>(async (_host, { url, prefix = "" }) => {
-  const answer = await get(getCapabilitiesUrl(url));
-  const capabilities = parseCapabilities(await answer.text(), adapter);
-  const root = capabilities.Capability.Layer;
-  const mapUrl = findOperation(capabilities, "GetMap")?.url ?? url;
-  const info = findOperation(capabilities, "GetFeatureInfo");
-  const infoFormats = info?.formats ?? [];
-  return {
-    layers: () => (root === undefined ? [] : [renamed(root, prefix, infoFormats.length > 0)]),
-    async render({ layer, style = "", pixelRatio: _pixelRatio, ...map }, signal) {
-      const response = await get(
-        getMapUrl(mapUrl, {
-          ...map,
-          layers: [layer.slice(prefix.length)],
-          styles: [style],
-          format: FORMAT,
-          transparent: true,
-        }),
-        signal,
-      );
-      if (response.headers.get("content-type")?.startsWith("image/") !== true) {
-        throw exceptionOf(await response.text());
-      }
-      return createImageBitmap(await response.blob());
-    },
-    infoFormats,
-    async featureInfo({ layer, style = "", pixelRatio: _pixelRatio, ...map }, signal) {
-      const response = await get(
-        getFeatureInfoUrl(info?.url ?? url, {
-          ...map,
-          layers: [layer.slice(prefix.length)],
-          styles: [style],
-          format: FORMAT,
-        }),
-        signal,
-      );
-      const text = await response.text();
-      if (/<(?:\w+:)?(?:ServiceExceptionReport|WMTException)\b/.test(text)) {
-        throw exceptionOf(text);
-      }
-      return text;
-    },
-  };
-});
+export default class WmsProxy implements LayerPlugin<WmsProxyContract> {
+  readonly #url: string;
+  readonly #prefix: string;
+  #layers: readonly Layer[] = [];
+  #mapUrl: string;
+  #infoUrl: string;
+  #infoFormats: readonly string[] = [];
+
+  constructor(
+    _host: PluginHost<WmsProxyContract>,
+    { url, prefix = "" }: WmsProxyContract["options"],
+  ) {
+    this.#url = url;
+    this.#prefix = prefix;
+    this.#mapUrl = url;
+    this.#infoUrl = url;
+  }
+
+  /** Asks the server what it has. */
+  async init(): Promise<void> {
+    const answer = await get(getCapabilitiesUrl(this.#url));
+    const capabilities = parseCapabilities(await answer.text(), adapter);
+    const info = findOperation(capabilities, "GetFeatureInfo");
+    this.#mapUrl = findOperation(capabilities, "GetMap")?.url ?? this.#url;
+    this.#infoUrl = info?.url ?? this.#url;
+    this.#infoFormats = info?.formats ?? [];
+    const root = capabilities.Capability.Layer;
+    if (root !== undefined) {
+      this.#layers = [renamed(root, this.#prefix, this.#infoFormats.length > 0)];
+    }
+  }
+
+  get infoFormats(): readonly string[] {
+    return this.#infoFormats;
+  }
+
+  layers(): readonly Layer[] {
+    return this.#layers;
+  }
+
+  async render(request: RenderRequest, signal: AbortSignal): Promise<PluginImage> {
+    const url = getMapUrl(this.#mapUrl, { ...this.#mapOf(request), transparent: true });
+    const response = await get(url, signal);
+    if (response.headers.get("content-type")?.startsWith("image/") !== true) {
+      throw exceptionOf(await response.text());
+    }
+    return createImageBitmap(await response.blob());
+  }
+
+  async featureInfo(
+    { infoFormat, i, j, featureCount, ...request }: InfoRequest,
+    signal: AbortSignal,
+  ): Promise<string> {
+    const pixel = { infoFormat, i, j, featureCount };
+    const url = getFeatureInfoUrl(this.#infoUrl, { ...this.#mapOf(request), ...pixel });
+    const text = await (await get(url, signal)).text();
+    if (/<(?:\w+:)?(?:ServiceExceptionReport|WMTException)\b/.test(text)) {
+      throw exceptionOf(text);
+    }
+    return text;
+  }
+
+  /** The map to ask the server for, which knows the layer without the prefix. */
+  #mapOf({ layer, style = "", pixelRatio: _pixelRatio, ...map }: RenderRequest) {
+    const layers = [layer.slice(this.#prefix.length)];
+    return { ...map, layers, styles: [style], format: FORMAT };
+  }
+}

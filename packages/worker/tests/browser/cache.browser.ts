@@ -268,8 +268,10 @@ describe("a drawing", () => {
 describe("a cache of one's own", () => {
   const url = pluginUrl("map-cache");
 
-  it("is loaded from a URL", async () => {
-    const client = start({ cache: { url } });
+  it.each(["map-cache", "map-class"])("is loaded from a URL: %s", async (name) => {
+    const failed = vi.fn();
+    const client = start({ cache: { url: pluginUrl(name) } });
+    client.on("error", failed);
     const red = await addSquare(client, { name: "red", color: "#f00" });
     // Maps do not wait for the cache to load, so the first can be drawn without it.
     await vi.waitFor(async () => {
@@ -279,6 +281,7 @@ describe("a cache of one's own", () => {
     });
     red.send({ type: "square:color", color: "#00f" });
     expect(await pixel((await client.getMap(map("red"))).image)).toEqual(BLUE);
+    expect(failed).not.toHaveBeenCalled();
   });
 
   it.each(["load", "get", "set", "entries"] as const)(

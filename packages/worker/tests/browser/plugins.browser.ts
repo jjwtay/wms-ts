@@ -4,6 +4,7 @@ import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { type ClientPlugin, WmsWorkerClient } from "../../src/index.js";
 import { addSquare, BLUE, map, pixel, pluginUrl, RED, start } from "./helpers.js";
+import type { FormsContract } from "./plugins/forms-contract.js";
 import type { SquareContract } from "./plugins/square-contract.js";
 
 describe("addLayer", () => {
@@ -38,6 +39,34 @@ describe("addLayer", () => {
       .catch((reason: unknown) => reason);
     expect(error).toMatchObject({ code: "PluginNotLoaded" });
     expect(String(error)).toContain(url);
+  });
+});
+
+const addForm = (client: WmsWorkerClient, form: string) =>
+  client.addLayer<FormsContract>({
+    url: `${pluginUrl("forms")}?form=${encodeURIComponent(form)}`,
+    options: { name: "one" },
+  });
+
+describe("a plugin", () => {
+  it.each([
+    ["class", "one"],
+    ["init", "one after init"],
+    ["closure", "one"],
+    ["async closure", "one"],
+    ["function", "one"],
+  ])("can be made in this form: %s", async (form, name) => {
+    const client = start();
+    await addForm(client, form);
+    await client.getMap(map(name));
+  });
+
+  it("is not added when its init fails", async () => {
+    const client = start();
+    const error = await addForm(client, "init fails").catch((reason: unknown) => reason);
+    expect(error).toMatchObject({ code: "PluginNotLoaded" });
+    expect(String(error)).toContain("no data");
+    expect((await client.getCapabilities()).Capability.Layer?.Layer ?? []).toEqual([]);
   });
 });
 

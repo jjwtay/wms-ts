@@ -52,6 +52,8 @@ There is one worker for each client. Any number of maps can use a client, and sh
 
 ```ts
 interface LayerPlugin<Contract> {
+  /** What takes time before there are layers. */
+  init?(): void | Promise<void>;
   /** The layers for the capabilities, as types of `@wms-ts/wms130`. */
   layers(): readonly Layer[];
   render(request: RenderRequest, signal: AbortSignal): Promise<ImageBitmap | OffscreenCanvas>;
@@ -81,6 +83,7 @@ interface PluginHost {
 ```
 
 - **Loading:** `client.addLayer({ url, options })` makes the server load the plugin with a dynamic `import()`. The client resolves a relative URL against the page before it sends it.
+- **A class, or a closure:** the default export of a plugin's module is a class that implements `LayerPlugin`, and the server makes it with `new Plugin(host, options)`. `init` is there because a constructor cannot wait. A function that returns the plugin works too, and can be `async` instead. There is no helper such as `definePlugin`, which did nothing but give types. The module of a cache works the same way.
 - **Capabilities:** the server keeps an `@wms-ts/wms130` object, rebuilds it when a layer is added, removed or changed, raises its `updateSequence`, and notifies the client. A change of data alone does not change the capabilities.
 - **Contract:** one interface has the options, messages, requests, events and feature info of a plugin, and gives both sides their types.
 - **Instances:** each `addLayer` makes an instance of its own, with its own data. The same plugin can be added more than once.
@@ -161,7 +164,7 @@ await client.getMap({ ...request, timeoutMs: 1000 });
 - **It answers at once.** Only rendering is asynchronous.
 - **It cannot break a map.** Maps do not wait for it to load. When it fails, the client gets an error, and the server goes on without it for good, since it may not have dropped what is outdated.
 - **Key:** everything that affects the image: the layers in order, styles, box, size, CRS, dimensions, background, transparency, format, pixel ratio and flip. The box is rounded to about a hundredth of a pixel, so that floating-point noise does not cause a miss.
-- **Invalidating:** `invalidate` drops every image that has the layer and overlaps the box, and notifies the client with the layer and the box. It goes for the layers inside of the layer, and for the one around it. When it cannot be known whether an image is affected, it is dropped: for a box in another CRS, and for an image of the default style. A feature that moved needs its old and its new bounds, with room for its icon.
+- **Invalidating:** `invalidate` drops every image that has the layer and overlaps the box, and notifies the client with the layer and the box. It goes for the layers inside of the layer, and for the one around it. When it cannot be known whether an image is affected, it is dropped: for a box in another CRS, and for an image of the default style. The CRS is part of the key, so switching between two drops nothing. But a change of data also drops the images of the layer in the CRSs that the box is not in, which is a known cost for two maps in different ones. A feature that moved needs its old and its new bounds, with room for its icon.
 - **No restraints:** each `invalidate` is one event, at once. It is up to plugins to call it sensibly, and to apps to throttle or debounce their requests.
 - **Changes during a draw:** an image whose layer is invalidated in its area while it is being drawn is not cached. The client is notified all the same, and later requests draw a new one.
 - **The same request at the same time** shares one drawing. Each has its own time limit and can be aborted on its own; the drawing stops when nobody waits for it any more. With `cache: false`, nothing is shared.

@@ -1,8 +1,8 @@
-import { definePlugin } from "../../../src/plugin.js";
+import type { PluginFactory } from "../../../src/plugin.js";
 import type { InfoContract } from "./info-contract.js";
 
 /** Draws nothing, and answers what is at a pixel with what it was asked. */
-export default definePlugin<InfoContract>((_host, options) => {
+const info: PluginFactory<InfoContract> = (_host, options) => {
   const { name, queryable, behavior = "answer", mute = false, child } = options;
   const { formats = ["application/x-seen", "text/html"] } = options;
   let asked = 0;
@@ -38,4 +38,6 @@ export default definePlugin<InfoContract>((_host, options) => {
     }),
     onRequest: () => ({ asked, aborted }),
   };
-});
+};
+
+export default info;

@@ -86,10 +86,18 @@ await squares.remove();
 
 ## A plugin
 
-The default export of a module, which the worker loads with `import()`. It runs with the rights of the page, so only load one that you trust.
+A class that implements `LayerPlugin`. It is the default export of a module, which the worker loads with `import()`. It runs with the rights of the page, so only load one that you trust.
 
 ```ts
-import { definePlugin } from "@wms-ts/worker/plugin";
+import type {
+  InfoRequest,
+  LayerPlugin,
+  PluginHost,
+  PluginImage,
+  PluginMessage,
+  RenderRequest,
+} from "@wms-ts/worker/plugin";
+import type { Layer } from "@wms-ts/wms130";
 import type { Feature } from "geojson";
 
 /** What the two sides say to each other. */
@@ -101,46 +109,81 @@ export interface SquareContract {
   info: { "text/html": string; "application/geo+json": Feature };
 }
 
-export default definePlugin<SquareContract>((host, options) => {
-  let { color } = options;
-  return {
-    layers: () => [
-      { kind: "Layer", Name: options.name, Title: "Squares", queryable: true, CRS: ["EPSG:3857"] },
-    ],
-    render({ width, height }) {
-      const canvas = new OffscreenCanvas(width, height);
-      const context = canvas.getContext("2d");
-      if (context !== null) {
-        context.fillStyle = color;
-        context.fillRect(0, 0, width, height);
-      }
-      return canvas;
-    },
-    onMessage(message) {
-      // Messages to every plugin come here too, so look at the type.
-      if (message.type === "square:color") {
-        ({ color } = message as SquareContract["messages"]);
-        host.invalidate({ layer: options.name });
-        host.send({ type: "square:colored" });
-      }
-    },
-    onRequest: () => ({ area: 1 }),
-    infoFormats: ["text/html", "application/geo+json"],
-    featureInfo({ infoFormat, bbox: [west, south, east, north] }) {
-      const coordinates = [(west + east) / 2, (south + north) / 2];
-      return infoFormat === "text/html"
-        ? `<b>${options.name}</b>`
-        : { type: "Feature", properties: {}, geometry: { type: "Point", coordinates } };
-    },
-  };
-});
+export default class SquarePlugin implements LayerPlugin<SquareContract> {
+  readonly infoFormats = ["text/html", "application/geo+json"] as const;
+  readonly #host: PluginHost<SquareContract>;
+  readonly #name: string;
+  #color: string;
+
+  constructor(host: PluginHost<SquareContract>, options: SquareContract["options"]) {
+    this.#host = host;
+    this.#name = options.name;
+    this.#color = options.color;
+  }
+
+  layers(): readonly Layer[] {
+    return [
+      { kind: "Layer", Name: this.#name, Title: "Squares", queryable: true, CRS: ["EPSG:3857"] },
+    ];
+  }
+
+  render({ width, height }: RenderRequest): PluginImage {
+    const canvas = new OffscreenCanvas(width, height);
+    const context = canvas.getContext("2d");
+    if (context !== null) {
+      context.fillStyle = this.#color;
+      context.fillRect(0, 0, width, height);
+    }
+    return canvas;
+  }
+
+  onMessage(message: PluginMessage): void {
+    // Messages to every plugin come here too, so look at the type.
+    if (message.type === "square:color") {
+      this.#color = (message as SquareContract["messages"]).color;
+      this.#host.invalidate({ layer: this.#name });
+      this.#host.send({ type: "square:colored" });
+    }
+  }
+
+  onRequest(): { area: number } {
+    return { area: 1 };
+  }
+
+  featureInfo({ infoFormat, bbox: [west, south, east, north] }: InfoRequest): string | Feature {
+    const coordinates = [(west + east) / 2, (south + north) / 2];
+    return infoFormat === "text/html"
+      ? `<b>${this.#name}</b>`
+      : { type: "Feature", properties: {}, geometry: { type: "Point", coordinates } };
+  }
+}
 ```
 
+- **`init`** can be there for what takes time, such as loading data, since a constructor cannot wait. The worker waits for it before it reads the layers. When it fails, so does `addLayer`.
 - **`render`** gives an image of just the size that was asked for. It stays the plugin's, which can keep it to give it again.
 - **`featureInfo`** says what is at a pixel, for a layer with `queryable: true`, or gives `undefined` when there is nothing. What it gives is up to the plugin, in any format that `infoFormats` has, even one of its own. One that others know, such as `application/geo+json`, lets an application use the layer without knowing the plugin. It has to be something that can be sent from a worker, so no functions.
 - **`host.invalidate`** says that images are not right any more, for a whole layer or for a `bbox`.
 - **`host.layersChanged`** says that `layers` gives something else now.
 - **Long draws** should be in chunks, with `await yieldToMessages()` and `signal.throwIfAborted()` between them. The worker cannot do anything else in the meantime.
+
+A plugin can also be a closure: a function that gives an object with the same methods. It can be `async`, so it does not need `init`:
+
+```ts
+import type { PluginFactory } from "@wms-ts/worker/plugin";
+
+const squares: PluginFactory<SquareContract> = async (_host, { name }) => {
+  const image = await createImageBitmap(await (await fetch("/square.png")).blob());
+  return {
+    layers: () => [{ kind: "Layer", Name: name, Title: "Squares", CRS: ["EPSG:3857"] }],
+    render({ width, height }) {
+      const canvas = new OffscreenCanvas(width, height);
+      canvas.getContext("2d")?.drawImage(image, 0, 0, width, height);
+      return canvas;
+    },
+  };
+};
+export default squares;
+```
 
 A plugin can also have a half on the main thread, which hides its messages:
 
@@ -180,22 +223,23 @@ When a plugin calls `host.invalidate`, the images of that area are dropped, and 
 
 ### Your own cache
 
-The default export of a module, which only keeps images: the server decides which are still right, and deletes the others. A `Map` would do. This one uses the package [`lru-cache`](https://www.npmjs.com/package/lru-cache):
+A class that implements `ImageCache`, as the default export of a module, or a function that makes one. It only keeps images: the server decides which are still right, and deletes the others. A `Map` would do. This one uses the package [`lru-cache`](https://www.npmjs.com/package/lru-cache):
 
 ```ts
-import { type CachedImage, defineImageCache } from "@wms-ts/worker/plugin";
+import type { CachedImage } from "@wms-ts/worker/plugin";
 import { LRUCache } from "lru-cache";
 
-export default defineImageCache(
-  () =>
-    new LRUCache<string, CachedImage>({
+export default class MyCache extends LRUCache<string, CachedImage> {
+  constructor() {
+    super({
       maxSize: 64_000_000,
       sizeCalculation: ({ bytes }) => bytes,
       dispose: ({ image }) => {
         if (image instanceof ImageBitmap) image.close(); // frees its memory at once
       },
-    }),
-);
+    });
+  }
+}
 ```
 
 It has to answer at once, and not with a promise. Maps do not wait for it to load. When it cannot be loaded or throws an error, the client gets an `error` event with the code `CacheFailed`, and maps are drawn without a cache from then on.

@@ -1,8 +1,6 @@
 /**
  * Entry point for the plugins and image caches of @wms-ts/worker. Re-exports only.
  */
-export { defineImageCache } from "./internal/define-image-cache.js";
-export { definePlugin } from "./internal/define-plugin.js";
 export { WmsWorkerError } from "./internal/error.js";
 export { yieldToMessages } from "./internal/yield.js";
 export type { CachedImage, ImageCache, ImageCacheFactory } from "./cache-types.js";

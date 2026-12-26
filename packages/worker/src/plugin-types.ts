@@ -58,8 +58,36 @@ export interface PluginHost<C extends PluginContract = AnyContract> {
   readonly send: (message: C["events"]) => void;
 }
 
-/** The half of a plugin that runs in the worker. */
+/**
+ * The half of a plugin that runs in the worker. The default export of its module is a class that
+ * implements this, whose constructor takes a {@link PluginHost} and the options of the contract.
+ * It can also be a {@link PluginFactory}.
+ *
+ * @example
+ * ```ts
+ * export default class KmlPlugin implements LayerPlugin<KmlContract> {
+ *   readonly #name: string;
+ *
+ *   constructor(host: PluginHost<KmlContract>, options: KmlContract["options"]) {
+ *     this.#name = options.name;
+ *   }
+ *
+ *   layers(): readonly Layer[] {
+ *     return [{ kind: "Layer", Name: this.#name, Title: "KML", CRS: ["EPSG:3857"] }];
+ *   }
+ *
+ *   render({ width, height }: RenderRequest): PluginImage {
+ *     return new OffscreenCanvas(width, height);
+ *   }
+ * }
+ * ```
+ */
 export interface LayerPlugin<C extends PluginContract = AnyContract> {
+  /**
+   * What takes time before there are layers, such as loading data, since a constructor cannot
+   * wait. The layers are read once it is done. When it fails, the plugin is not added.
+   */
+  readonly init?: () => void | Promise<void>;
   /**
    * The layers, as the capabilities have them. Each that has a `Name` needs a `CRS`, its own or
    * one of a layer that it is in, and can be drawn in no others.
@@ -106,7 +134,10 @@ export interface LayerPlugin<C extends PluginContract = AnyContract> {
   readonly dispose?: () => void;
 }
 
-/** Makes an instance of a plugin. The default export of the module of a plugin is one. */
+/**
+ * Makes an instance of a plugin, for those who prefer a closure to a class. It can be the default
+ * export of the module of a plugin. It can be async, so it does not need `init`.
+ */
 export type PluginFactory<C extends PluginContract = AnyContract> = (
   host: PluginHost<C>,
   options: C["options"],
