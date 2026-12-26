@@ -124,6 +124,19 @@ export interface TimeInterval {
   readonly period?: string;
 }
 
+/** Numbers from `start` up to and including `end`; see {@link valuesOf}. */
+export interface ValueInterval {
+  /** The first value. */
+  readonly start: number;
+  /** The last value. */
+  readonly end: number;
+  /**
+   * The distance between two of them. With 0, the server takes any value from `start` to
+   * `end`. A server can leave it out.
+   */
+  readonly resolution?: number;
+}
+
 /** Where the data of a layer is; see {@link parseLayerDescriptions}. */
 export interface LayerDescription {
   /** The name of the layer. Only the answer of WMS 1.1.1 has it, which GeoServer gives. */

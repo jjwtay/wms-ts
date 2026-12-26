@@ -1,11 +1,8 @@
 import type { Dimension } from "@wms-ts/wms130";
 
 import type { TimeInterval } from "../types.js";
+import { isTime } from "./is-time.js";
 import { momentOf } from "./moment.js";
-
-function isTime({ name, units }: Dimension): boolean {
-  return units.toUpperCase() === "ISO8601" || name.toLowerCase() === "time";
-}
 
 /** One time or an interval, or `undefined` when a part of it is not a time. */
 function timeOf(item: string): Date | TimeInterval | undefined {
@@ -26,7 +23,8 @@ function timeOf(item: string): Date | TimeInterval | undefined {
 
 /**
  * Gives the times of a dimension of time, for a slider or a list to choose from. Its text
- * can be one time, a list, or intervals such as `2024-01-01/2024-12-31/P1D`.
+ * can be one time, a list, or intervals such as `2024-01-01/2024-12-31/P1D`. For another
+ * dimension, such as the elevation, use {@link valuesOf}.
  *
  * An interval is given as it is, with its period as written. Its times are not listed,
  * since there can be millions.
