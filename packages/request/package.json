@@ -40,6 +40,9 @@
     "prepack": "node ../../scripts/source-condition.ts strip",
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
+  "dependencies": {
+    "@wms-ts/epsg": "0.14.0"
+  },
   "engines": {
     "node": ">=20"
   }

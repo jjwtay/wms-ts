@@ -1,5 +1,6 @@
+import { axisOrderOf } from "@wms-ts/epsg";
+
 import type { GetMapOptions } from "../types.js";
-import { axisOrderOf } from "./axis-order.js";
 import { notEmpty, whole } from "./checks.js";
 import { dimensionQuery } from "./dimensions.js";
 import { UnknownAxisOrderError } from "./unknown-axis-order.js";

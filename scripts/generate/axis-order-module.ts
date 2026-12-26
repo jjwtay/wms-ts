@@ -1,4 +1,4 @@
-/** Generates the table of the axis order of each EPSG code, for `@wms-ts/request`. */
+/** Generates the table of the axis order of each EPSG code, for `@wms-ts/epsg`. */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -6,7 +6,7 @@ import { readAxisOrderExtract } from "./axis-order-extract.ts";
 import { orderTableOf } from "./order-table.ts";
 
 /** The module that is generated. */
-export const AXIS_ORDER_MODULE = "packages/request/src/generated/epsg-axis-orders.ts";
+export const AXIS_ORDER_MODULE = "packages/epsg/src/generated/axis-orders.ts";
 
 /** What it is generated from. `npm run update:epsg` writes it. */
 export const AXIS_ORDER_EXTRACT = "data/epsg/axis-orders.txt";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { orderIn, orderRunsOf } from "../../packages/request/src/internal/order-table.ts";
+import { orderIn, orderRunsOf } from "../../packages/epsg/src/internal/order-table.ts";
 import { axisOrdersOf } from "../generate/axis-orders.ts";
 import { orderTableOf } from "../generate/order-table.ts";
 

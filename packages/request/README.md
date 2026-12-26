@@ -1,6 +1,6 @@
 # @wms-ts/request
 
-Builds the URLs of WMS requests, of version 1.3.0 and also of 1.1.1, 1.1.0 and 1.0.0. It does not fetch, and has no dependencies.
+Builds the URLs of WMS requests, of version 1.3.0 and also of 1.1.1, 1.1.0 and 1.0.0. It does not fetch, and depends only on [`@wms-ts/epsg`](../epsg).
 
 ```sh
 npm install @wms-ts/request
@@ -46,7 +46,7 @@ WMS 1.3.0 wants a box in the axis order of the coordinate reference system:
 latitude first for `EPSG:4326`, longitude first for `CRS:84`. Always give the box as
 `[west, south, east, north]`: it is written in the right order.
 
-`axisOrderOf(crs)` knows the systems of the WMS standard and the projected and
+`axisOrderOf(crs)`, of [`@wms-ts/epsg`](../epsg), knows the systems of the WMS standard and the projected and
 geographic 2D systems of the EPSG dataset: 7,896 codes. It also takes the names of OGC
 for them, such as `urn:ogc:def:crs:EPSG::4326`. For another, `getMapUrl` throws
 an `UnknownAxisOrderError`, since a server that gets the wrong order draws another
@@ -62,9 +62,6 @@ getMapUrl(base, { ...map, crs: "ESRI:54030", axisOrder: "east-north" });
 `axisOrder` also helps with a server that has the order wrong for a system that is
 known. Polar systems, such as `EPSG:3031`, have x first: give the box as
 `[minx, miny, maxx, maxy]`.
-
-The orders are derived from version 13.108 of the [EPSG dataset](https://epsg.org) of the
-IOGP, as [PROJ](https://proj.org) 9.9.1 has it.
 
 A box over the antimeridian, whose west is not less than its east, throws a
 `RangeError`. Ask for two maps.

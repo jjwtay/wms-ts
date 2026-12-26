@@ -14,6 +14,9 @@
       "path": "packages/parser/tsconfig.build.json"
     },
     {
+      "path": "packages/epsg/tsconfig.build.json"
+    },
+    {
       "path": "packages/request/tsconfig.build.json"
     },
     {

@@ -46,11 +46,9 @@ interface TileGrid {
 - WMTS writes the corner in the axis order of the CRS. Its parser turns it into x first.
 - XYZ takes a grid too, and uses that of web mercator without one.
 
-## Axis order
+## The systems of EPSG
 
-The table that says for each EPSG code whether x or y comes first moves from `@wms-ts/request` to a package of its own in this repository, `@wms-ts/axis-order`, with its script, license and tests. `@wms-ts/request` uses it and still exports `axisOrderOf`, so nothing changes for its users. The parser of `wmts-ts` uses it for the corners of grids.
-
-It does not know the older form `urn:ogc:def:crs:EPSG:6.18:3:3857` yet, which WMTS 1.0.0 uses for web mercator.
+`@wms-ts/epsg` is a package of its own in this repository, which knows three things of each EPSG code for maps: whether x or y comes first, how many meters its unit has, and its short name. `@wms-ts/request` uses it and still exports `axisOrderOf`, so nothing changed for its users. The parser of `wmts-ts` uses it for the corners and the scales of grids, and OGC API – Tiles needs the same.
 
 ## Order
 
