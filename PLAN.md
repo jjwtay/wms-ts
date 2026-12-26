@@ -4,7 +4,7 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, since 0.12.0. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, since 0.12.0. Milestone 6, styling, does not block it, and is open. Milestone 9, a WMS server in a web worker, is planned. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
 ## Recommendation
 
@@ -183,6 +183,8 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
    - It also changes the rule "XSD-Defined Versions Only" in `AGENTS.md`, and the sections "Only WMS 1.3.0" of the README and the introduction.
 8. **WMS 1.0.0.** After milestone 7, in a release of its own: `@wms-ts/wms100`, reading and writing in `@wms-ts/parser`, the view of a layer, and GetMap. `scripts/generate/` adds the elements that servers use and the DTD does not have.
    - Done when the example of OGC and the answers of MapServer and ArcGIS Server are read and written back with nothing dropped, and a GetMap URL of 1.0.0 works against a live server.
+9. **A WMS server in a web worker.** `@wms-ts/worker` answers the requests of WMS from a web worker, with layers that plugins draw, for maps with more shapes than the main thread can draw. It belongs here because it has the requests and the capabilities of WMS as its API, and uses the types of the other packages. It makes no WMS requests over the network, and no other package depends on it. [Its own plan](packages/worker/PLAN.md) has the design, the steps and the open decisions.
+   - Done when the steps of that plan are, and the package is on npm with docs.
 
 ## Risks and open decisions
 
