@@ -14,7 +14,12 @@ export type { WmsWorkerErrorCode } from "./internal/error.js";
 export type { LayerHandle } from "./internal/layer-handle.js";
 export type {
   AnyContract,
+  FeatureInfoAnswer,
+  FeatureInfoResult,
+  GetFeatureInfoOptions,
   GetMapOptions,
+  InfoContent,
+  InfoFormat,
   MapResult,
   OutdatedArea,
   PluginContract,

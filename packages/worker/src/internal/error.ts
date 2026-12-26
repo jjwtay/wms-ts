@@ -1,10 +1,13 @@
 /**
- * What went wrong. The first four are codes of WMS 1.3.0.
+ * What went wrong. The first six are codes of WMS 1.3.0.
  *
- * - `InvalidFormat`: the browser cannot write images of this format.
+ * - `InvalidFormat`: the browser cannot write images of this format, or the plugin does not
+ *   answer in it.
  * - `InvalidCRS`: the layer does not have this coordinate reference system.
  * - `LayerNotDefined`: no plugin has this layer.
  * - `StyleNotDefined`: the layer does not have this style.
+ * - `LayerNotQueryable`: the layer cannot be asked what is at a pixel.
+ * - `InvalidPoint`: the pixel is not in the map.
  * - `DuplicateLayer`: another plugin has a layer of this name.
  * - `InvalidLayer`: a layer of a plugin cannot be used, such as one without a CRS.
  * - `PluginNotLoaded`: the module of a plugin could not be loaded, or failed to start.
@@ -19,6 +22,8 @@ export type WmsWorkerErrorCode =
   | "InvalidCRS"
   | "LayerNotDefined"
   | "StyleNotDefined"
+  | "LayerNotQueryable"
+  | "InvalidPoint"
   | "DuplicateLayer"
   | "InvalidLayer"
   | "PluginNotLoaded"

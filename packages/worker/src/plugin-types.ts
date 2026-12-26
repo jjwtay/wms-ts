@@ -4,6 +4,8 @@ import type { Layer } from "@wms-ts/wms130";
 import type {
   AnyContract,
   GetMapOptions,
+  InfoContent,
+  InfoFormat,
   OutdatedArea,
   PluginContract,
   PluginMessage,
@@ -23,6 +25,18 @@ export interface RenderRequest extends Pick<
   readonly style?: string;
   /** How much larger than usual to draw icons and lines. */
   readonly pixelRatio: number;
+}
+
+/** What a plugin is asked about a pixel of a map: one layer of it. */
+export interface InfoRequest<Format extends string = string> extends RenderRequest {
+  /** The format to answer in: one of the `infoFormats` of the plugin. */
+  readonly infoFormat: Format;
+  /** The column of the pixel, from 0 at the left. */
+  readonly i: number;
+  /** The row of the pixel, from 0 at the top. */
+  readonly j: number;
+  /** How many features to give at most. */
+  readonly featureCount: number;
 }
 
 /** What a plugin draws on. */
@@ -63,6 +77,22 @@ export interface LayerPlugin<C extends PluginContract = AnyContract> {
     request: RenderRequest,
     signal: AbortSignal,
   ) => PluginImage | Promise<PluginImage>;
+  /** The formats in which `featureInfo` answers. The capabilities have those of all plugins. */
+  readonly infoFormats?: readonly InfoFormat<C>[];
+  /**
+   * Says what is at a pixel, for a layer that is `queryable`. It is up to you what that is, how
+   * near to the pixel it has to be, and that it fits the format. Give `undefined` when there is
+   * nothing. An icon can reach into the box from just outside of it, as for `render`.
+   *
+   * `signal` is aborted when nobody waits for the answer any more.
+   */
+  readonly featureInfo?: (
+    request: InfoRequest<InfoFormat<C>>,
+    signal: AbortSignal,
+  ) =>
+    | InfoContent<C, InfoFormat<C>>
+    | undefined
+    | Promise<InfoContent<C, InfoFormat<C>> | undefined>;
   /**
    * Gets each message that is sent to all plugins or to this one, so look at its `type` first.
    * All plugins get the same object: do not change it.

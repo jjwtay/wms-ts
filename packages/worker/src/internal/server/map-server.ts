@@ -1,38 +1,16 @@
 /** Answers GetMap, from the cache or by drawing. */
-import type { PluginImage, RenderRequest } from "../../plugin-types.js";
+import type { PluginImage } from "../../plugin-types.js";
 import type { OutdatedArea } from "../../types.js";
 import { asWorkerError, toData, WmsWorkerError } from "../error.js";
 import type { MapAnswer, MapRequest } from "../protocol.js";
-import { Drawing, type LayerPart } from "./drawing.js";
+import { Drawing } from "./drawing.js";
 import type { ImageStore } from "./image-store.js";
+import { findLayers, type LayerPart } from "./layer-part.js";
 import { Limit } from "./limit.js";
 import { mapKey } from "./map-key.js";
 import { isOutdated, type Shown } from "./outdated.js";
 import type { Registry } from "./registry.js";
 import { stack } from "./stack.js";
-
-/** Finds each layer first, so that a request that is wrong draws nothing. */
-function findLayers(registry: Registry, request: MapRequest): readonly LayerPart[] {
-  const { layers, styles, crs, bbox, width, height, pixelRatio = 1 } = request;
-  const { time, elevation, dimensions } = request;
-  return layers.map((layer, index) => {
-    const style = styles?.[index] ?? "";
-    const { plugin } = registry.find(layer, style, crs);
-    const part: RenderRequest = {
-      layer,
-      ...(style !== "" && { style }),
-      crs,
-      bbox,
-      width,
-      height,
-      pixelRatio,
-      ...(time !== undefined && { time }),
-      ...(elevation !== undefined && { elevation }),
-      ...(dimensions !== undefined && { dimensions }),
-    };
-    return { plugin, part };
-  });
-}
 
 /** The image without the layers that failed or are not done, and why they are missing. */
 async function drawRest(drawing: Drawing, limit: Limit, request: MapRequest): Promise<MapAnswer> {

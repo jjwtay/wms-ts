@@ -1,5 +1,5 @@
 /** The messages between the client and the server. They are not public, and change together. */
-import type { GetMapOptions, OutdatedArea, PluginMessage } from "../types.js";
+import type { FeatureInfoAnswer, GetMapOptions, OutdatedArea, PluginMessage } from "../types.js";
 import type { ErrorData } from "./error.js";
 
 /** What GetMap does when a layer fails. */
@@ -15,6 +15,20 @@ export interface MapRequest extends Omit<GetMapOptions, "signal" | "timeoutMs"> 
   readonly onLayerError: OnLayerError;
   /** When it has to be done, in milliseconds since 1970: threads do not share another clock. */
   readonly deadline?: number | undefined;
+}
+
+/** The map that is shown, and what to ask about it. */
+export interface InfoCall extends MapRequest {
+  readonly queryLayers?: readonly string[] | undefined;
+  readonly infoFormat: string;
+  readonly i: number;
+  readonly j: number;
+  readonly featureCount: number;
+}
+
+export interface InfoAnswer {
+  readonly answers: readonly FeatureInfoAnswer<unknown>[];
+  readonly failed: readonly ErrorData[];
 }
 
 export interface MapAnswer {
@@ -33,6 +47,12 @@ export type Call =
   | { readonly kind: "removeLayer"; readonly plugin: number }
   | { readonly kind: "getCapabilities" }
   | { readonly kind: "getMap"; readonly request: MapRequest }
+  /** Without `plugin`, of all of them. */
+  | {
+      readonly kind: "getFeatureInfo";
+      readonly plugin?: number | undefined;
+      readonly request: InfoCall;
+    }
   | { readonly kind: "request"; readonly plugin: number; readonly message: PluginMessage };
 
 export type ToServer =

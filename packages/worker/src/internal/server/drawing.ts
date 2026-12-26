@@ -1,11 +1,7 @@
 /** The drawing of one map, which any number of requests can wait for. */
-import type { LayerPlugin, PluginImage, RenderRequest } from "../../plugin-types.js";
+import type { PluginImage } from "../../plugin-types.js";
 import { asWorkerError } from "../error.js";
-
-export interface LayerPart {
-  readonly plugin: LayerPlugin;
-  readonly part: RenderRequest;
-}
+import type { LayerPart } from "./layer-part.js";
 
 async function draw({ plugin, part }: LayerPart, signal: AbortSignal): Promise<PluginImage> {
   const { layer, width, height } = part;

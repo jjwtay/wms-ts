@@ -2,7 +2,7 @@
 
 Dec 25, 2026 · @JJ
 
-The design of milestone 9 of the [root plan](../../PLAN.md). The prototype and steps 2, 4, 5 and 6 are done: the [README](README.md) has the API that there is. What is below for the other steps shows the intended shape, and its names can still change.
+The design of milestone 9 of the [root plan](../../PLAN.md). The prototype and steps 2 to 6 are done: the [README](README.md) has the API that there is. What is below for the other steps shows the intended shape, and its names can still change.
 
 ## The problem
 
@@ -55,8 +55,12 @@ interface LayerPlugin<Contract> {
   /** The layers for the capabilities, as types of `@wms-ts/wms130`. */
   layers(): readonly Layer[];
   render(request: RenderRequest, signal: AbortSignal): Promise<ImageBitmap | OffscreenCanvas>;
-  /** Still to come, as are the two after it. */
-  featureInfo?(request: InfoRequest, signal: AbortSignal): Promise<readonly unknown[]>;
+  infoFormats?: readonly string[];
+  featureInfo?(
+    request: InfoRequest,
+    signal: AbortSignal,
+  ): Promise<InfoContent<Contract> | undefined>;
+  /** Still to come, as is the one after it. */
   legendGraphic?(request: LegendRequest): Promise<ImageBitmap | OffscreenCanvas>;
   describeLayer?(layer: string): LayerDescription;
   /** Every message sent to all plugins, and those sent to this one. */
@@ -78,7 +82,7 @@ interface PluginHost {
 
 - **Loading:** `client.addLayer({ url, options })` makes the server load the plugin with a dynamic `import()`. The client resolves a relative URL against the page before it sends it.
 - **Capabilities:** the server keeps an `@wms-ts/wms130` object, rebuilds it when a layer is added, removed or changed, raises its `updateSequence`, and notifies the client. A change of data alone does not change the capabilities.
-- **Contract:** one interface has the options, messages, requests and events of a plugin, and gives both sides their types.
+- **Contract:** one interface has the options, messages, requests, events and feature info of a plugin, and gives both sides their types.
 - **Instances:** each `addLayer` makes an instance of its own, with its own data. The same plugin can be added more than once.
 - **Names:** the plugin names its layers. One that can be added twice takes a name in its options. When a name is taken, `addLayer` fails with an error that has the name, and the layers that are there stay as they are.
 - **CRS:** a plugin lists what it can draw in the `CRS` of its layers, as WMS has it. The type cannot require one, so `addLayer` checks that every named layer has or inherits at least one. The server rejects any other CRS with `InvalidCRS` without calling the plugin, and never reprojects.
@@ -167,28 +171,19 @@ await client.getMap({ ...request, timeoutMs: 1000 });
 
 ## Queries
 
-`getFeatureInfo` takes the options of the GetMap that drew the image, the layers to ask about, and the pixel.
+`getFeatureInfo` takes the options of the GetMap that drew the image, the pixel, and a format. WMS defines the request, and leaves what a server answers to the server, so there is no type for it in `@wms-ts/wms130`, and nothing is built in here either.
 
-```ts
-const results = await client.getFeatureInfo({
-  ...mapRequest,
-  queryLayers: ["my-kml"],
-  i: 120,
-  j: 85,
-  featureCount: 5,
-});
-// [{ layer: "my-kml", features: [{ id: "placemark-12", placemark: { … } }] }]
-```
+- **The format decides what the content is.** A plugin lists its formats, which the capabilities have, and its contract has the type of each. It can be anything that the structured clone algorithm copies, and a format can have a name of the plugin's own.
+- **Two ways to ask, one function to write.** `getFeatureInfo` of an added plugin asks only its layers, and has the types of its contract. It is the usual choice. That of the client asks the layers of any plugin at once, as a WMS server does, and its content is `unknown`.
+- **One answer for each layer**, the topmost first. A server gives one document, but documents of formats that are not known here cannot be merged.
+- **Nothing there:** the plugin gives `undefined`, and the layer is left out.
+- **Which layers:** `queryLayers`, which WMS requires, can be left out. Then those that cannot be queried are skipped. One that is named and cannot be queried is an error, whatever `onLayerError` is.
+- **`onLayerError`** applies to a layer that fails, takes too long, or does not have the format. Each plugin has formats of its own, so the last is not a mistake in the request.
+- **`featureCount`** is passed on, and what comes back is not counted.
+- **How near a click has to be** is up to the plugin. WMS has no option for it.
+- **Nothing is cached.**
 
-- **The plugin decides what a feature is:** an id, a whole placemark, or anything else that the structured clone algorithm can copy. That leaves out functions and the methods of classes.
-- **Opt-in:** a layer is `queryable` in the capabilities when its plugin has `featureInfo` and says that it is.
-- **Order:** results are grouped by layer, the topmost first.
-- **Types:** a plugin exports the type of its features, so that a caller does not get `unknown`.
-- **Formats:** a plugin can also list formats such as `text/html`, which the caller chooses with `infoFormat`. The default is the objects of the plugin.
-- **`tolerance`:** an extra option, in pixels, since thin lines and small icons are hard to hit.
-- **Hovering:** the same request, where each new one aborts the one before.
-
-`getLegendGraphic` and `describeLayer` work the same way, and are optional for a plugin too.
+`getLegendGraphic` and `describeLayer` are still to come, and are optional for a plugin too.
 
 ## Errors
 
@@ -246,8 +241,8 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
    - Done when the numbers are in this plan, a hit does not call the plugin, and what the library adds is small enough to pan smoothly. Otherwise stop, and think again.
 2. **Core.** (Done.) The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors with both values of `onLayerError`, time limits and cancelling.
    - Done when a real browser gets the right pixels from a real worker, for layers stacked in order, with the worker that the client makes and with one passed in; and when the default works in builds of Vite and webpack.
-3. **Queries.** GetFeatureInfo.
-   - Done when overlapping features of two plugins come back typed, the topmost first, and a layer that is not queryable gives its error.
+3. **Queries.** (Done.) GetFeatureInfo.
+   - Done when two plugins answer the same request, the topmost first, with the types of their contracts, and a layer that is not queryable gives its error.
 4. **Plugins.** (Done, with step 2.) Dynamic `import()`, instances, adding and removing, checks of names and CRS, capabilities and styles that follow, messages in both directions, and the client half.
    - Done when a plugin in a module of its own loads in development and in the build of at least one bundler, and `buildCapabilities` writes the capabilities.
 5. **Cache.** (Done.) The interface and the LRU cache, the key, invalidating, shared drawings, and an example of a plugin that is a proxy for a WMS server on the web.

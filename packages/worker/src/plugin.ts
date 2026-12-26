@@ -8,6 +8,7 @@ export { yieldToMessages } from "./internal/yield.js";
 export type { CachedImage, ImageCache, ImageCacheFactory } from "./cache-types.js";
 export type { WmsWorkerErrorCode } from "./internal/error.js";
 export type {
+  InfoRequest,
   LayerPlugin,
   PluginFactory,
   PluginHost,
@@ -16,6 +17,8 @@ export type {
 } from "./plugin-types.js";
 export type {
   AnyContract,
+  InfoContent,
+  InfoFormat,
   OutdatedArea,
   PluginContract,
   PluginMessage,

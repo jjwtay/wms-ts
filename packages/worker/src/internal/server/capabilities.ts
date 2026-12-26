@@ -13,6 +13,7 @@ export function capabilitiesOf(
   title: string,
   updateSequence: number,
   layers: readonly Layer[],
+  infoFormats: readonly string[],
 ): WMSCapabilities {
   return {
     kind: "WMS_Capabilities",
@@ -30,6 +31,9 @@ export function capabilitiesOf(
         kind: "Request",
         GetCapabilities: { Format: ["text/xml"], DCPType: [NO_URL] },
         GetMap: { Format: ["image/png"], DCPType: [NO_URL] },
+        ...(infoFormats.length > 0 && {
+          GetFeatureInfo: { Format: infoFormats, DCPType: [NO_URL] },
+        }),
       },
       Exception: { kind: "Exception", Format: ["XML"] },
       Layer: {

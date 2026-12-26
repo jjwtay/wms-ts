@@ -33,6 +33,15 @@ export class Limit {
     return Promise.race([promise, this.#reached]);
   }
 
+  get isReached(): boolean {
+    return this.#abort.signal.aborted;
+  }
+
+  /** Ends the waiting before its time. */
+  reach(reason: unknown): void {
+    this.#abort.abort(reason);
+  }
+
   end(): void {
     clearTimeout(this.#timer);
   }

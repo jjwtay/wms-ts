@@ -2,19 +2,21 @@ import type { WMSCapabilities } from "@wms-ts/wms130";
 
 import type {
   AnyContract,
+  FeatureInfoResult,
+  GetFeatureInfoOptions,
   GetMapOptions,
   MapResult,
   OutdatedArea,
   PluginContract,
   PluginMessage,
 } from "../types.js";
-import { Connection } from "./connection.js";
+import { type CallLimits, Connection } from "./connection.js";
 import { defaultWorker } from "./default-worker.js";
 import { Emitter } from "./emitter.js";
 import { fromData, WmsWorkerError } from "./error.js";
 import { type LayerHandle, type OpenHandle, openHandle } from "./layer-handle.js";
-import { checkedTimeout, mapRequest } from "./map-request.js";
-import type { CacheConfig, MapAnswer, OnLayerError, ServerEvent } from "./protocol.js";
+import { checkedTimeout, infoCall, mapRequest } from "./map-request.js";
+import type { CacheConfig, InfoAnswer, MapAnswer, OnLayerError, ServerEvent } from "./protocol.js";
 
 /** Where a client keeps finished images: in the cache of this package, or in one of your own. */
 export type ImageCacheOptions =
@@ -180,7 +182,12 @@ export class WmsWorkerClient {
     const plugin = this.#nextPlugin;
     this.#nextPlugin += 1;
     const forget = (): void => void this.#plugins.delete(plugin);
-    const opened = openHandle<C>(this.#connection, plugin, forget);
+    const opened = openHandle<C>(
+      this.#connection,
+      plugin,
+      (info, id) => this.#featureInfo(info, id),
+      forget,
+    );
     // Listeners to all plugins do not know the contract of each.
     this.#plugins.set(plugin, opened as unknown as OpenHandle<AnyContract>);
     try {
@@ -220,21 +227,29 @@ export class WmsWorkerClient {
   async getMap(options: GetMapOptions & { readonly format?: never }): Promise<MapResult>;
   async getMap(options: GetMapOptions): Promise<MapResult<ImageBitmap | Blob>>;
   async getMap(options: GetMapOptions): Promise<MapResult<ImageBitmap | Blob>> {
-    const timeoutMs = checkedTimeout(options.timeoutMs) ?? this.#timeoutMs;
-    const request = mapRequest(options, this.#onLayerError);
-    const deadline =
-      timeoutMs === undefined ? undefined : performance.timeOrigin + performance.now() + timeoutMs;
-    // Only the worker has the layers that are done, so with "draw-rest" it keeps the time.
+    const request = { ...mapRequest(options, this.#onLayerError), ...this.#deadline(options) };
     const answer = await this.#connection.call(
-      { kind: "getMap", request: { ...request, cache: options.cache ?? this.#hasCache, deadline } },
-      {
-        signal: options.signal,
-        timeoutMs: this.#onLayerError === "fail" ? timeoutMs : undefined,
-      },
+      { kind: "getMap", request: { ...request, cache: options.cache ?? this.#hasCache } },
+      this.#limits(options),
     );
     // The server always answers this call with a map.
     const { image, failed } = answer as MapAnswer;
     return { image, failed: failed.map(fromData) };
+  }
+
+  /**
+   * Asks what is at a pixel of a map, whatever plugins its layers are of. WMS leaves it open what
+   * that is, so it is `unknown` here. For the layers of one plugin, use `getFeatureInfo` of what
+   * {@link WmsWorkerClient.addLayer} gives, which has its types.
+   *
+   * @param options - The options of the map that is shown, with the pixel and a format.
+   * @returns What each layer has there, the topmost first, without those that have nothing.
+   * With `onLayerError: "draw-rest"` also the layers that could not answer.
+   * @throws RangeError when an option cannot be right, such as a `featureCount` of 0.
+   * @throws {@link WmsWorkerError} when a layer cannot be queried, or cannot answer.
+   */
+  async getFeatureInfo(options: GetFeatureInfoOptions): Promise<FeatureInfoResult<unknown>> {
+    return this.#featureInfo(options);
   }
 
   /**
@@ -265,6 +280,39 @@ export class WmsWorkerClient {
     this.#connection.end(new WmsWorkerError("Closed", "The client is closed"));
     this.#ownWorker?.terminate();
     this.#plugins.clear();
+  }
+
+  async #featureInfo(
+    options: GetFeatureInfoOptions,
+    plugin?: number,
+  ): Promise<FeatureInfoResult<unknown>> {
+    const request = { ...infoCall(options, this.#onLayerError), ...this.#deadline(options) };
+    const answer = await this.#connection.call(
+      { kind: "getFeatureInfo", plugin, request },
+      this.#limits(options),
+    );
+    // The server always answers this call so.
+    const { answers, failed } = answer as InfoAnswer;
+    return { answers, failed: failed.map(fromData) };
+  }
+
+  #timeoutOf(options: GetMapOptions): number | undefined {
+    return checkedTimeout(options.timeoutMs) ?? this.#timeoutMs;
+  }
+
+  #deadline(options: GetMapOptions): { readonly deadline?: number } {
+    const timeoutMs = this.#timeoutOf(options);
+    return timeoutMs === undefined
+      ? {}
+      : { deadline: performance.timeOrigin + performance.now() + timeoutMs };
+  }
+
+  /** Only the worker has the layers that are done, so with "draw-rest" it keeps the time. */
+  #limits(options: GetMapOptions): CallLimits {
+    return {
+      signal: options.signal,
+      timeoutMs: this.#onLayerError === "fail" ? this.#timeoutOf(options) : undefined,
+    };
   }
 
   #receive(event: ServerEvent): void {

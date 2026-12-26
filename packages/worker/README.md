@@ -2,7 +2,7 @@
 
 A WMS server that runs in a web worker, and its client. Plugins draw the layers, off the main thread. It makes no requests to WMS servers on the web.
 
-**Not published yet:** GetFeatureInfo, legends and DescribeLayer are still to come. [PLAN.md](PLAN.md) has the steps.
+**Not published yet:** legends and DescribeLayer are still to come. [PLAN.md](PLAN.md) has the steps.
 
 ## The client
 
@@ -37,6 +37,32 @@ The option `cache` is [below](#the-image-cache).
 
 `getCapabilities()` gives the capabilities as the types of [`@wms-ts/wms130`](../wms130), with the layers that there are now.
 
+### What is at a pixel
+
+`getFeatureInfo` takes the options of the map that is shown, with the pixel and a format. Ask through a plugin to get the types of its contract:
+
+```ts
+const { answers } = await squares.getFeatureInfo({
+  ...map,
+  infoFormat: "application/geo+json",
+  i: 120, // from the left
+  j: 85, // from the top
+});
+const feature = answers[0]?.content; // a Feature, as the contract says
+```
+
+Or ask all layers of the map at once, whatever plugins they are of. WMS leaves it open what a server answers, so `content` is `unknown` here:
+
+```ts
+const { answers, failed } = await client.getFeatureInfo({ ...map, infoFormat: "text/html", i, j });
+```
+
+- **`answers`** has the topmost layer first. A layer that has nothing at the pixel is left out.
+- **`queryLayers`** says which layers to ask. Without it, all are asked that can be queried.
+- **`featureCount`** is passed on to the plugins, and is 1 by default.
+- **`onLayerError`** applies here too, also to a layer that does not have the format: with `"draw-rest"`, it is in `failed`.
+- **`signal`** aborts it, such as for the next position of the pointer. Answers are never cached.
+
 ### Events
 
 ```ts
@@ -64,6 +90,7 @@ The default export of a module, which the worker loads with `import()`. It runs 
 
 ```ts
 import { definePlugin } from "@wms-ts/worker/plugin";
+import type { Feature } from "geojson";
 
 /** What the two sides say to each other. */
 export interface SquareContract {
@@ -71,12 +98,15 @@ export interface SquareContract {
   messages: { type: "square:color"; color: string };
   requests: { "square:area": { message: object; answer: { area: number } } };
   events: { type: "square:colored" };
+  info: { "text/html": string; "application/geo+json": Feature };
 }
 
 export default definePlugin<SquareContract>((host, options) => {
   let { color } = options;
   return {
-    layers: () => [{ kind: "Layer", Name: options.name, Title: "Squares", CRS: ["EPSG:3857"] }],
+    layers: () => [
+      { kind: "Layer", Name: options.name, Title: "Squares", queryable: true, CRS: ["EPSG:3857"] },
+    ],
     render({ width, height }) {
       const canvas = new OffscreenCanvas(width, height);
       const context = canvas.getContext("2d");
@@ -95,11 +125,19 @@ export default definePlugin<SquareContract>((host, options) => {
       }
     },
     onRequest: () => ({ area: 1 }),
+    infoFormats: ["text/html", "application/geo+json"],
+    featureInfo({ infoFormat, bbox: [west, south, east, north] }) {
+      const coordinates = [(west + east) / 2, (south + north) / 2];
+      return infoFormat === "text/html"
+        ? `<b>${options.name}</b>`
+        : { type: "Feature", properties: {}, geometry: { type: "Point", coordinates } };
+    },
   };
 });
 ```
 
 - **`render`** gives an image of just the size that was asked for. It stays the plugin's, which can keep it to give it again.
+- **`featureInfo`** says what is at a pixel, for a layer with `queryable: true`, or gives `undefined` when there is nothing. What it gives is up to the plugin, in any format that `infoFormats` has, even one of its own. One that others know, such as `application/geo+json`, lets an application use the layer without knowing the plugin. It has to be something that can be sent from a worker, so no functions.
 - **`host.invalidate`** says that images are not right any more, for a whole layer or for a `bbox`.
 - **`host.layersChanged`** says that `layers` gives something else now.
 - **Long draws** should be in chunks, with `await yieldToMessages()` and `signal.throwIfAborted()` between them. The worker cannot do anything else in the meantime.
@@ -121,7 +159,7 @@ squares.paint("#0000ff");
 
 ### Examples
 
-[`examples/wms-proxy.ts`](examples/wms-proxy.ts) has the layers of a WMS server on the web, so that one map can have those and your own. That server has to allow requests of your page (CORS). It reads XML with `@xmlez/adapter-sax`, since a worker has no `DOMParser`.
+[`examples/wms-proxy.ts`](examples/wms-proxy.ts) has the layers of a WMS server on the web, so that one map can have those and your own. It passes on what is at a pixel as the server says it. That server has to allow requests of your page (CORS). It reads XML with `@xmlez/adapter-sax`, since a worker has no `DOMParser`.
 
 ## The image cache
 

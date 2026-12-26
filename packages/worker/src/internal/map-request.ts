@@ -1,6 +1,7 @@
 /** Checks a map before it is sent, as `@wms-ts/request` does for a URL. */
-import type { GetMapOptions } from "../types.js";
-import type { MapRequest, OnLayerError } from "./protocol.js";
+import type { GetFeatureInfoOptions, GetMapOptions } from "../types.js";
+import { WmsWorkerError } from "./error.js";
+import type { InfoCall, MapRequest, OnLayerError } from "./protocol.js";
 
 function check(valid: boolean, message: string): void {
   if (!valid) {
@@ -57,4 +58,22 @@ export function mapRequest(options: GetMapOptions, onLayerError: OnLayerError): 
     bgcolor: bgcolor === undefined ? "#ffffff" : cssColor(bgcolor),
     onLayerError,
   };
+}
+
+/** The request for what is at a pixel, checked like that for the map. */
+export function infoCall(options: GetFeatureInfoOptions, onLayerError: OnLayerError): InfoCall {
+  const { queryLayers, infoFormat, featureCount = 1, ...map } = options;
+  const request = mapRequest(map, onLayerError);
+  const i = Math.floor(options.i);
+  const j = Math.floor(options.j);
+  check(queryLayers?.length !== 0, "queryLayers has to have at least one item");
+  check(
+    Number.isInteger(featureCount) && featureCount > 0,
+    `featureCount has to be a whole number from 1, got ${featureCount}`,
+  );
+  if (!(i >= 0 && i < request.width && j >= 0 && j < request.height)) {
+    const message = `The pixel ${i}, ${j} is not in a map of ${request.width}×${request.height}`;
+    throw new WmsWorkerError("InvalidPoint", message);
+  }
+  return { ...request, queryLayers, infoFormat, i, j, featureCount };
 }

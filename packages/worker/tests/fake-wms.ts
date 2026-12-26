@@ -12,12 +12,13 @@ const capabilities = (url: string): string => `<?xml version="1.0"?>
     <Request>
       <GetCapabilities><Format>text/xml</Format><DCPType><HTTP><Get><OnlineResource xlink:href="${url}"/></Get></HTTP></DCPType></GetCapabilities>
       <GetMap><Format>image/png</Format><DCPType><HTTP><Get><OnlineResource xlink:href="${url}"/></Get></HTTP></DCPType></GetMap>
+      <GetFeatureInfo><Format>text/plain</Format><Format>text/xml</Format><DCPType><HTTP><Get><OnlineResource xlink:href="${url}"/></Get></HTTP></DCPType></GetFeatureInfo>
     </Request>
     <Exception><Format>XML</Format></Exception>
     <Layer>
       <Title>All</Title><CRS>EPSG:3857</CRS><CRS>EPSG:4326</CRS>
       <Layer queryable="1"><Name>roads</Name><Title>Roads</Title><Style><Name>red</Name><Title>Red</Title></Style></Layer>
-      <Layer><Name>broken</Name><Title>Broken</Title></Layer>
+      <Layer queryable="1"><Name>broken</Name><Title>Broken</Title></Layer>
     </Layer>
   </Capability>
 </WMS_Capabilities>`;
@@ -63,6 +64,9 @@ export function fakeWms(): Plugin {
         };
         if (query.get("REQUEST") === "GetCapabilities") {
           send("text/xml", capabilities(base));
+        } else if (query.get("REQUEST") === "GetFeatureInfo" && query.get("LAYERS") === "roads") {
+          const names = ["QUERY_LAYERS", "INFO_FORMAT", "I", "J", "FEATURE_COUNT", "BBOX"];
+          send("text/plain", names.map((name) => query.get(name)).join(" "));
         } else if (query.get("LAYERS") === "roads") {
           // Red only for the style and the box, latitude first, that the test asks for.
           const right = query.get("STYLES") === "red" && query.get("BBOX") === "40,-10,50,5";

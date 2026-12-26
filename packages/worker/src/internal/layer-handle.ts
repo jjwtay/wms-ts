@@ -1,4 +1,8 @@
 import type {
+  FeatureInfoResult,
+  GetFeatureInfoOptions,
+  InfoContent,
+  InfoFormat,
   PluginContract,
   PluginMessage,
   RequestAnswer,
@@ -19,6 +23,13 @@ export interface LayerHandle<C extends PluginContract> {
   readonly request: <T extends RequestType<C>>(
     message: RequestMessage<C, T>,
   ) => Promise<RequestAnswer<C, T>>;
+  /**
+   * Asks the layers of this plugin what is at a pixel, with the types of its contract. The
+   * `layers` can be those of the whole map that is shown: those of other plugins are left out.
+   */
+  readonly getFeatureInfo: <F extends InfoFormat<C>>(
+    options: GetFeatureInfoOptions<F>,
+  ) => Promise<FeatureInfoResult<InfoContent<C, F>>>;
   /** Listens to the messages of this plugin. Gives a function that stops it. */
   readonly on: (type: "message", listener: (message: C["events"]) => void) => () => void;
   /** Removes the plugin, with its layers. */
@@ -31,9 +42,16 @@ export interface OpenHandle<C extends PluginContract> {
   readonly receive: (message: PluginMessage) => void;
 }
 
+/** Asks one plugin what is at a pixel. */
+export type AskPlugin = (
+  options: GetFeatureInfoOptions,
+  plugin: number,
+) => Promise<FeatureInfoResult<unknown>>;
+
 export function openHandle<C extends PluginContract>(
   connection: Connection,
   plugin: number,
+  ask: AskPlugin,
   onRemoved: () => void,
 ): OpenHandle<C> {
   const events = new Emitter<{ message: C["events"] }>();
@@ -44,6 +62,9 @@ export function openHandle<C extends PluginContract>(
       request: async <T extends RequestType<C>>(message: RequestMessage<C, T>) =>
         // The plugin promises this type with its contract. It cannot be checked here.
         (await connection.call({ kind: "request", plugin, message })) as RequestAnswer<C, T>,
+      getFeatureInfo: async <F extends InfoFormat<C>>(options: GetFeatureInfoOptions<F>) =>
+        // Likewise for what it gives for a format.
+        (await ask(options, plugin)) as FeatureInfoResult<InfoContent<C, F>>,
       on: (type, listener) => events.on(type, listener),
       remove: async () => {
         await connection.call({ kind: "removeLayer", plugin });

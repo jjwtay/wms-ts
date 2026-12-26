@@ -10,6 +10,7 @@ export interface NamedLayer {
   readonly plugin: LayerPlugin;
   readonly crs: ReadonlySet<string>;
   readonly styles: ReadonlySet<string>;
+  readonly queryable: boolean;
   /** Its own name, and those of the layers inside of it. */
   readonly within: ReadonlySet<string>;
 }
@@ -35,22 +36,27 @@ function collect(
   plugin: LayerPlugin,
   layers: readonly Layer[],
   named: Map<string, NamedLayer>,
-  outer: { readonly crs: ReadonlySet<string>; readonly styles: ReadonlySet<string> },
+  outer: Pick<NamedLayer, "crs" | "styles" | "queryable">,
 ): void {
   for (const layer of layers) {
     const crs = new Set([...outer.crs, ...(layer.CRS ?? [])]);
     const styles = new Set([...outer.styles, ...(layer.Style ?? []).map(({ Name }) => Name)]);
+    const queryable = layer.queryable ?? outer.queryable;
     const name = layer.Name;
     if (name !== undefined) {
       if (crs.size === 0) {
         throw new WmsWorkerError("InvalidLayer", `The layer "${name}" has no CRS`, name);
       }
+      if (queryable && (plugin.featureInfo === undefined || !plugin.infoFormats?.length)) {
+        const message = `The layer "${name}" is queryable, but its plugin has no featureInfo or no infoFormats`;
+        throw new WmsWorkerError("InvalidLayer", message, name);
+      }
       if (named.has(name)) {
         throw duplicate(name);
       }
-      named.set(name, { plugin, crs, styles, within: new Set(namesIn([layer])) });
+      named.set(name, { plugin, crs, styles, queryable, within: new Set(namesIn([layer])) });
     }
-    collect(plugin, layer.Layer ?? [], named, { crs, styles });
+    collect(plugin, layer.Layer ?? [], named, { crs, styles, queryable });
   }
 }
 
@@ -68,7 +74,7 @@ export class Registry {
   set(id: number, plugin: LayerPlugin): readonly OutdatedArea[] {
     const layers = plugin.layers();
     const named = new Map<string, NamedLayer>();
-    collect(plugin, layers, named, { crs: NOTHING, styles: NOTHING });
+    collect(plugin, layers, named, { crs: NOTHING, styles: NOTHING, queryable: false });
     for (const [other, entry] of this.#entries) {
       const taken =
         other === id ? undefined : [...named.keys()].find((name) => entry.named.has(name));
@@ -102,6 +108,16 @@ export class Registry {
     return [...this.#entries.values()]
       .map(({ named }) => named.get(name))
       .find((found) => found !== undefined);
+  }
+
+  /** The plugin that has the layer. */
+  owner(name: string): LayerPlugin | undefined {
+    return this.#named(name)?.plugin;
+  }
+
+  /** The formats of what is at a pixel, of all plugins. */
+  infoFormats(): readonly string[] {
+    return [...new Set(this.plugins().flatMap(({ infoFormats = [] }) => infoFormats))];
   }
 
   plugin(id: number): LayerPlugin | undefined {

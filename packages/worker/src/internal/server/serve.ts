@@ -1,9 +1,10 @@
 /** The server in the worker: answers what the client asks. */
-import type { PluginHost } from "../../plugin-types.js";
+import type { LayerPlugin, PluginHost } from "../../plugin-types.js";
 import type { OutdatedArea, PluginMessage } from "../../types.js";
 import { asWorkerError, toData, WmsWorkerError } from "../error.js";
 import type { Call, ToClient, ToServer } from "../protocol.js";
 import { capabilitiesOf } from "./capabilities.js";
+import { getFeatureInfo } from "./feature-info.js";
 import { ImageStore } from "./image-store.js";
 import { loadPlugin } from "./load-plugin.js";
 import { MapServer } from "./map-server.js";
@@ -81,14 +82,20 @@ class Server {
       case "removeLayer":
         return this.#remove(call.plugin);
       case "getCapabilities":
-        return capabilitiesOf(this.#title, this.#updateSequence, this.#registry.layers());
+        return capabilitiesOf(
+          this.#title,
+          this.#updateSequence,
+          this.#registry.layers(),
+          this.#registry.infoFormats(),
+        );
       case "getMap":
         return this.#maps.getMap(call.request, abort.signal);
+      case "getFeatureInfo": {
+        const only = call.plugin === undefined ? undefined : this.#pluginOf(call.plugin);
+        return getFeatureInfo(this.#registry, call.request, only, abort.signal);
+      }
       case "request": {
-        const plugin = this.#registry.plugin(call.plugin);
-        if (plugin === undefined) {
-          throw new WmsWorkerError("Closed", "The plugin was removed");
-        }
+        const plugin = this.#pluginOf(call.plugin);
         if (plugin.onRequest === undefined) {
           throw new WmsWorkerError("PluginFailed", "The plugin does not answer requests");
         }
@@ -96,6 +103,14 @@ class Server {
         return plugin.onRequest(call.message as PluginMessage & Record<string, unknown>);
       }
     }
+  }
+
+  #pluginOf(id: number): LayerPlugin {
+    const plugin = this.#registry.plugin(id);
+    if (plugin === undefined) {
+      throw new WmsWorkerError("Closed", "The plugin was removed");
+    }
+    return plugin;
   }
 
   async #add(id: number, url: string, options: unknown): Promise<void> {
