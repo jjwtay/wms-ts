@@ -88,6 +88,24 @@ range?.end; // 2024-12-31T00:00:00.000Z
 - Not every time between the first and the last has data. Some servers want a time just as
   they write it: `value` of the dimension has the text.
 
+## The values of other dimensions
+
+`valuesOf` gives the values of a dimension that is not one of time, such as the elevation:
+
+```ts
+import { valuesOf } from "@wms-ts/parser";
+
+const elevation = layer.Dimension?.find(({ name }) => name === "elevation");
+const values = elevation && valuesOf(elevation);
+// [0, 100, 250.5] for "0,100,250.5"
+// [{ start: 0, end: 1000, resolution: 100 }] for "0/1000/100"
+// ["surface", "850hPa"] for "surface,850hPa"
+```
+
+- Each can be the `elevation` of `getMapUrl`, or one of its `dimensions`.
+- The values in an interval are not listed.
+- Codes such as `00,06,12` stay text, since a server that has `06` may not know `6`.
+
 ## Where the data of a layer is
 
 A server with SLD can say at which WFS or WCS the data of its layers is. Ask with

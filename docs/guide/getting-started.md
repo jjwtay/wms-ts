@@ -72,7 +72,8 @@ requests.
 
 A layer with a dimension of time can be asked for one time or a range. `timeRangeOf` of
 [`@wms-ts/parser`](/packages/parser#the-times-of-a-layer) gives the first and the last one
-that it has, and `timesOf` each of them.
+that it has, and `timesOf` each of them. For the elevation and other dimensions there is
+`valuesOf`.
 
 ## Ask what is at a pixel
 

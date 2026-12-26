@@ -11,6 +11,7 @@ export { parseLayerDescriptions } from "./internal/parse-layer-descriptions.js";
 export { resolveLayer } from "./internal/resolve-layer.js";
 export { rootLayerOf } from "./internal/root-layer.js";
 export { ServerExceptionError } from "./internal/server-exception.js";
+export { valuesOf } from "./internal/dimension-values.js";
 export { timeRangeOf } from "./internal/time-range.js";
 export { timesOf } from "./internal/times.js";
 export { UnsupportedVersionError } from "./internal/unsupported-version.js";
@@ -24,4 +25,5 @@ export type {
   ScaleHint,
   TimeInterval,
   TimeRange,
+  ValueInterval,
 } from "./types.js";
