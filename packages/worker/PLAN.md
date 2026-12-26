@@ -12,11 +12,11 @@ A map with thousands of polygons, images and icons, from KML and similar formats
 
 Emulate a WMS server inside a web worker. Messages take the place of HTTP. A typed client on the main thread has the requests of WMS as methods, and plugins loaded into the worker provide the layers. The worker caches the images that it answers with, so a repeated request costs nothing to draw.
 
-| Part       | Runs in     | Job                                                                                                   |
-| ---------- | ----------- | ----------------------------------------------------------------------------------------------------- |
-| **Client** | Main thread | The requests of WMS as typed methods, adding and removing layers, and events when images are outdated |
-| **Server** | Worker      | Loads plugins, builds the capabilities, answers requests, stacks and caches images                    |
-| **Plugin** | Worker      | Owns its data, draws its layers, answers queries, says what changed, and has messages of its own      |
+| Part       | Runs in                                | Job                                                                                                   |
+| ---------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Client** | Main thread                            | The requests of WMS as typed methods, adding and removing layers, and events when images are outdated |
+| **Server** | Worker                                 | Loads plugins, builds the capabilities, answers requests, stacks and caches images                    |
+| **Plugin** | Worker, and optionally the main thread | Owns its data, draws its layers, answers queries, says what changed, and has messages of its own      |
 
 One package with three entry points:
 
@@ -36,6 +36,10 @@ const client = new WmsWorkerClient({ worker });
 
 The option is there because each bundler has its own way to find a worker file that a library refers to. Both ways run the same server.
 
+There is one worker for each client. Any number of maps can use a client, and share its plugins, data and cached images. An app that wants its maps apart creates two clients.
+
+`OffscreenCanvas` is required, which Safari has since 16.4. Without it, creating the client gives a clear error. There is no fallback that draws on the main thread.
+
 ## Scope
 
 - **WMS only, without tiles.** A request can have any box, size and CRS: one image for the whole screen, or many small ones. A caller who wants tiles converts x/y/z to boxes, as Leaflet does for WMS. The same tile then gives the same request, which the cache answers. WMTS gets a repository of its own, `wmts-ts`.
@@ -54,29 +58,70 @@ interface LayerPlugin<Message = never, Info = never> {
   featureInfo?(request: InfoRequest, signal: AbortSignal): Promise<readonly Info[]>;
   legendGraphic?(request: LegendRequest): Promise<ImageBitmap | OffscreenCanvas>;
   describeLayer?(layer: string): LayerDescription;
-  onMessage?(message: Message): void;
+  /** Every message sent to all plugins, and those sent to this one. */
+  onMessage?(message: unknown): void;
+  /** Answers a request sent to this plugin. */
+  onRequest?(message: Message): Promise<unknown>;
   dispose?(): void;
 }
 
 interface PluginHost {
-  /** Without `bbox`, the whole layer is outdated. */
-  invalidate(change: { layer: string; crs?: string; bbox?: BoundingBox }): void;
-  /** The layers are not the same any more: rebuild the capabilities. */
+  /** Without `bbox`, the whole layer is outdated; without `style`, all its styles. */
+  invalidate(change: { layer: string; style?: string; crs?: string; bbox?: BoundingBox }): void;
+  /** The layers or their styles are not the same any more: rebuild the capabilities. */
   layersChanged(): void;
-  /** Send a message of the plugin to the client. */
+  /** Send a message to every listener on the main thread. */
   postMessage(message: unknown): void;
 }
 ```
 
 - **Loading:** `client.addLayer({ url, options })` makes the server load the plugin with a dynamic `import()`. The client resolves a relative URL against the page before it sends it.
 - **Capabilities:** the server keeps an `@wms-ts/wms130` object, rebuilds it when a layer is added, removed or changed, raises its `updateSequence`, and notifies the client. A change of data alone does not change the capabilities.
-- **Messages:** a plugin has messages for what WMS does not define, such as adding a KML document or selecting a placemark. They are typed on both sides.
+- **Instances:** each `addLayer` makes an instance of its own, with its own data. The same plugin can be added more than once.
+- **Names:** the plugin names its layers. One that can be added twice takes a name in its options. When a name is taken, `addLayer` fails with an error that has the name, and the layers that are there stay as they are.
+- **CRS:** a plugin lists what it can draw in the `CRS` of its layers, as WMS has it. The type cannot require one, so `addLayer` checks that every named layer has or inherits at least one. The server rejects any other CRS with `InvalidCRS` without calling the plugin, and never reprojects.
+- **Styles:** a plugin lists its named styles in its layers, and a request chooses one with `styles`. Anything else about how a layer looks, such as a color that the user picks, is a message of the plugin.
 - **Trust:** a plugin is code that runs with the rights of the page. Load only those that you trust.
+
+### Changes to styles
+
+Styles can change at any time, as layers can.
+
+- **Added:** the plugin calls `layersChanged`. The cached images are still right, and stay.
+- **Removed:** the same, and the server drops the images that have the style and notifies the client.
+- **Drawn differently:** only the plugin knows, so it calls `invalidate`, with the `style` when it is only one. When another style becomes the default, it invalidates the layer.
+
+### Messages
+
+Messages are for what WMS does not define, such as adding a KML document, or the camera of a 3D map.
+
+```ts
+client.send({ type: "camera:changed", camera }); // to every plugin, without an answer
+layer.send({ type: "kml:highlight", id }); // to one plugin, without an answer
+const added = await layer.request({ type: "kml:add", kml }); // to one plugin, which answers
+
+client.on("message", ({ from, message }) => {}); // from every plugin
+layer.on("message", (message) => {}); // from one plugin
+```
+
+- **Everyone can listen, in both directions.** A plugin ignores what is not for it. On the main thread, the events of the library, such as outdated images and changed capabilities, are open to every listener as well.
+- **Only the answer to a `request` is private** to the code that asked. A plugin can send a message besides, such as `kml:added`.
+- **Do not change a message.** All the plugins get the same object, since it is copied to the worker once.
+- **Types have a prefix**, such as `kml:`, so that no plugin reacts to the message of another by accident.
+
+### The client half
+
+A plugin can have a second half on the main thread, which hides its messages behind methods. A simple plugin does without, and is loaded with `addLayer`.
+
+```ts
+const kml = await client.use(kmlPlugin({ name: "my-kml" })); // loads the worker half too
+await kml.add(document); // sends "kml:add" and waits for the answer
+```
 
 ## GetMap
 
 1. When the cache has an image for the same request, answer with a copy of it.
-2. Otherwise call `render` of each plugin, and stack the images in the order of `layers`, the first at the bottom.
+2. Otherwise call `render` of each plugin, wait for all of them, and stack the images in the order of `layers`, the first at the bottom.
 3. Cache the result, and answer with a copy. Sending an `ImageBitmap` as a transferable takes it away from the worker, so the cached one is never sent.
 
 - **Options:** those of `GetMapOptions` in `@wms-ts/request` that make sense without a URL. `bbox` is west/south/east/north for every CRS, so the order of axes does not matter here.
@@ -85,6 +130,19 @@ interface PluginHost {
 - **The image of a plugin stays its own.** The server only draws from it, and never closes, changes or transfers it. The plugin may have it in a cache.
 - **Edges:** a plugin has to consider features just outside the box, or icons and thick outlines are cut off where two images meet.
 - **Cancelling:** an `AbortSignal` cannot be sent to a worker, so the client sends a message when it is aborted. The worker cannot receive that during a long synchronous draw, so plugins draw in chunks and yield between them.
+
+### Time limits
+
+`timeoutMs` is an option of the client, for every request, and of each request, which overrides it. There is no limit by default.
+
+```ts
+const client = new WmsWorkerClient({ onLayerError: "fail", timeoutMs: 5000 });
+await client.getMap({ ...request, timeoutMs: 1000 });
+```
+
+- **It counts from the call**, so waiting for other requests is part of it. When it runs out, the plugins that are still drawing are aborted, and their layers have failed, as described under [Errors](#errors).
+- **With `"fail"`** the client keeps the time itself, so the error comes on time even when the worker is busy.
+- **With `"draw-rest"`** the worker has to stack what is ready, so the image can come later than the limit when a plugin does not yield.
 
 ## Cache
 
@@ -128,6 +186,13 @@ const results = await client.getFeatureInfo({
 
 Errors have the codes of WMS 1.3.0 where it has one: `LayerNotDefined`, `StyleNotDefined`, `InvalidCRS`, `InvalidFormat`, `LayerNotQueryable`, `InvalidPoint` and `OperationNotSupported`. A plugin that fails to load or throws gives an error that names it, and does not stop the server.
 
+`onLayerError`, an option of the client, says what GetMap does when a layer fails or takes too long:
+
+- **`"fail"`**, the default: the whole request fails, as with most WMS servers, with an error that names the layer.
+- **`"draw-rest"`**: the image has the other layers, and comes with a report of those that are missing. It is not cached, so the next request tries again.
+
+A request that is wrong in itself, such as one with an unknown layer or CRS, always fails.
+
 ## What the map libraries need
 
 None of this has been tried yet. The prototype confirms it.
@@ -142,11 +207,11 @@ Each step follows the TDD rules of `AGENTS.md`, apart from the prototype, whose 
 
 1. **Prototype.** Measure what the library itself adds, with a dummy plugin whose drawing takes an adjustable time: the round trip of a message, stacking, copying an image, and a hit in the cache. Do so for one image of the whole screen and for many small ones. Check the needs of the three map libraries.
    - Done when the numbers are in this plan, a hit does not call the plugin, and what the library adds is small enough to pan smoothly. Otherwise stop, and think again.
-2. **Core.** The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors and cancelling.
+2. **Core.** The package, the typed messages, the client and the server, GetMap for a plugin passed in directly, both outputs, errors with both values of `onLayerError`, time limits and cancelling.
    - Done when a real browser gets the right pixels from a real worker, for layers stacked in order, with the worker that the client makes and with one passed in; and when the default works in builds of Vite and webpack.
 3. **Queries.** GetFeatureInfo.
    - Done when overlapping features of two plugins come back typed, the topmost first, and a layer that is not queryable gives its error.
-4. **Plugins.** Dynamic `import()`, adding and removing, capabilities that follow, and messages of plugins.
+4. **Plugins.** Dynamic `import()`, instances, adding and removing, checks of names and CRS, capabilities and styles that follow, messages in both directions, and the client half.
    - Done when a plugin in a module of its own loads in development and in the build of at least one bundler, and `buildCapabilities` writes the capabilities.
 5. **Cache.** The key, the memory limit, invalidating and merged events.
    - Done when tests cover a hit, a miss, an area that does not overlap, and a change during a draw.
