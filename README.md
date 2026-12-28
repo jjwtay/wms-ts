@@ -1,13 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-wordmark-dark.svg">
-  <img src="docs/public/logo-wordmark.svg" alt="wms-ts logo" height="80">
-</picture>
+<img src="docs/public/logo-wordmark.svg" alt="wms-ts logo" height="80">
 
 # wms-ts
 
 Typed WMS 1.3.0, 1.1.1, 1.1.0 and 1.0.0 for TypeScript: types generated from the OGC schemas, and a
 parser, request builders and feature-info readers on top of them. It is the
 layer that a WMS client is built on, and does not fetch anything itself.
+
+**Documentation:** <https://jjwtay.github.io/wms-ts/> has the guides and the API reference.
 
 The packages are on npm. [PLAN.md](PLAN.md) has the milestones, and what may come
 next.
