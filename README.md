@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-wordmark-dark.svg">
+  <img src="docs/public/logo-wordmark.svg" alt="wms-ts logo" height="80">
+</picture>
+
 # wms-ts
 
 Typed WMS 1.3.0, 1.1.1, 1.1.0 and 1.0.0 for TypeScript: types generated from the OGC schemas, and a

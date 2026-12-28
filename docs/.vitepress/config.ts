@@ -16,6 +16,8 @@ export default defineConfig({
   description:
     "Typed WMS 1.3.0 for TypeScript: capabilities, service exceptions, requests and feature info.",
   base,
+  // VitePress does not add the base to links in `head`.
+  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }]],
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ["scripts/**", "tests/**", "README.md"],
@@ -40,6 +42,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    logo: "/logo.svg",
     nav,
     sidebar,
     outline: { level: [2, 3] },
