@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="wms-ts">
+  <title>wms-ts</title>
+  <path fill="#1D4ED8" d="M4 8L18 20L32 8L46 20L60 8V30L46 42L32 30L18 42L4 30Z"/>
+  <path fill="#3B82F6" d="M18 20L32 8V30L18 42ZM46 20L60 8V30L46 42Z"/>
+  <path fill="#0F766E" d="M4 35L18 47L32 35L46 47L60 35V44L46 56L32 44L18 56L4 44Z"/>
+  <path fill="#14B8A6" d="M18 47L32 35V44L18 56ZM46 47L60 35V44L46 56Z"/>
+</svg>
