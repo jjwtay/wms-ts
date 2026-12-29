@@ -13,7 +13,7 @@ import { LOADERS } from "./tools.mjs";
 
 const ELEMENT = 1;
 const FLAGS = new Set(
-  "queryable opaque noSubsets current nearestValue multipleValues SupportSLD UserLayer UserStyle RemoteWFS".split(
+  "queryable opaque noSubsets current nearestValue multipleValues SupportSLD UserLayer UserStyle RemoteWFS InlineFeature RemoteWCS".split(
     " ",
   ),
 );

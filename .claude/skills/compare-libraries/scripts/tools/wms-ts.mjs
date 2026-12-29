@@ -14,6 +14,7 @@ export async function loadOurs() {
     rootLayerOf,
     timeRangeOf,
     timesOf,
+    valuesOf,
   } = await import("@wms-ts/parser");
   const { parseFeatureInfo } = await import("@wms-ts/feature-info");
   const request = await import("@wms-ts/request");
@@ -43,6 +44,7 @@ export async function loadOurs() {
       return {
         layers: flatten(root && [root], (layer) => layer.Layer).map((layer) => {
           const box = layer.EX_GeographicBoundingBox;
+          const elevation = layer.Dimension?.find(({ name }) => name === "elevation");
           return {
             name: layer.Name,
             title: layer.Title,
@@ -66,6 +68,7 @@ export async function loadOurs() {
             time: timeOf(layer.Dimension?.find(isTime)?.default),
             times: datesOf(layer.Dimension?.find(isTime)),
             interval: intervalOf(layer.Dimension?.find(isTime)),
+            elevations: elevation && valuesOf(elevation),
             queryable: layer.queryable,
             maxScale: layer.MaxScaleDenominator,
           };

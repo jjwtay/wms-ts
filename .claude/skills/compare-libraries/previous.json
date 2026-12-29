@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-29",
   "node": "v24.11.1",
   "ours": "published",
   "versions": {
-    "@wms-ts/wms130": "0.13.1",
-    "@wms-ts/wms111": "0.13.1",
-    "@wms-ts/wms100": "0.13.1",
-    "@wms-ts/parser": "0.13.1",
-    "@wms-ts/request": "0.13.1",
-    "@wms-ts/feature-info": "0.13.1",
+    "@wms-ts/wms130": "0.15.0",
+    "@wms-ts/wms111": "0.15.0",
+    "@wms-ts/wms100": "0.15.0",
+    "@wms-ts/parser": "0.15.0",
+    "@wms-ts/request": "0.15.0",
+    "@wms-ts/feature-info": "0.15.0",
     "@camptocamp/ogc-client": "2.0.2",
     "ol": "10.11.0",
     "@loaders.gl/ogc": "5.0.11",
@@ -33,7 +33,7 @@
       "capabilities: time that is replaced": "ok",
       "capabilities: start and end of the times, as dates": "ok",
       "capabilities: a list of times, as dates": "ok",
-      "capabilities: a list of elevations, as numbers": "none",
+      "capabilities: a list of elevations, as numbers": "ok",
       "capabilities: queryable that is inherited": "ok",
       "capabilities: queryable that is turned off": "ok",
       "capabilities: scale that is inherited": "ok",
@@ -538,12 +538,12 @@
   },
   "roundTrip": {
     "wms-ts": {
-      "qgis-server.xml": "58 of 64",
+      "qgis-server.xml": "60 of 64",
       "arcgis.xml": "124 of 128",
       "geoserver-1.1.1.xml": "178 of 178",
       "geoserver.xml": "168 of 172",
       "mapserver-1.1.1.xml": "133 of 133",
-      "mapserver.xml": "121 of 128",
+      "mapserver.xml": "123 of 128",
       "tree (made up)": "89 of 89"
     },
     "jsonix": {
@@ -557,20 +557,20 @@
     }
   },
   "size": {
-    "capabilities: wms-ts": 8578,
+    "capabilities: wms-ts": 8579,
     "capabilities: wms-ts, every version": 14093,
     "capabilities: ol": 2830,
     "capabilities: loaders.gl": 11063,
     "capabilities: wms-capabilities": 2719,
     "capabilities: wms-client": 29799,
-    "requests: wms-ts": 3819,
+    "requests: wms-ts": 3915,
     "requests: ol": 2510,
     "requests: wms-client": 3289,
-    "feature info: wms-ts": 29343,
-    "feature info: wms-ts, GML 2": 10145,
+    "feature info: wms-ts": 29478,
+    "feature info: wms-ts, GML 2": 10289,
     "feature info: ol": 17098,
     "feature info: loaders.gl": 81245,
-    "all of it: wms-ts": 60281,
+    "all of it: wms-ts": 60712,
     "all of it: ogc-client, only WMS": 33026,
     "all of it: wms-client": 32515
   },
@@ -579,8 +579,8 @@
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
-      "medianMs": 105,
-      "bestMs": 88
+      "medianMs": 164,
+      "bestMs": 106
     },
     "ogc-client": {
       "megabytes": 2.4,
@@ -593,36 +593,36 @@
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 488,
-      "bestMs": 436
+      "medianMs": 509,
+      "bestMs": 450
     },
     "loaders.gl": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 9,
       "medianMs": 153,
-      "bestMs": 147
+      "bestMs": 142
     },
     "wms-client": {
       "megabytes": 2.4,
       "isComplete": true,
       "runs": 3,
-      "medianMs": 514,
-      "bestMs": 506
+      "medianMs": 525,
+      "bestMs": 517
     },
     "wms-capabilities": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 4,
-      "medianMs": 362,
-      "bestMs": 333
+      "runs": 5,
+      "medianMs": 287,
+      "bestMs": 267
     },
     "jsonix": {
       "megabytes": 2.4,
       "isComplete": true,
-      "runs": 7,
-      "medianMs": 205,
-      "bestMs": 195
+      "runs": 8,
+      "medianMs": 184,
+      "bestMs": 169
     }
   }
 }
