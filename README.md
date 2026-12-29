@@ -1,6 +1,7 @@
-<img src="docs/public/logo-wordmark.svg" alt="wms-ts logo" height="80">
-
-# wms-ts
+<h1 align="center">
+  <!-- One image with its own background: a <picture> follows the color scheme of the system, which can differ from the theme of GitHub. -->
+  <img src="docs/public/logo-banner.svg" alt="wms-ts" height="120">
+</h1>
 
 Typed WMS 1.3.0, 1.1.1, 1.1.0 and 1.0.0 for TypeScript: types generated from the OGC schemas, and a
 parser, request builders and feature-info readers on top of them. It is the
