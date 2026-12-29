@@ -7,6 +7,9 @@ import { nav, sidebar } from "./navigation.ts";
 /** The site is served from `https://<owner>.github.io/wms-ts/`; set DOCS_BASE to serve it elsewhere. */
 const base = process.env["DOCS_BASE"] ?? "/wms-ts/";
 
+/** The published site. Link previews need the absolute URL of their image. */
+const SITE = "https://jjwtay.github.io/wms-ts/";
+
 /** Every package with a page under `packages/`, and in the API reference. */
 const PACKAGES = API_PACKAGES.map((entry) => entry.slug);
 
@@ -17,7 +20,11 @@ export default defineConfig({
     "Typed WMS 1.3.0 for TypeScript: capabilities, service exceptions, requests and feature info.",
   base,
   // VitePress does not add the base to links in `head`.
-  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }]],
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}logo.svg` }],
+    ["meta", { property: "og:image", content: `${SITE}social.png` }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ["scripts/**", "tests/**", "README.md"],
