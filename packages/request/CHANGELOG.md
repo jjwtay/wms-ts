@@ -1,5 +1,11 @@
 # @wms-ts/request
 
+## 0.17.0
+
+### Patch Changes
+
+- @wms-ts/epsg@0.17.0
+
 ## 0.16.0
 
 ### Patch Changes
