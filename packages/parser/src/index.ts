@@ -4,6 +4,7 @@
 export { buildAnyCapabilities } from "./internal/build-any-capabilities.js";
 export { buildCapabilities } from "./internal/build-capabilities.js";
 export { findOperation } from "./internal/find-operation.js";
+export { listedTimesOf } from "./internal/listed-times.js";
 export { parseAnyCapabilities } from "./internal/parse-any-capabilities.js";
 export { parseCapabilities } from "./internal/parse-capabilities.js";
 export { parseException } from "./internal/parse-exception.js";
@@ -19,6 +20,7 @@ export type {
   AnyCapabilities,
   AnyLayer,
   LayerDescription,
+  ListedTime,
   Operation,
   OperationName,
   ParseOptions,
