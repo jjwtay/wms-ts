@@ -3,6 +3,7 @@ import type { XmlAdapter } from "@xmlez/adapter";
 
 import { buildWMSCapabilities } from "../generated/capabilities.xml.js";
 import { SUPPORTED_VERSION } from "./unsupported-version.js";
+import { vendorAdapter } from "./vendor-adapter.js";
 
 /**
  * Writes capabilities as XML, with `version="1.3.0"` and with the elements of WMS
@@ -21,7 +22,9 @@ import { SUPPORTED_VERSION } from "./unsupported-version.js";
  * ```
  */
 export function buildCapabilities(capabilities: WMSCapabilities, adapter: XmlAdapter): string {
-  return buildWMSCapabilities({ ...capabilities, version: SUPPORTED_VERSION }, adapter, {
-    prefixes: { "http://www.opengis.net/wms": "" },
-  });
+  return buildWMSCapabilities(
+    { ...capabilities, version: SUPPORTED_VERSION },
+    vendorAdapter(adapter, capabilities),
+    { prefixes: { "http://www.opengis.net/wms": "" } },
+  );
 }

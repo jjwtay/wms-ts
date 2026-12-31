@@ -90,13 +90,17 @@ export interface ParseOptions {
   readonly onReport?: (report: XmlReadReport) => void;
 }
 
-/** A request that a WMS can have. The last two are of SLD. */
+/**
+ * A request that a WMS can have. `GetLegendGraphic` and `DescribeLayer` are of SLD. `GetStyles`
+ * was in an older version of it, and MapServer, ArcGIS Server and QGIS Server have it.
+ */
 export type OperationName =
   | "GetCapabilities"
   | "GetMap"
   | "GetFeatureInfo"
   | "GetLegendGraphic"
-  | "DescribeLayer";
+  | "DescribeLayer"
+  | "GetStyles";
 
 /** Where a server takes a request; see {@link findOperation}. */
 export interface Operation {

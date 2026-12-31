@@ -2,8 +2,11 @@ import { describe, expectTypeOf, it } from "vitest";
 
 import type {
   DescribeLayer,
+  EsriGetStyles,
   GetLegendGraphic,
   Layer,
+  MapServerGetStyles,
+  QgisGetStyles,
   Request,
   ServiceExceptionReport,
   ServiceExceptionType,
@@ -24,10 +27,20 @@ describe("@wms-ts/wms130", () => {
     expectTypeOf<Layer["Layer"]>().toEqualTypeOf<readonly Layer[] | undefined>();
   });
 
-  it("has the operations that SLD adds, which the schema of WMS alone does not", () => {
+  it("has the operations that SLD and servers add, which the schema of WMS alone does not", () => {
     expectTypeOf<Request["_ExtendedOperation"]>().toEqualTypeOf<
-      readonly (DescribeLayer | GetLegendGraphic)[] | undefined
+      | readonly (
+          | DescribeLayer
+          | GetLegendGraphic
+          | MapServerGetStyles
+          | EsriGetStyles
+          | QgisGetStyles
+        )[]
+      | undefined
     >();
+    expectTypeOf<MapServerGetStyles["kind"]>().toEqualTypeOf<"ms:GetStyles">();
+    expectTypeOf<EsriGetStyles["kind"]>().toEqualTypeOf<"esri_wms:GetStyles">();
+    expectTypeOf<QgisGetStyles["kind"]>().toEqualTypeOf<"qgs:GetStyles">();
   });
 
   it("accepts a layer written as an object", () => {

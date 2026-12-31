@@ -30,9 +30,12 @@ describe("findOperation", () => {
     },
   );
 
-  it.each(["GetFeatureInfo", "DescribeLayer"] as const)("gives nothing without %s", (name) => {
-    expect(findOperation(capabilities, name)).toBeUndefined();
-  });
+  it.each(["GetFeatureInfo", "DescribeLayer", "GetStyles"] as const)(
+    "gives nothing without %s",
+    (name) => {
+      expect(findOperation(capabilities, name)).toBeUndefined();
+    },
+  );
 
   it("gives nothing for an operation without a URL", () => {
     const { Capability } = capabilities;
@@ -47,7 +50,12 @@ describe("findOperation", () => {
   it("has types", () => {
     expectTypeOf(findOperation).returns.toEqualTypeOf<Operation | undefined>();
     expectTypeOf<OperationName>().toEqualTypeOf<
-      "GetCapabilities" | "GetMap" | "GetFeatureInfo" | "GetLegendGraphic" | "DescribeLayer"
+      | "GetCapabilities"
+      | "GetMap"
+      | "GetFeatureInfo"
+      | "GetLegendGraphic"
+      | "DescribeLayer"
+      | "GetStyles"
     >();
   });
 });
@@ -67,11 +75,10 @@ describe("findOperation in WMS 1.1.1", () => {
     expect(find(swapped, "GetMap")).toEqual(expected);
   });
 
-  it("finds the operations of SLD", () => {
-    const legend = operation("GetLegendGraphic");
-    expect(find(xml.replace("</Request>", `${legend}</Request>`), "GetLegendGraphic")).toEqual({
-      url: "https://example.com/GetLegendGraphic?",
-      formats: ["text/GetLegendGraphic", "b"],
+  it.each(["GetLegendGraphic", "GetStyles"] as const)("finds %s", (name) => {
+    expect(find(xml.replace("</Request>", `${operation(name)}</Request>`), name)).toEqual({
+      url: `https://example.com/${name}?`,
+      formats: [`text/${name}`, "b"],
     });
   });
 
@@ -109,6 +116,10 @@ describe("findOperation in WMS 1.0.0", () => {
 
   it("gives a format once, also when the server repeats it", () => {
     expect(find(xml, "GetFeatureInfo")).toEqual({ url, formats: ["MIME", "GML.1", "XML"] });
+  });
+
+  it("finds GetStyles, which ArcGIS Server adds", () => {
+    expect(find(xml, "GetStyles")).toEqual({ url, formats: ["XML"] });
   });
 
   it.each(["GetLegendGraphic", "DescribeLayer"] as const)("has no %s", (name) => {

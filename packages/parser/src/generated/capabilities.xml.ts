@@ -1177,7 +1177,7 @@ function settle(element: XmlElement, outer: Outer): XmlElement {
   return createElement(name, { ...written, ...place.added, ...kept }, children);
 }
 
-const NAMESPACES: Scope = {"wms":"http://www.opengis.net/wms","sld":"http://www.opengis.net/sld","xlink":"http://www.w3.org/1999/xlink"};
+const NAMESPACES: Scope = {"wms":"http://www.opengis.net/wms","sld":"http://www.opengis.net/sld","esri_wms":"http://www.esri.com/wms","ms":"http://mapserver.gis.umn.edu/mapserver","qgs":"http://www.qgis.org/wms","xlink":"http://www.w3.org/1999/xlink"};
 
 const N0 = "{http://www.opengis.net/wms}Title";
 const N1 = "{http://www.opengis.net/wms}OnlineResource";
@@ -1238,18 +1238,21 @@ const N55 = "{http://www.opengis.net/wms}GetMap";
 const N56 = "{http://www.opengis.net/wms}GetFeatureInfo";
 const N57 = "{http://www.opengis.net/sld}DescribeLayer";
 const N58 = "{http://www.opengis.net/sld}GetLegendGraphic";
-const N59 = "{http://www.opengis.net/wms}ContactInformation";
-const N60 = "{http://www.opengis.net/wms}Fees";
-const N61 = "{http://www.opengis.net/wms}AccessConstraints";
-const N62 = "{http://www.opengis.net/wms}LayerLimit";
-const N63 = "{http://www.opengis.net/wms}MaxWidth";
-const N64 = "{http://www.opengis.net/wms}MaxHeight";
-const N65 = "{http://www.opengis.net/wms}LegendURL";
-const N66 = "{http://www.opengis.net/wms}StyleSheetURL";
-const N67 = "{http://www.opengis.net/wms}StyleURL";
-const N68 = "{http://www.opengis.net/wms}Service";
-const N69 = "{http://www.opengis.net/wms}Capability";
-const N70 = "{http://www.opengis.net/wms}WMS_Capabilities";
+const N59 = "{http://mapserver.gis.umn.edu/mapserver}GetStyles";
+const N60 = "{http://www.esri.com/wms}GetStyles";
+const N61 = "{http://www.qgis.org/wms}GetStyles";
+const N62 = "{http://www.opengis.net/wms}ContactInformation";
+const N63 = "{http://www.opengis.net/wms}Fees";
+const N64 = "{http://www.opengis.net/wms}AccessConstraints";
+const N65 = "{http://www.opengis.net/wms}LayerLimit";
+const N66 = "{http://www.opengis.net/wms}MaxWidth";
+const N67 = "{http://www.opengis.net/wms}MaxHeight";
+const N68 = "{http://www.opengis.net/wms}LegendURL";
+const N69 = "{http://www.opengis.net/wms}StyleSheetURL";
+const N70 = "{http://www.opengis.net/wms}StyleURL";
+const N71 = "{http://www.opengis.net/wms}Service";
+const N72 = "{http://www.opengis.net/wms}Capability";
+const N73 = "{http://www.opengis.net/wms}WMS_Capabilities";
 
 function readAttribution(
   element: XmlElement,
@@ -1647,6 +1650,37 @@ function writeDimension(value: $capabilities.Dimension, name: string): XmlElemen
   }
   if (value.current !== undefined) {
     attributes["current"] = String(value.current);
+  }
+  return createElement(name, attributes, children);
+}
+
+function readEsriGetStyles(
+  element: XmlElement,
+  path: string,
+  scope: Scope,
+  options: Reading,
+): $capabilities.EsriGetStyles {
+  const children = childElements(element, scope, options);
+  if (options.onReport !== undefined) {
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
+  }
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
+  return {
+    Format: v0,
+    DCPType: v1,
+    kind: "esri_wms:GetStyles",
+  };
+}
+
+function writeEsriGetStyles(value: $capabilities.EsriGetStyles, name: string): XmlElement {
+  const attributes: Record<string, string> = {};
+  const children: XmlNode[] = [];
+  for (const item of value.Format) {
+    children.push(createElement("wms:Format", {}, textNodes(String(item))));
+  }
+  for (const item of value.DCPType) {
+    children.push(writeDCPType(item, "wms:DCPType"));
   }
   return createElement(name, attributes, children);
 }
@@ -2229,6 +2263,37 @@ function writeLogoURL(value: $capabilities.LogoURL, name: string): XmlElement {
   return createElement(name, attributes, children);
 }
 
+function readMapServerGetStyles(
+  element: XmlElement,
+  path: string,
+  scope: Scope,
+  options: Reading,
+): $capabilities.MapServerGetStyles {
+  const children = childElements(element, scope, options);
+  if (options.onReport !== undefined) {
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
+  }
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
+  return {
+    Format: v0,
+    DCPType: v1,
+    kind: "ms:GetStyles",
+  };
+}
+
+function writeMapServerGetStyles(value: $capabilities.MapServerGetStyles, name: string): XmlElement {
+  const attributes: Record<string, string> = {};
+  const children: XmlNode[] = [];
+  for (const item of value.Format) {
+    children.push(createElement("wms:Format", {}, textNodes(String(item))));
+  }
+  for (const item of value.DCPType) {
+    children.push(writeDCPType(item, "wms:DCPType"));
+  }
+  return createElement(name, attributes, children);
+}
+
 function readMetadataURL(
   element: XmlElement,
   path: string,
@@ -2368,6 +2433,37 @@ function writePost(value: $capabilities.Post, name: string): XmlElement {
   return createElement(name, attributes, children);
 }
 
+function readQgisGetStyles(
+  element: XmlElement,
+  path: string,
+  scope: Scope,
+  options: Reading,
+): $capabilities.QgisGetStyles {
+  const children = childElements(element, scope, options);
+  if (options.onReport !== undefined) {
+    reportUnread(element, children, path, scope, [N21, N23], [], false, options);
+  }
+  const v0 = many(children, path, N21, scalarElement(scalarString), options);
+  const v1 = many(children, path, N23, readDCPType, options);
+  return {
+    Format: v0,
+    DCPType: v1,
+    kind: "qgs:GetStyles",
+  };
+}
+
+function writeQgisGetStyles(value: $capabilities.QgisGetStyles, name: string): XmlElement {
+  const attributes: Record<string, string> = {};
+  const children: XmlNode[] = [];
+  for (const item of value.Format) {
+    children.push(createElement("wms:Format", {}, textNodes(String(item))));
+  }
+  for (const item of value.DCPType) {
+    children.push(writeDCPType(item, "wms:DCPType"));
+  }
+  return createElement(name, attributes, children);
+}
+
 function readRequest(
   element: XmlElement,
   path: string,
@@ -2376,12 +2472,12 @@ function readRequest(
 ): $capabilities.Request {
   const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, children, path, scope, [N54, N55, N56, N57, N58], [], false, options);
+    reportUnread(element, children, path, scope, [N54, N55, N56, N57, N58, N59, N60, N61], [], false, options);
   }
   const v1 = required(one(children, path, N54, readOperationType, options, true), path + "/GetCapabilities");
   const v2 = required(one(children, path, N55, readOperationType, options, true), path + "/GetMap");
   const v3 = one(children, path, N56, readOperationType, options);
-  const v4 = choice<$capabilities.DescribeLayer | $capabilities.GetLegendGraphic>(children, path, { [N57]: readDescribeLayer, [N58]: readGetLegendGraphic }, options);
+  const v4 = choice<$capabilities.DescribeLayer | $capabilities.GetLegendGraphic | $capabilities.MapServerGetStyles | $capabilities.EsriGetStyles | $capabilities.QgisGetStyles>(children, path, { [N57]: readDescribeLayer, [N58]: readGetLegendGraphic, [N59]: readMapServerGetStyles, [N60]: readEsriGetStyles, [N61]: readQgisGetStyles }, options);
   return defined({
     kind: "Request",
     GetCapabilities: v1,
@@ -2408,6 +2504,15 @@ function writeRequest(value: $capabilities.Request, name: string): XmlElement {
         case "GetLegendGraphic":
           children.push(writeGetLegendGraphic(item, "sld:GetLegendGraphic"));
           break;
+        case "ms:GetStyles":
+          children.push(writeMapServerGetStyles(item, "ms:GetStyles"));
+          break;
+        case "esri_wms:GetStyles":
+          children.push(writeEsriGetStyles(item, "esri_wms:GetStyles"));
+          break;
+        case "qgs:GetStyles":
+          children.push(writeQgisGetStyles(item, "qgs:GetStyles"));
+          break;
       }
     }
   }
@@ -2422,19 +2527,19 @@ function readService(
 ): $capabilities.Service {
   const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, children, path, scope, [N31, N0, N32, N33, N1, N59, N60, N61, N62, N63, N64], [], false, options);
+    reportUnread(element, children, path, scope, [N31, N0, N32, N33, N1, N62, N63, N64, N65, N66, N67], [], false, options);
   }
   const v1 = required(one(children, path, N31, scalarElement(orAbsent(scalarEnum(["WMS"]))), options, true), path + "/Name");
   const v2 = required(one(children, path, N0, scalarElement(scalarString), options, true), path + "/Title");
   const v3 = one(children, path, N32, scalarElement(scalarString), options);
   const v4 = one(children, path, N33, readKeywordList, options);
   const v5 = required(one(children, path, N1, readOnlineResource, options, true), path + "/OnlineResource");
-  const v6 = one(children, path, N59, readContactInformation, options);
-  const v7 = one(children, path, N60, scalarElement(scalarString), options);
-  const v8 = one(children, path, N61, scalarElement(scalarString), options);
-  const v9 = one(children, path, N62, scalarElement(orAbsent(exactly(scalarNumber))), options);
-  const v10 = one(children, path, N63, scalarElement(orAbsent(exactly(scalarNumber))), options);
-  const v11 = one(children, path, N64, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  const v6 = one(children, path, N62, readContactInformation, options);
+  const v7 = one(children, path, N63, scalarElement(scalarString), options);
+  const v8 = one(children, path, N64, scalarElement(scalarString), options);
+  const v9 = one(children, path, N65, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  const v10 = one(children, path, N66, scalarElement(orAbsent(exactly(scalarNumber))), options);
+  const v11 = one(children, path, N67, scalarElement(orAbsent(exactly(scalarNumber))), options);
   return defined({
     kind: "Service",
     Name: v1,
@@ -2492,14 +2597,14 @@ function readStyle(
 ): $capabilities.Style {
   const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, children, path, scope, [N31, N0, N32, N65, N66, N67], [], false, options);
+    reportUnread(element, children, path, scope, [N31, N0, N32, N68, N69, N70], [], false, options);
   }
   const v1 = required(one(children, path, N31, scalarElement(scalarString), options, true), path + "/Name");
   const v2 = required(one(children, path, N0, scalarElement(scalarString), options, true), path + "/Title");
   const v3 = one(children, path, N32, scalarElement(scalarString), options);
-  const v4 = many(children, path, N65, readLegendURL, options);
-  const v5 = one(children, path, N66, readStyleSheetURL, options);
-  const v6 = one(children, path, N67, readStyleURL, options);
+  const v4 = many(children, path, N68, readLegendURL, options);
+  const v5 = one(children, path, N69, readStyleSheetURL, options);
+  const v6 = one(children, path, N70, readStyleURL, options);
   return defined({
     kind: "Style",
     Name: v1,
@@ -2645,12 +2750,12 @@ function readWMSCapabilities(
 ): $capabilities.WMSCapabilities {
   const children = childElements(element, scope, options);
   if (options.onReport !== undefined) {
-    reportUnread(element, children, path, scope, [N68, N69], ["version", "updateSequence"], false, options);
+    reportUnread(element, children, path, scope, [N71, N72], ["version", "updateSequence"], false, options);
   }
   const v1 = attribute(element, "version", path, scalarString, options);
   const v2 = attribute(element, "updateSequence", path, scalarString, options);
-  const v3 = required(one(children, path, N68, readService, options, true), path + "/Service");
-  const v4 = required(one(children, path, N69, readCapability, options, true), path + "/Capability");
+  const v3 = required(one(children, path, N71, readService, options, true), path + "/Service");
+  const v4 = required(one(children, path, N72, readCapability, options, true), path + "/Capability");
   return defined({
     kind: "WMS_Capabilities",
     version: v1,
@@ -2734,7 +2839,7 @@ export function parseCapability(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Capability {
-  return rootOf(xml, adapter, N69, readCapability, options);
+  return rootOf(xml, adapter, N72, readCapability, options);
 }
 
 /** Builds a `<wms:Capability>` document. */
@@ -2770,7 +2875,7 @@ export function parseContactInformation(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.ContactInformation {
-  return rootOf(xml, adapter, N59, readContactInformation, options);
+  return rootOf(xml, adapter, N62, readContactInformation, options);
 }
 
 /** Builds a `<wms:ContactInformation>` document. */
@@ -2870,6 +2975,24 @@ export function buildDimension(
   options: XmlWriteOptions = {},
 ): string {
   return adapter.serialize([namedRoot(writeDimension(value, "wms:Dimension"), namesOf(options))]);
+}
+
+/** Parses a `<esri_wms:GetStyles>` document. */
+export function parseEsriGetStyles(
+  xml: string,
+  adapter: XmlAdapter,
+  options: XmlReadOptions = {},
+): $capabilities.EsriGetStyles {
+  return rootOf(xml, adapter, N60, readEsriGetStyles, options);
+}
+
+/** Builds a `<esri_wms:GetStyles>` document. */
+export function buildEsriGetStyles(
+  value: $capabilities.EsriGetStyles,
+  adapter: XmlAdapter,
+  options: XmlWriteOptions = {},
+): string {
+  return adapter.serialize([namedRoot(writeEsriGetStyles(value, "esri_wms:GetStyles"), namesOf(options))]);
 }
 
 /** Parses a `<wms:Exception>` document. */
@@ -3112,7 +3235,7 @@ export function parseLegendURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.LegendURL {
-  return rootOf(xml, adapter, N65, readLegendURL, options);
+  return rootOf(xml, adapter, N68, readLegendURL, options);
 }
 
 /** Builds a `<wms:LegendURL>` document. */
@@ -3140,6 +3263,24 @@ export function buildLogoURL(
   options: XmlWriteOptions = {},
 ): string {
   return adapter.serialize([namedRoot(writeLogoURL(value, "wms:LogoURL"), namesOf(options))]);
+}
+
+/** Parses a `<ms:GetStyles>` document. */
+export function parseMapServerGetStyles(
+  xml: string,
+  adapter: XmlAdapter,
+  options: XmlReadOptions = {},
+): $capabilities.MapServerGetStyles {
+  return rootOf(xml, adapter, N59, readMapServerGetStyles, options);
+}
+
+/** Builds a `<ms:GetStyles>` document. */
+export function buildMapServerGetStyles(
+  value: $capabilities.MapServerGetStyles,
+  adapter: XmlAdapter,
+  options: XmlWriteOptions = {},
+): string {
+  return adapter.serialize([namedRoot(writeMapServerGetStyles(value, "ms:GetStyles"), namesOf(options))]);
 }
 
 /** Parses a `<wms:MetadataURL>` document. */
@@ -3196,6 +3337,24 @@ export function buildPost(
   return adapter.serialize([namedRoot(writePost(value, "wms:Post"), namesOf(options))]);
 }
 
+/** Parses a `<qgs:GetStyles>` document. */
+export function parseQgisGetStyles(
+  xml: string,
+  adapter: XmlAdapter,
+  options: XmlReadOptions = {},
+): $capabilities.QgisGetStyles {
+  return rootOf(xml, adapter, N61, readQgisGetStyles, options);
+}
+
+/** Builds a `<qgs:GetStyles>` document. */
+export function buildQgisGetStyles(
+  value: $capabilities.QgisGetStyles,
+  adapter: XmlAdapter,
+  options: XmlWriteOptions = {},
+): string {
+  return adapter.serialize([namedRoot(writeQgisGetStyles(value, "qgs:GetStyles"), namesOf(options))]);
+}
+
 /** Parses a `<wms:Request>` document. */
 export function parseRequest(
   xml: string,
@@ -3220,7 +3379,7 @@ export function parseService(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.Service {
-  return rootOf(xml, adapter, N68, readService, options);
+  return rootOf(xml, adapter, N71, readService, options);
 }
 
 /** Builds a `<wms:Service>` document. */
@@ -3256,7 +3415,7 @@ export function parseStyleSheetURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.StyleSheetURL {
-  return rootOf(xml, adapter, N66, readStyleSheetURL, options);
+  return rootOf(xml, adapter, N69, readStyleSheetURL, options);
 }
 
 /** Builds a `<wms:StyleSheetURL>` document. */
@@ -3274,7 +3433,7 @@ export function parseStyleURL(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.StyleURL {
-  return rootOf(xml, adapter, N67, readStyleURL, options);
+  return rootOf(xml, adapter, N70, readStyleURL, options);
 }
 
 /** Builds a `<wms:StyleURL>` document. */
@@ -3310,7 +3469,7 @@ export function parseWMSCapabilities(
   adapter: XmlAdapter,
   options: XmlReadOptions = {},
 ): $capabilities.WMSCapabilities {
-  return rootOf(xml, adapter, N70, readWMSCapabilities, options);
+  return rootOf(xml, adapter, N73, readWMSCapabilities, options);
 }
 
 /** Builds a `<wms:WMS_Capabilities>` document. */
