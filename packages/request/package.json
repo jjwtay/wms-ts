@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/request",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Builds the URLs of WMS requests: GetCapabilities, GetMap, GetFeatureInfo and more.",
   "keywords": [
     "getfeatureinfo",
@@ -41,7 +41,7 @@
     "postpack": "node ../../scripts/source-condition.ts restore"
   },
   "dependencies": {
-    "@wms-ts/epsg": "0.19.0"
+    "@wms-ts/epsg": "0.20.0"
   },
   "engines": {
     "node": ">=20"
