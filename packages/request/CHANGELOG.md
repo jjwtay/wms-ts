@@ -1,5 +1,15 @@
 # @wms-ts/request
 
+## 0.19.0
+
+### Minor Changes
+
+- 248396e: `getStylesUrl` builds the URL that asks for the styles of layers, as a document of SLD. `findOperation(capabilities, "GetStyles")` of `@wms-ts/parser` gives where to send it, and `parseSld` of `@sld-ts/parser` reads the answer. No code has to change.
+
+### Patch Changes
+
+- @wms-ts/epsg@0.19.0
+
 ## 0.18.0
 
 ### Patch Changes

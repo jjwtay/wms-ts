@@ -1,5 +1,13 @@
 # @wms-ts/parser
 
+## 0.19.0
+
+### Patch Changes
+
+- @wms-ts/wms100@0.19.0
+  - @wms-ts/wms111@0.19.0
+  - @wms-ts/wms130@0.19.0
+
 ## 0.18.0
 
 ### Minor Changes
