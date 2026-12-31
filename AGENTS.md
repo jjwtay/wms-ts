@@ -12,7 +12,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
-[PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. [ROADMAP.md](ROADMAP.md) has the plans that go beyond this repository, such as WMTS and a map server in a web worker. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
+[PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. [ROADMAP.md](ROADMAP.md) has the libraries beside this one, such as `wmts-ts` and `map-worker`, and the plans that go beyond this repository. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.
 
 ## Tech Stack & Tooling
 
@@ -59,7 +59,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **Few, Cohesive Packages:** Keep cohesive modules together inside the package they belong to rather than fragmenting features across new packages unless explicitly requested.
 - **Small Files:** Each hand-written file holds a single idea or feature, or a small group of related ones. Split a file that grows beyond that.
 - **Generated Code:** Everything under `packages/*/src/generated/` is written by `npm run generate` from `schemas/` and committed. Only schemas with the OGC's copyright are in `schemas/`. Those of the W3C (XLink and the `xml:` attributes) do not state their terms: they are downloaded, as are the DTDs of WMS 1.1.1 and 1.0.0, which have no copyright notice, checked against the hashes pinned in `scripts/generate/downloaded-schemas.ts` and cached in `node_modules/.cache/`. The copies in `schemas/` stay as published. A schema warning stops the generation unless it is in the target's `knownWarnings`, with a comment that explains it. Never edit generated code by hand; change `scripts/generate/` or the schemas and regenerate. `npm run generate:check` fails when it is out of date. Generated modules are exempt from `oxfmt`, `oxlint` and the doc-comment rule.
-- **Keep the Core Small:** WMS code mostly runs in browsers. Nothing that brings in the schemas of SLD, SE, GML or Filter belongs in `@wms-ts/wms130` or `@wms-ts/parser`: the parser of SLD 1.1.0 alone is megabytes of source. Styling gets packages of its own (milestone 6). Keep every module free of side effects.
+- **Keep the Core Small:** WMS code mostly runs in browsers. Nothing that brings in the schemas of SLD, SE, GML or Filter belongs in `@wms-ts/wms130` or `@wms-ts/parser`: the parser of SLD 1.1.0 alone is megabytes of source. Styles are in a library of their own, [`sld-ts`](https://github.com/jjwtay/sld-ts). Keep every module free of side effects.
 - **Public Entry Points:** Re-export all public APIs explicitly from each package's `src/index.ts` and avoid deep relative imports across package boundaries.
 - **No Circular Dependencies:** Prevent circular imports both within a package's `src/` and between packages in `packages/*`.
 

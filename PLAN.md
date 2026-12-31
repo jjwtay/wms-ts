@@ -4,9 +4,9 @@ Dec 24, 2026 · @JJ
 
 ## Status
 
-Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, since 0.12.0. Milestone 6, styling, does not block it, and is open. The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
+Milestones 1 to 5 are done, and the packages are on npm; their changelogs have the versions. Milestone 7, WMS 1.1.1 and 1.1.0, is done, since 0.11.0, and milestone 8, WMS 1.0.0, since 0.12.0. Milestone 6, styling, became a library of its own, [`sld-ts`](https://github.com/jjwtay/sld-ts). The sections up to the milestones are the reasoning from before the first release, so their numbers and versions are of that time.
 
-Plans that go beyond this repository, such as WMTS and a map server in a web worker, are in [ROADMAP.md](ROADMAP.md).
+Plans that go beyond this repository, and the libraries that came from them, are in [ROADMAP.md](ROADMAP.md).
 
 ## Recommendation
 
@@ -71,6 +71,8 @@ One repo with the same layout as `gpx-ts`, and four packages for the first relea
 - **Older servers:** A 1.0.0, 1.1.0 or 1.1.1 response gets a clear unsupported-version error, not a generic parse failure.
 
 ### Styling packages
+
+These became [`sld-ts`](https://github.com/jjwtay/sld-ts), whose [plan](https://github.com/jjwtay/sld-ts/blob/main/PLAN.md) has what was found and decided since. This was the plan for them here:
 
 Styling comes after the first release, as three packages that cover every remaining OGC schema tied to WMS 1.3.0.
 
@@ -175,8 +177,9 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
 5. **Prove it in an app.** (Done.) Use it for one real map before adding more formats.
    - Done when the API problems found are fixed in 0.2.0.
    - The app is the WMS demo of [MapEZ](https://github.com/jjwtay/MapEZ), used with the MapServer demo, swisstopo and a GeoServer of NOAA. It led to `findOperation`, `featureInfoFormat`, `ServerExceptionError`, positions of pointer events in `getFeatureInfoUrl`, and entry points of `@wms-ts/feature-info` for one version of GML.
-6. **Styling, if still wanted.** Add `@wms-ts/sld110`, `@wms-ts/sld100` and `@wms-ts/sld`. Nothing blocks this now, and it only depends on milestone 1.
-   - Done when every OGC example for SLD 1.0.0, SLD 1.1.0 and SE 1.1.0 is written back with its elements in the original order, including `Categorize`.
+6. **Styling.** (Moved.) It is [`sld-ts`](https://github.com/jjwtay/sld-ts), a library of its own since December 27, 2026, because styles are used without WMS too. It takes the place of `@wms-ts/sld110`, `@wms-ts/sld100` and `@wms-ts/sld`.
+   - It writes the examples of the OGC back in their original order, including `Categorize`, which was the goal here.
+   - GetMap sent as XML was a part of this milestone, and is not one of `sld-ts`. Nothing is planned for it.
 7. **WMS 1.1.1 and 1.1.0.** Depends on none of the milestones that are open. The update to xmlez 0.18 comes before it, in a release of its own, so that the size of the bundle can be compared. The parts are released together, so that an old server works from its capabilities to its map:
    1. `@wms-ts/wms111`, and the function of `@wms-ts/parser` that finds the version.
    2. The view of a layer that is the same for all versions.
@@ -199,7 +202,7 @@ Milestones 1 to 4 made the first release, 0.1.0. Milestone 5 made 0.2.0. Reading
 
 - [x] Does `wms-ts` join the xmlez sign-off group? Yes, since 0.1.0: for issues and for pull requests.
 - [ ] Is shared tooling extracted, now that there are five copies? Suggested: yes, starting with the files that are identical.
-- [ ] Is styling, milestone 6, still wanted?
+- [x] Is styling, milestone 6, still wanted? Yes, as a library of its own: `sld-ts`.
 - [x] Is WMS 1.0.0 wanted? Yes, as the last step, milestone 8.
 - [x] What is the function of milestone 7 that finds the version called? `parseAnyCapabilities`.
 - [x] Which app proves the library in milestone 5? The WMS demo of MapEZ.
