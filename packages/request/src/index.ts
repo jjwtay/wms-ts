@@ -7,6 +7,7 @@ export { getCapabilitiesUrl } from "./internal/get-capabilities.js";
 export { getFeatureInfoUrl } from "./internal/get-feature-info.js";
 export { getLegendGraphicUrl } from "./internal/get-legend-graphic.js";
 export { getMapUrl } from "./internal/get-map.js";
+export { getStylesUrl } from "./internal/get-styles.js";
 export type {
   BaseUrl,
   BoundingBox,
@@ -17,6 +18,7 @@ export type {
   GetFeatureInfoOptions,
   GetLegendGraphicOptions,
   GetMapOptions,
+  GetStylesOptions,
   RequestOptions,
   WmsVersion,
 } from "./types.js";

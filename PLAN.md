@@ -50,12 +50,12 @@ XSD validation in JavaScript is covered from two sides. [libxml2-wasm](https://w
 
 One repo with the same layout as `gpx-ts`, and four packages for the first release.
 
-| Package                | Job                                                                                                       | Source                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `@wms-ts/wms130`       | Types for capabilities and service exceptions                                                             | Generated                        |
-| `@wms-ts/parser`       | `parseCapabilities`, `buildCapabilities`, `parseException`, and a layer helper that applies inheritance   | Generated core, hand-written API |
-| `@wms-ts/request`      | URLs for GetCapabilities, GetMap and GetFeatureInfo, plus GetLegendGraphic and DescribeLayer. No fetching | Hand-written                     |
-| `@wms-ts/feature-info` | Reads GML, MapServer and ArcGIS feature info into features                                                | Hand-written, on `gml-ts`        |
+| Package                | Job                                                                                                                  | Source                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `@wms-ts/wms130`       | Types for capabilities and service exceptions                                                                        | Generated                        |
+| `@wms-ts/parser`       | `parseCapabilities`, `buildCapabilities`, `parseException`, and a layer helper that applies inheritance              | Generated core, hand-written API |
+| `@wms-ts/request`      | URLs for GetCapabilities, GetMap and GetFeatureInfo, plus GetLegendGraphic, DescribeLayer and GetStyles. No fetching | Hand-written                     |
+| `@wms-ts/feature-info` | Reads GML, MapServer and ArcGIS feature info into features                                                           | Hand-written, on `gml-ts`        |
 
 ### Prototype results
 

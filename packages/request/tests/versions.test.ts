@@ -8,6 +8,7 @@ import {
   getLegendGraphicUrl,
   getMapUrl,
   type GetMapOptions,
+  getStylesUrl,
   type WmsVersion,
 } from "../src/index.js";
 import { queryOf } from "./helpers/query.js";
@@ -106,6 +107,16 @@ describe.each(["1.1.0", "1.1.1"] as const)("requests of %s", (version) => {
       LAYER: "roads",
       FORMAT: "image/png",
     });
+  });
+});
+
+it.each(["1.0.0", "1.1.0", "1.1.1"] as const)("GetStyles of %s has the version", (version) => {
+  // Servers that have it in 1.0.0 take this name, and refuse "styles".
+  expect(queryOf(getStylesUrl(BASE, { version, layers: ["roads"] }))).toEqual({
+    SERVICE: "WMS",
+    VERSION: version,
+    REQUEST: "GetStyles",
+    LAYERS: "roads",
   });
 });
 
