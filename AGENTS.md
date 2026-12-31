@@ -9,7 +9,7 @@ This repository houses the `@wms-ts` packages: typed documents and requests for 
 - **`@wms-ts/wms100`** (`packages/wms100`): types for the capabilities of 1.0.0. Generated from its DTD with what servers add to it, types only.
 - **`@wms-ts/parser`** (`packages/parser`): parses and builds capabilities, parses service exceptions and answers to DescribeLayer, and resolves what a layer inherits. Generated core, hand-written API.
 - **`@wms-ts/epsg`** (`packages/epsg`): the axis order, the unit and the short name of the systems of EPSG. Generated tables, hand-written API.
-- **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic and DescribeLayer. Hand-written.
+- **`@wms-ts/request`** (`packages/request`): builds the URLs of GetCapabilities, GetMap, GetFeatureInfo, GetLegendGraphic, DescribeLayer and GetStyles. Hand-written.
 - **`@wms-ts/feature-info`** (`packages/feature-info`): reads GML, MapServer and ArcGIS feature info into features. Hand-written, on `@gml-ts/parser`.
 
 [PLAN.md](PLAN.md) has the reasons, the milestones and the open decisions. Read it before starting on a milestone. [ROADMAP.md](ROADMAP.md) has the libraries beside this one, such as `wmts-ts` and `map-worker`, and the plans that go beyond this repository. A package that its milestone has not reached yet exports nothing and is `private`; the milestone that implements it removes `private` and adds it to `docs/scripts/api/packages.ts`.

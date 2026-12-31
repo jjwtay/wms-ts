@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { describeLayerUrl, getLegendGraphicUrl } from "../src/index.js";
+import {
+  describeLayerUrl,
+  getLegendGraphicUrl,
+  getStylesUrl,
+  type GetStylesOptions,
+  type RequestOptions,
+} from "../src/index.js";
 import { queryOf } from "./helpers/query.js";
 
 const BASE = "http://example.com/wms";
@@ -59,5 +65,43 @@ describe("describeLayerUrl", () => {
       LAYERS: "roads,a,b",
     });
     expect(() => describeLayerUrl(BASE, { layers: [] })).toThrow(/layers/);
+  });
+});
+
+describe("getStylesUrl", () => {
+  it("asks for the styles of one or more layers", () => {
+    const url = getStylesUrl(BASE, { layers: ["roads", "a,b"] });
+    expect(url).toContain("&LAYERS=roads,a%2Cb");
+    expect(queryOf(url)).toEqual({
+      SERVICE: "WMS",
+      VERSION: "1.3.0",
+      REQUEST: "GetStyles",
+      LAYERS: "roads,a,b",
+    });
+  });
+
+  it("refuses an empty list of layers, which servers answer with an exception", () => {
+    expect(() => getStylesUrl(BASE, { layers: [] })).toThrow(/layers/);
+  });
+
+  it("keeps the parameters of the base URL, and adds those in params", () => {
+    const url = getStylesUrl(`${BASE}?map=a&request=GetMap`, {
+      layers: ["roads"],
+      params: { SLD_VERSION: "1.0.0" },
+    });
+    expect(queryOf(url)).toEqual({
+      map: "a",
+      SERVICE: "WMS",
+      VERSION: "1.3.0",
+      REQUEST: "GetStyles",
+      LAYERS: "roads",
+      SLD_VERSION: "1.0.0",
+    });
+  });
+
+  it("has types", () => {
+    expectTypeOf(getStylesUrl).returns.toEqualTypeOf<string>();
+    expectTypeOf<GetStylesOptions>().toExtend<RequestOptions>();
+    expectTypeOf<GetStylesOptions["layers"]>().toEqualTypeOf<readonly string[]>();
   });
 });

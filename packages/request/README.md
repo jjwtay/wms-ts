@@ -27,9 +27,25 @@ const url = getMapUrl("https://example.com/wms", {
 | `getFeatureInfoUrl`   | What is at a pixel of a map                           |
 | `getLegendGraphicUrl` | The legend of a layer, where the server has SLD       |
 | `describeLayerUrl`    | The feature types of layers, where the server has SLD |
+| `getStylesUrl`        | The styles of layers, as SLD                          |
 
 The answer to `describeLayerUrl` is read by `parseLayerDescriptions` of
 [`@wms-ts/parser`](../parser).
+
+## The styles of layers
+
+```ts
+getStylesUrl(base, { layers: ["roads", "rivers"] });
+```
+
+The answer is a document of SLD, which `parseSld` of
+[`@sld-ts/parser`](https://github.com/jjwtay/sld-ts) reads.
+
+- **Which version of SLD** it is, the server decides. MapServer gives 1.1.0 for a request of
+  WMS 1.3.0 and 1.0.0 for an older one, QGIS Server always 1.1.0, and ArcGIS Server always
+  1.0.0. No parameter that we tried changes it.
+- **GeoServer** has the operation only in WMS 1.1.1, and lists it only in the capabilities of
+  that version. Ask for those, and pass `version: "1.1.1"` here too.
 
 ## The base URL
 
@@ -115,4 +131,4 @@ Version 1.0.0 also has other names for the requests: `WMTVER=1.0.0&REQUEST=map`.
 for a server that has nothing newer, since some that list it do not know those names. Take
 the `format` from `findOperation`, which gives `image/png` for the `<PNG/>` of the
 capabilities: ArcGIS Server refuses `PNG`. This version has no GetLegendGraphic or
-DescribeLayer.
+DescribeLayer. ArcGIS Server adds GetStyles to it, under that name.

@@ -100,5 +100,26 @@ if (describe !== undefined) {
 }
 ```
 
+## Read the styles of a layer
+
+MapServer, ArcGIS Server and QGIS Server give the styles of layers as SLD, which
+[`@sld-ts/parser`](https://jjwtay.github.io/sld-ts/) reads:
+
+```ts
+import { parseSld } from "@sld-ts/parser";
+import { findOperation } from "@wms-ts/parser";
+import { getStylesUrl } from "@wms-ts/request";
+
+const styles = findOperation(capabilities, "GetStyles");
+if (styles !== undefined) {
+  const answer = await fetch(getStylesUrl(styles.url, { layers: ["roads"] }));
+  const sld = parseSld(await answer.text(), domParserAdapter);
+  console.log(sld.version, sld.items);
+}
+```
+
+GeoServer has this only in WMS 1.1.1. Ask it for the capabilities of that version, read them
+with `parseAnyCapabilities`, and pass `version: "1.1.1"` to `getStylesUrl`.
+
 See [`@wms-ts/parser`](/packages/parser) for exceptions, older versions, and what
 happens with content that cannot be read.

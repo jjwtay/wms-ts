@@ -54,7 +54,9 @@ map?.formats; // ["image/png", "image/jpeg"]
 
 `GetStyles`, which gives the styles of layers as SLD, is not in WMS 1.3.0. MapServer,
 ArcGIS Server and QGIS Server add it, each in a namespace of its own, and `findOperation`
-finds that of each. `buildCapabilities` writes it in the same namespace.
+finds that of each. `buildCapabilities` writes it in the same namespace. GeoServer lists it
+only in its capabilities of 1.1.1. `getStylesUrl` of [`@wms-ts/request`](../request) builds
+the request.
 
 ## What layers inherit
 

@@ -206,3 +206,9 @@ export interface DescribeLayerOptions extends RequestOptions {
   /** The `Name` of each layer to describe. */
   readonly layers: readonly string[];
 }
+
+/** The options of {@link getStylesUrl}. */
+export interface GetStylesOptions extends RequestOptions {
+  /** The `Name` of each layer whose styles are asked for. */
+  readonly layers: readonly string[];
+}
