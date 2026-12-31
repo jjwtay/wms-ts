@@ -1,6 +1,6 @@
 {
   "name": "@wms-ts/epsg",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "The axis order, the unit and the short name of the coordinate reference systems of EPSG.",
   "keywords": [
     "axis-order",
