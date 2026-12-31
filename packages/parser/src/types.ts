@@ -124,6 +124,14 @@ export interface TimeInterval {
   readonly period?: string;
 }
 
+/** A time or an interval, with the text of the server; see {@link listedTimesOf}. */
+export interface ListedTime {
+  /** The text as written, without white space around it: `2004`, `19181231`, `1952/2026/P1Y`. */
+  readonly text: string;
+  /** What the text says: a `Date` for one time, and an interval for others. */
+  readonly time: Date | TimeInterval;
+}
+
 /** Numbers from `start` up to and including `end`; see {@link valuesOf}. */
 export interface ValueInterval {
   /** The first value. */

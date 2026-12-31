@@ -79,7 +79,8 @@ getMapUrl(base, { ...map, elevation: [0, 100], dimensions: { wavelength: 4000 } 
 
 A `Date` is written in UTC, to the second or the millisecond. Many servers want a
 value just as the `Dimension` of the layer has it, so pass that text when there is
-one. Without a value, the server takes its default.
+one: `listedTimesOf` of [`@wms-ts/parser`](../parser#the-time-of-a-map) gives it for each
+time. Without a value, the server takes its default.
 
 ## What is at a pixel
 

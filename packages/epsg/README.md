@@ -35,7 +35,9 @@ such as Esri, for codes that are newer than this package, and for a few of EPSG 
 not clear: those with an axis to the south or west, such as `EPSG:2065`, and polar ones with
 the northing first, such as `EPSG:32661`.
 
-[`@wms-ts/request`](../request) uses it for the `BBOX` of WMS 1.3.0, and exports it too.
+[`@wms-ts/request`](../request) uses it for the `BBOX` of WMS 1.3.0, and exports it too. For a
+system that is not known it throws the `UnknownAxisOrderError` of this package. Other packages
+that write requests can throw the same one, so that one `instanceof` finds the errors of all.
 
 ## Units
 

@@ -1,25 +1,8 @@
 import type { Dimension } from "@wms-ts/wms130";
 
 import type { TimeInterval } from "../types.js";
-import { isTime } from "./is-time.js";
 import { momentOf } from "./moment.js";
-
-/** One time or an interval, or `undefined` when a part of it is not a time. */
-function timeOf(item: string): Date | TimeInterval | undefined {
-  const [first = "", last, period = "", ...others] = item.split("/");
-  const start = momentOf(first);
-  const end = last === undefined ? start : momentOf(last);
-  if (Number.isNaN(start) || Number.isNaN(end) || others.length > 0) {
-    return undefined;
-  }
-  return last === undefined
-    ? new Date(start)
-    : {
-        start: new Date(start),
-        end: new Date(end),
-        ...(period.trim() !== "" && { period: period.trim() }),
-      };
-}
+import { timeItems } from "./time-items.js";
 
 /**
  * Gives the times of a dimension of time, for a slider or a list to choose from. Its text
@@ -30,8 +13,8 @@ function timeOf(item: string): Date | TimeInterval | undefined {
  * since there can be millions.
  *
  * A time without a zone is taken as UTC. One that is shorter than a second stands for
- * its first moment. For a server that wants a time just as it writes it, take the text
- * from the `value` of the dimension.
+ * its first moment. For the time of a map, use the texts of {@link listedTimesOf}: some
+ * servers want a time just as they write it, and draw another map for a `Date`.
  *
  * @param dimension - The dimension, from a layer that {@link resolveLayer} gives.
  * @returns The times and intervals, in the order of the server, or `undefined` when the
@@ -44,23 +27,10 @@ function timeOf(item: string): Date | TimeInterval | undefined {
  *
  * const time = layer.Dimension?.find(({ name }) => name === "time");
  * for (const item of (time && timesOf(time)) ?? []) {
- *   // Both can be the `time` of getMapUrl of @wms-ts/request.
  *   console.log(item instanceof Date ? item : [item.start, item.end, item.period]);
  * }
  * ```
  */
 export function timesOf(dimension: Dimension): readonly (Date | TimeInterval)[] | undefined {
-  if (!isTime(dimension)) {
-    return undefined;
-  }
-  const times: (Date | TimeInterval)[] = [];
-  for (const item of dimension.value.split(",")) {
-    const time = item.trim() === "" ? undefined : timeOf(item);
-    if (time !== undefined) {
-      times.push(time);
-    } else if (item.trim() !== "") {
-      return undefined;
-    }
-  }
-  return times.length === 0 ? undefined : times;
+  return timeItems(dimension, momentOf)?.map(({ time }) => time);
 }

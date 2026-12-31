@@ -81,12 +81,33 @@ range?.end; // 2024-12-31T00:00:00.000Z
 
 - `timesOf(time)` gives each of the times in its place: a `Date` for one, and
   `{ start, end, period }` for an interval such as `2024-01-01/2024-12-31/P1D`. The times
-  in an interval are not listed. Both can be the `time` of `getMapUrl`.
+  in an interval are not listed.
 - Use the layer of `resolveLayer`, since a layer can inherit its dimensions.
 - A time without a zone is UTC. `2024` and `2024-06` stand for their first moment.
 - Both are `undefined` for a dimension with something that is not a date, such as `current`.
-- Not every time between the first and the last has data. Some servers want a time just as
-  they write it: `value` of the dimension has the text.
+- Not every time between the first and the last has data.
+
+### The time of a map
+
+Some servers want a time just as they list it. When they list `1949`, they draw another map
+for `1949-01-01T00:00:00Z`, or answer with an error. `listedTimesOf` gives each time with its
+text: show the date, and ask with the text.
+
+```ts
+import { listedTimesOf } from "@wms-ts/parser";
+
+for (const { text, time: date } of (time && listedTimesOf(time)) ?? []) {
+  if (date instanceof Date) {
+    addToList(date, () => getMapUrl(url, { ...map, time: text }));
+  }
+}
+```
+
+- It gives an interval as `{ text, time: { start, end, period } }`. Do not ask for a map with
+  the text of an interval: a server can answer with the map of its default time. For a time in
+  the interval, write a text in the same form, such as `1960` for `1952/2026/P1Y`.
+- It also reads dates without separators, such as `19181231`. `timesOf` and `timeRangeOf` give
+  `undefined` for them, since a `Date` alone does not say that the server writes them so.
 
 ## The values of other dimensions
 

@@ -21,7 +21,7 @@ import { timesOf } from "./times.js";
  *
  * const time = layer.Dimension?.find(({ name }) => name === "time");
  * const range = time && timeRangeOf(time);
- * range?.start; // a Date, as getMapUrl of @wms-ts/request takes it
+ * range?.start; // a Date: 2024-01-01T00:00:00.000Z
  * ```
  */
 export function timeRangeOf(dimension: Dimension): TimeRange | undefined {
