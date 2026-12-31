@@ -103,11 +103,23 @@ for (const { text, time: date } of (time && listedTimesOf(time)) ?? []) {
 }
 ```
 
-- It gives an interval as `{ text, time: { start, end, period } }`. Do not ask for a map with
-  the text of an interval: a server can answer with the map of its default time. For a time in
-  the interval, write a text in the same form, such as `1960` for `1952/2026/P1Y`.
-- It also reads dates without separators, such as `19181231`. `timesOf` and `timeRangeOf` give
-  `undefined` for them, since a `Date` alone does not say that the server writes them so.
+An interval is `{ text, time: { start, end, period } }`. Do not ask for a map with its text: a
+server can answer with the map of its default time. `timeTextOf` writes a date in the form of
+that text, for a slider over the interval:
+
+```ts
+import { timeTextOf } from "@wms-ts/parser";
+
+// For an `interval` with the text "1952/2026/P1Y":
+timeTextOf(new Date("1960-06-15"), interval); // "1960"
+```
+
+- `timeTextOf` leaves out what the form has no place for, and takes the form of the start when
+  the end has another one. It does not check that the server has the time: with a period, that
+  is the start and each time that is a number of periods after it.
+- `listedTimesOf` also reads dates without separators, such as `19181231`. `timesOf` and
+  `timeRangeOf` give `undefined` for them, since a `Date` alone does not say that the server
+  writes them so.
 
 ## The values of other dimensions
 

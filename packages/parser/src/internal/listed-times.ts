@@ -9,9 +9,8 @@ import { timeItems } from "./time-items.js";
  * server wrote it. Show the date, and ask for the map with the text: some servers draw
  * another map, or none, for `2004-01-01T00:00:00Z` when they list `2004`.
  *
- * The text of an interval is for its form, and not for a map: a server can answer it with
- * the map of its default time. For a time in the interval, write a text in the same form,
- * such as `1960` for `1952/2026/P1Y`.
+ * The text of an interval is not for a map: a server can answer it with the map of its
+ * default time. {@link timeTextOf} writes a time in the interval in the form of that text.
  *
  * It also reads the basic format of ISO 8601, such as `19181231`, for which `timesOf` gives
  * `undefined`. The dates are as those of `timesOf`: UTC without a zone, and the first moment
