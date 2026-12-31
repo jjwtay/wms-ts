@@ -52,6 +52,10 @@ map?.url; // for getMapUrl of @wms-ts/request
 map?.formats; // ["image/png", "image/jpeg"]
 ```
 
+`GetStyles`, which gives the styles of layers as SLD, is not in WMS 1.3.0. MapServer,
+ArcGIS Server and QGIS Server add it, each in a namespace of its own, and `findOperation`
+finds that of each. `buildCapabilities` writes it in the same namespace.
+
 ## What layers inherit
 
 A parsed layer has what its element has. `resolveLayer` takes the root layer and
@@ -165,12 +169,12 @@ A service exception throws a `ServerExceptionError`, as below.
 ## What cannot be read
 
 Content that does not fit the types is left out, and the rest is read. So are the
-elements that INSPIRE, MapServer and others add. Pass `onReport` to be told:
+elements that INSPIRE and others add. Pass `onReport` to be told:
 
 ```ts
 parseCapabilities(xml, domParserAdapter, {
   onReport: ({ message, name, path }) => console.warn(message, name, path),
-  // unknown element {http://mapserver.gis.umn.edu/mapserver}GetStyles /WMS_Capabilities/...
+  // unknown element {http://inspire.ec.europa.eu/schemas/inspire_vs/1.0}ExtendedCapabilities /WMS_Capabilities/...
 });
 ```
 

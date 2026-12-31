@@ -1,6 +1,7 @@
 /** What is generated: a types module and a parser module for each kind of document. */
 import type { AttributeTypes } from "./attribute-types.ts";
 import type { DtdChanges } from "./change-dtd.ts";
+import type { VendorOperation } from "./vendor-operations.ts";
 
 /** A schema to generate types and a parser from. */
 export interface GenerateTarget {
@@ -10,6 +11,11 @@ export interface GenerateTarget {
   readonly attributeTypes?: AttributeTypes;
   /** What is added to the DTD before it is converted, when servers use more than it has. */
   readonly dtdChanges?: DtdChanges;
+  /** What servers add to a schema that is not a DTD, and the namespace of that schema. */
+  readonly vendors?: {
+    readonly namespace: string;
+    readonly operations: readonly VendorOperation[];
+  };
   /** The npm name of the package that has the types. */
   readonly typesPackage: string;
   /** Where the types are written, relative to the repository root. */
@@ -103,6 +109,34 @@ const CHANGES_1_0_0: DtdChanges = [
   ],
 ];
 
+/**
+ * `GetStyles`, which gives the styles of layers as SLD. SLD 1.1.0 has it no more, so each server
+ * has it in a namespace of its own.
+ */
+const GET_STYLES: readonly VendorOperation[] = [
+  {
+    name: "GetStyles",
+    prefix: "ms",
+    namespace: "http://mapserver.gis.umn.edu/mapserver",
+    typeName: "MapServerGetStyles",
+    doc: "The operation GetStyles of MapServer, which gives the styles of layers as SLD.",
+  },
+  {
+    name: "GetStyles",
+    prefix: "esri_wms",
+    namespace: "http://www.esri.com/wms",
+    typeName: "EsriGetStyles",
+    doc: "The operation GetStyles of ArcGIS Server, which gives the styles of layers as SLD.",
+  },
+  {
+    name: "GetStyles",
+    prefix: "qgs",
+    namespace: "http://www.qgis.org/wms",
+    typeName: "QgisGetStyles",
+    doc: "The operation GetStyles of QGIS Server, which gives the styles of layers as SLD.",
+  },
+];
+
 /** Each server declares what is in it, in its own document. */
 const VENDOR_WARNING =
   "Element VendorSpecificCapabilities is used, but not declared: it can have any content";
@@ -110,7 +144,10 @@ const VENDOR_WARNING =
 export const TARGETS: readonly GenerateTarget[] = [
   // It imports capabilities_1_3_0.xsd, and adds sld:GetLegendGraphic, sld:DescribeLayer and
   // sld:UserDefinedSymbolization, which the types would not have without it.
-  target("capabilities", "http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd"),
+  {
+    ...target("capabilities", "http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd"),
+    vendors: { namespace: "http://www.opengis.net/sld", operations: GET_STYLES },
+  },
   target("exceptions", "http://schemas.opengis.net/wms/1.3.0/exceptions_1_3_0.xsd"),
   // For 1.1.0 too: the DTD of 1.1.1 has all that the one of 1.1.0 has.
   {

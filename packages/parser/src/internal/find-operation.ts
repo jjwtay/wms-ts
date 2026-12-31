@@ -10,9 +10,10 @@ function operationType(
   name: OperationName,
 ): OperationType | undefined {
   const { Request } = Capability;
-  return name === "GetLegendGraphic" || name === "DescribeLayer"
-    ? Request._ExtendedOperation?.find(({ kind }) => kind === name)
-    : Request[name];
+  return name === "GetCapabilities" || name === "GetMap" || name === "GetFeatureInfo"
+    ? Request[name]
+    : // Servers have GetStyles in a namespace of their own, whose prefix is in its kind.
+      Request._ExtendedOperation?.find(({ kind }) => kind === name || kind.endsWith(`:${name}`));
 }
 
 /** The first URL for `GET`. In WMS 1.1.1, `HTTP` has a list with those for `GET` and `POST`. */

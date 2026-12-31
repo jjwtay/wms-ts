@@ -290,7 +290,7 @@ export interface Request {
   readonly GetCapabilities: OperationType;
   readonly GetMap: OperationType;
   readonly GetFeatureInfo?: OperationType;
-  readonly _ExtendedOperation?: readonly (DescribeLayer | GetLegendGraphic)[];
+  readonly _ExtendedOperation?: readonly (DescribeLayer | GetLegendGraphic | MapServerGetStyles | EsriGetStyles | QgisGetStyles)[];
 }
 
 /**
@@ -1119,4 +1119,37 @@ export interface ArcType {
    * @xmlNamespace http://www.w3.org/1999/xlink xlink
    */
   readonly to?: ToType;
+}
+
+/**
+ * The operation GetStyles of MapServer, which gives the styles of layers as SLD.
+ *
+ * @xmlRoot GetStyles
+ * @xmlNamespace http://mapserver.gis.umn.edu/mapserver ms
+ */
+export interface MapServerGetStyles extends OperationType {
+  /** @xmlKind GetStyles */
+  readonly kind: "ms:GetStyles";
+}
+
+/**
+ * The operation GetStyles of ArcGIS Server, which gives the styles of layers as SLD.
+ *
+ * @xmlRoot GetStyles
+ * @xmlNamespace http://www.esri.com/wms esri_wms
+ */
+export interface EsriGetStyles extends OperationType {
+  /** @xmlKind GetStyles */
+  readonly kind: "esri_wms:GetStyles";
+}
+
+/**
+ * The operation GetStyles of QGIS Server, which gives the styles of layers as SLD.
+ *
+ * @xmlRoot GetStyles
+ * @xmlNamespace http://www.qgis.org/wms qgs
+ */
+export interface QgisGetStyles extends OperationType {
+  /** @xmlKind GetStyles */
+  readonly kind: "qgs:GetStyles";
 }

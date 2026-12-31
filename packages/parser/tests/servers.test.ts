@@ -14,13 +14,9 @@ const SERVERS = [
     "third-party/owslib/geoserver.xml",
     ["{http://inspire.ec.europa.eu/schemas/inspire_vs/1.0}ExtendedCapabilities"],
   ],
-  [
-    "MapServer",
-    "third-party/owslib/mapserver.xml",
-    ["{http://mapserver.gis.umn.edu/mapserver}GetStyles"],
-  ],
-  ["ArcGIS Server", "third-party/owslib/arcgis.xml", ["{http://www.esri.com/wms}GetStyles"]],
-  ["QGIS Server", "qgis-server.xml", ["{http://www.qgis.org/wms}GetStyles"]],
+  ["MapServer", "third-party/owslib/mapserver.xml", []],
+  ["ArcGIS Server", "third-party/owslib/arcgis.xml", []],
+  ["QGIS Server", "qgis-server.xml", []],
 ] as const;
 
 function fixture(file: string): string {

@@ -2,13 +2,14 @@ import type { Format, MapElement, WMTMSCapabilities } from "@wms-ts/wms100";
 
 import type { Operation, OperationName } from "../types.js";
 
-type RequestName = "Map" | "Capabilities" | "FeatureInfo";
+type RequestName = "Map" | "Capabilities" | "FeatureInfo" | "GetStyles";
 
-/** The names of the operations in WMS 1.0.0, which has none of SLD. */
+/** The names of the operations in WMS 1.0.0. `GetStyles` is of ArcGIS Server, and it has none of SLD. */
 const NAMES: ReadonlyMap<OperationName, RequestName> = new Map([
   ["GetCapabilities", "Capabilities"],
   ["GetMap", "Map"],
   ["GetFeatureInfo", "FeatureInfo"],
+  ["GetStyles", "GetStyles"],
 ]);
 
 /** The media types of images. ArcGIS lists `<PNG/>`, and only takes `FORMAT=image/png`. */
