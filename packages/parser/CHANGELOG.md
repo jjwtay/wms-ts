@@ -1,5 +1,20 @@
 # @wms-ts/parser
 
+## 0.18.0
+
+### Minor Changes
+
+- 4a60641: `GetStyles` in capabilities of WMS 1.3.0 is read and written. MapServer, ArcGIS Server and QGIS Server add it, each in a namespace of its own, and until now it was dropped with a report to `onReport`. `findOperation(capabilities, "GetStyles")` gives its URL and formats in every version of WMS.
+
+  The types have `MapServerGetStyles`, `EsriGetStyles` and `QgisGetStyles`, which can be in `_ExtendedOperation` of `Request`. Code that handles each `kind` there, or each `OperationName`, can need another case to compile.
+
+### Patch Changes
+
+- Updated dependencies [4a60641]
+  - @wms-ts/wms130@0.18.0
+  - @wms-ts/wms100@0.18.0
+  - @wms-ts/wms111@0.18.0
+
 ## 0.17.0
 
 ### Minor Changes
