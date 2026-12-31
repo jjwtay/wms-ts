@@ -1,5 +1,17 @@
 # @wms-ts/parser
 
+## 0.17.0
+
+### Minor Changes
+
+- 05efb5c: `timeTextOf` writes a date in the form that the server uses for a listed time, to ask for the map of a time in an interval: `1960` for `1952/2026/P1Y`. Some servers draw another map for `1960-01-01T00:00:00Z`, without an error. No code has to change.
+
+### Patch Changes
+
+- @wms-ts/wms100@0.17.0
+  - @wms-ts/wms111@0.17.0
+  - @wms-ts/wms130@0.17.0
+
 ## 0.16.0
 
 ### Minor Changes
