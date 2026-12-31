@@ -81,7 +81,8 @@ is `valuesOf`.
 
 `getFeatureInfoUrl` takes the options of the map with the pixel, and
 [`parseFeatureInfo`](/packages/feature-info) reads the answer into features, when it is
-GML or the XML of ArcGIS Server.
+GML or the XML of ArcGIS Server. That of `@wms-ts/feature-info/lazy` loads its code with the
+first answer, which keeps the page [smaller](/packages/feature-info#a-smaller-bundle).
 
 ## Find the data of a layer
 

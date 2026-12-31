@@ -81,8 +81,31 @@ if (info && infoFormat) {
 
 ## A smaller bundle
 
-The code for all three versions of GML is most of this package. When the application
-asks for one version only, take the entry point for it, which leaves out the others:
+The code for all three versions of GML is most of this package. An application can load it
+when there is an answer to read, and only that of the version of the answer:
+
+```ts
+import { parseFeatureInfo } from "@wms-ts/feature-info/lazy";
+
+const document = await parseFeatureInfo(xml, domParserAdapter);
+```
+
+The result and the options are the same, but it is a promise, which is rejected where the
+main one throws. These are the sizes of a page that reads feature info, built with Vite,
+minified with gzip, and with the adapter and `featuresOf`:
+
+|                          | `@wms-ts/feature-info` | `@wms-ts/feature-info/lazy` |
+| ------------------------ | ---------------------- | --------------------------- |
+| When the page starts     | 28.0 KB                | 7.4 KB                      |
+| After an answer in GML 2 | 28.0 KB                | 12.1 KB                     |
+| After one in GML 3.1     | 28.0 KB                | 17.7 KB                     |
+| After one in GML 3.2     | 28.0 KB                | 17.5 KB                     |
+
+It takes a bundler that splits code, as Vite does. In a bundle of a single file, or without a
+bundler, it saves nothing.
+
+When the application asks for one version only, take the entry point for it, which has no
+code for the others:
 
 | Entry point                  | Reads     | For a format such as          |
 | ---------------------------- | --------- | ----------------------------- |

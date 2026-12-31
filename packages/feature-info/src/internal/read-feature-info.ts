@@ -9,8 +9,12 @@ import { withoutWmts } from "./wmts.js";
 /** The `parseGml` of `@gml-ts/parser`, or of its entry point for one version. */
 type ParseGml<O, D> = (xml: string, adapter: XmlAdapter, options: O) => D;
 
-/** `document` as a collection of GML, when it is of a server with a format of its own. */
-function asGml(document: XmlDocument, mapServerRoot: string): XmlDocument {
+/**
+ * The GML of an answer: what is in the `<FeatureInfoResponse>` of WMTS, and as a collection of
+ * GML when the server has a format of its own.
+ */
+export function gmlOf(answer: XmlDocument, mapServerRoot = "msGMLOutput"): XmlDocument {
+  const document = withoutWmts(answer);
   if (getTagName(document[0]) === mapServerRoot) {
     return withFeatureMembers(document);
   }
@@ -26,10 +30,10 @@ export function readFeatureInfo<O extends ParseGmlVersionOptions, D extends GmlD
   xml: string,
   adapter: XmlAdapter,
   options: O,
-  mapServerRoot = "msGMLOutput",
+  mapServerRoot?: string,
 ): D {
-  const document = withoutWmts(adapter.parse(xml));
-  const collection = asGml(document, mapServerRoot);
+  const answer = adapter.parse(xml);
+  const collection = gmlOf(answer, mapServerRoot);
   // parseGml parses the XML itself; with this adapter it gets what is parsed already.
   const parsed: XmlAdapter = {
     parse: () => collection,
@@ -37,7 +41,7 @@ export function readFeatureInfo<O extends ParseGmlVersionOptions, D extends GmlD
   };
   const result = parseGml(xml, parsed, { ...options, serviceExceptions: "throw" });
   if (result.content.kind !== "FeatureCollection") {
-    throw new UnsupportedFeatureInfoError(getTagName(document[0]));
+    throw new UnsupportedFeatureInfoError(getTagName(withoutWmts(answer)[0]));
   }
   return result;
 }

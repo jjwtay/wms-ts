@@ -45,6 +45,11 @@
       "@wms-ts/source": "./src/gml32.ts",
       "types": "./dist/gml32.d.ts",
       "import": "./dist/gml32.js"
+    },
+    "./lazy": {
+      "@wms-ts/source": "./src/lazy.ts",
+      "types": "./dist/lazy.d.ts",
+      "import": "./dist/lazy.js"
     }
   },
   "publishConfig": {
